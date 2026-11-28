@@ -33,9 +33,22 @@ COMPANY_CITY = env("COMPANY_CITY", default="Riyadh")
 COMPANY_POSTAL_CODE = env("COMPANY_POSTAL_CODE", default="")
 # Static path of the logo printed on invoices, statements and payslips ("" = no logo).
 COMPANY_LOGO = env("COMPANY_LOGO", default="img/company_logo.png")
-# ZATCA Phase 2: signing-key curve (to confirm with ZATCA's SDK) and the reason code for 0% VAT lines (§11.2.4).
+# ZATCA Phase 2: signing-key curve (secp256k1, as ZATCA's SDK) and the reason code for 0% VAT lines (§11.2.4).
 ZATCA_CURVE = env("ZATCA_CURVE", default="secp256k1")
 ZATCA_ZERO_RATE_REASON = env("ZATCA_ZERO_RATE_REASON", default="VATEX-SA-33")
+# ZATCA API base address per environment. Empty = not configured (nothing is sent). Take them from the
+# developer portal's Swagger page — they are not printed in the user manual.
+ZATCA_API_URLS = {
+    "sandbox": env("ZATCA_SANDBOX_URL", default=""),
+    "simulation": env("ZATCA_SIMULATION_URL", default=""),
+    "production": env("ZATCA_PRODUCTION_URL", default=""),
+}
+# Onboarding CSR (Security standard Table 1): branch name, National Address short address, industry,
+# and the document types the unit issues ("TSCZ" flags: 1100 = standard + simplified).
+ZATCA_BRANCH = env("ZATCA_BRANCH", default=COMPANY_NAME)
+ZATCA_LOCATION = env("ZATCA_LOCATION", default="")
+ZATCA_INDUSTRY = env("ZATCA_INDUSTRY", default="Maintenance services")
+ZATCA_INVOICE_TYPES = env("ZATCA_INVOICE_TYPES", default="1100")
 INVOICE_PAYMENT_TERMS_DAYS = env.int("INVOICE_PAYMENT_TERMS_DAYS", default=30)
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")

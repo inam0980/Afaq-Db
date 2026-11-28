@@ -16,6 +16,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from invoicing.models import Invoice
+from zatca.api import Credentials
 
 
 def _fernet() -> Fernet:
@@ -47,6 +48,14 @@ class EgsUnit(models.Model):
     certificate = models.TextField(_("certificate (PEM)"))
     last_icv = models.PositiveIntegerField(_("last invoice counter"), default=0)
     last_hash = models.CharField(_("last invoice hash"), max_length=88, blank=True)
+    is_active = models.BooleanField(_("in use"), default=True)
+    # Onboarding results. Tokens are the CSIDs (certificates); secrets are stored encrypted like the key.
+    compliance_request_id = models.CharField(_("compliance request ID"), max_length=100, blank=True)
+    compliance_token = models.TextField(blank=True, editable=False)
+    compliance_secret = models.TextField(blank=True, editable=False)
+    production_token = models.TextField(blank=True, editable=False)
+    production_secret = models.TextField(blank=True, editable=False)
+    onboarded_at = models.DateTimeField(_("onboarded at"), null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -72,6 +81,24 @@ class EgsUnit(models.Model):
     def is_demo(self) -> bool:
         return self.environment == self.Environment.DEMO
 
+    @property
+    def is_onboarded(self) -> bool:
+        return bool(self.production_token)
+
+    def set_compliance(self, token: str, secret: str):
+        self.compliance_token, self.compliance_secret = token, encrypt(secret)
+
+    def set_production(self, token: str, secret: str):
+        self.production_token, self.production_secret = token, encrypt(secret)
+
+    @property
+    def compliance_credentials(self) -> Credentials | None:
+        return Credentials(self.compliance_token, decrypt(self.compliance_secret)) if self.compliance_token else None
+
+    @property
+    def production_credentials(self) -> Credentials | None:
+        return Credentials(self.production_token, decrypt(self.production_secret)) if self.production_token else None
+
 
 class ZatcaDocument(models.Model):
     class Status(models.TextChoices):
@@ -90,6 +117,8 @@ class ZatcaDocument(models.Model):
     qr = models.TextField()
     status = models.CharField(_("status"), max_length=20, choices=Status.choices, default=Status.GENERATED)
     response = models.JSONField(null=True, blank=True)
+    cleared_xml = models.TextField(blank=True)                   # standard invoices: the copy stamped by ZATCA
+    submitted_at = models.DateTimeField(_("sent to ZATCA at"), null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -100,6 +129,21 @@ class ZatcaDocument(models.Model):
 
     def __str__(self):
         return f"{self.invoice.number} · ICV {self.icv}"
+
+    def _messages(self, key) -> list:
+        return list(((self.response or {}).get("validationResults") or {}).get(key) or [])
+
+    @property
+    def errors(self) -> list:
+        return self._messages("errorMessages")
+
+    @property
+    def warnings(self) -> list:
+        return self._messages("warningMessages")
+
+    @property
+    def can_be_sent(self) -> bool:
+        return self.status == self.Status.GENERATED and self.egs.is_onboarded
 
     @property
     def file_name(self) -> str:

@@ -14,7 +14,7 @@ from lxml import etree
 
 from zatca.constants import (
     CURRENCY, NS, PROFILE_ID, SIGNATURE_ID, SIGNATURE_METHOD, TRANSACTION_SIMPLIFIED, TRANSACTION_STANDARD,
-    TYPE_CODE_CREDIT_NOTE, TYPE_CODE_INVOICE, ZERO_RATE_REASONS,
+    TYPE_CODE_CREDIT_NOTE, TYPE_CODE_DEBIT_NOTE, TYPE_CODE_INVOICE, ZERO_RATE_REASONS,
 )
 
 NSMAP = {None: NS["inv"], "cac": NS["cac"], "cbc": NS["cbc"], "ext": NS["ext"]}
@@ -145,11 +145,13 @@ def build_invoice(invoice, *, uuid: str, icv: int, pih: str):
     sub(root, "cbc:UUID", uuid)
     sub(root, "cbc:IssueDate", invoice.issue_date.isoformat())
     sub(root, "cbc:IssueTime", timezone.localtime(invoice.issued_at).strftime("%H:%M:%S"))
-    sub(root, "cbc:InvoiceTypeCode", TYPE_CODE_CREDIT_NOTE if invoice.is_credit_note else TYPE_CODE_INVOICE,
-        name=TRANSACTION_SIMPLIFIED if simplified else TRANSACTION_STANDARD)
+    debit = getattr(invoice, "is_debit_note", False)            # only the onboarding samples (zatca.samples)
+    adjustment = invoice.is_credit_note or debit
+    code = TYPE_CODE_CREDIT_NOTE if invoice.is_credit_note else TYPE_CODE_DEBIT_NOTE if debit else TYPE_CODE_INVOICE
+    sub(root, "cbc:InvoiceTypeCode", code, name=TRANSACTION_SIMPLIFIED if simplified else TRANSACTION_STANDARD)
     sub(root, "cbc:DocumentCurrencyCode", CURRENCY)
     sub(root, "cbc:TaxCurrencyCode", CURRENCY)
-    if invoice.is_credit_note:
+    if adjustment:
         sub(sub(sub(root, "cac:BillingReference"), "cac:InvoiceDocumentReference"), "cbc:ID",
             invoice.original.number)
     _document_reference(root, "ICV", uuid=icv)
@@ -162,7 +164,7 @@ def build_invoice(invoice, *, uuid: str, icv: int, pih: str):
     sub(sub(root, "cac:Delivery"), "cbc:ActualDeliveryDate", invoice.issue_date.isoformat())   # KSA-5
     means = sub(root, "cac:PaymentMeans")
     sub(means, "cbc:PaymentMeansCode", "30")                     # credit transfer (UNTDID 4461)
-    if invoice.is_credit_note:
+    if adjustment:
         sub(means, "cbc:InstructionNote", invoice.reason)        # KSA-10, BR-KSA-17
     _tax_totals(root, invoice, lines)
     totals = sub(root, "cac:LegalMonetaryTotal")

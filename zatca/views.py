@@ -26,6 +26,21 @@ def generate(request, invoice_pk):
 
 
 @login_required
+@require_POST
+@permission_required("invoicing.issue_invoice", raise_exception=True)
+def submit(request, pk):
+    doc = get_object_or_404(ZatcaDocument.objects.select_related("invoice"), pk=pk)
+    try:
+        doc = services.submit(doc)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
+        (messages.error if doc.status == ZatcaDocument.Status.REJECTED else messages.success)(
+            request, doc.get_status_display())
+    return redirect(doc.invoice)
+
+
+@login_required
 @permission_required("invoicing.view_invoice", raise_exception=True)
 def download(request, pk):
     doc = get_object_or_404(ZatcaDocument.objects.select_related("invoice"), pk=pk)

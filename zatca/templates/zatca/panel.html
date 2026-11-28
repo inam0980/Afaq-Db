@@ -16,7 +16,22 @@
       <dd>{% if problems %}<span class="text-warn">{% for p in problems %}{{ p }} {% endfor %}</span>{% else %}{% icon "check-circle" 16 %} {% translate "Signature and hash verified locally" %}{% endif %}</dd>
     </dl>
     {% if doc.egs.is_demo %}<p class="muted">{% translate "Signed with a DEMO certificate: valid for testing only. Real invoices need the certificate ZATCA issues at onboarding." %}</p>{% endif %}
+    {% if doc.submitted_at %}
+      <p class="muted">{% translate "Sent to ZATCA at" %} {{ doc.submitted_at }}</p>
+      {% if doc.errors or doc.warnings %}
+        <ul class="zatca-messages">
+          {% for m in doc.errors %}<li class="text-danger"><span class="mono">{{ m.code }}</span> {{ m.message }}</li>{% endfor %}
+          {% for m in doc.warnings %}<li class="text-warn"><span class="mono">{{ m.code }}</span> {{ m.message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
     <div class="form-actions">
+      {% if can_generate and doc.can_be_sent %}
+        <form method="post" action="{% url 'zatca:submit' doc.pk %}" class="inline">
+          <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+          <button class="btn">{% icon "send" %}{% translate "Send to ZATCA" %}</button>
+        </form>
+      {% endif %}
       <a class="btn btn-secondary" href="{% url 'zatca:download' doc.pk %}">{% icon "file-text" %}{% translate "Download XML" %}</a>
     </div>
   {% elif not egs_ready %}

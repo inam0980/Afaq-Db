@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Afaq ERP VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-25 04:28+0530\n"
+"POT-Creation-Date: 2026-11-29 01:20+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -212,7 +212,7 @@ msgstr "الموظف المنتهية خدمته يحتاج إلى تاريخ ا
 msgid "AC maintenance"
 msgstr "صيانة التكييف"
 
-#: payroll/templates/payroll/payslip_detail.html:44
+#: payroll/templates/payroll/payslip_detail.html:45
 msgid "Absence"
 msgstr "الغياب"
 
@@ -483,7 +483,7 @@ msgid "Balance"
 msgstr "الرصيد"
 
 #: customers/templates/customers/customer_detail.html:20
-#: invoicing/templates/invoicing/invoice_detail.html:126
+#: invoicing/templates/invoicing/invoice_detail.html:127
 msgid "Balance due"
 msgstr "الرصيد المستحق"
 
@@ -492,7 +492,7 @@ msgid "Bangladesh"
 msgstr "بنغلاديش"
 
 #: hr/templates/hr/employee_detail.html:65
-#: payroll/templates/payroll/payslip_detail.html:25
+#: payroll/templates/payroll/payslip_detail.html:26
 msgid "Bank"
 msgstr "البنك"
 
@@ -510,7 +510,7 @@ msgstr "وفقًا للمادتين 84 و85 من نظام العمل السعو�
 
 #: payroll/templates/payroll/employee_salary.html:15
 #: payroll/templates/payroll/employee_salary.html:49
-#: payroll/templates/payroll/payslip_detail.html:32
+#: payroll/templates/payroll/payslip_detail.html:33
 msgid "Basic"
 msgstr "الأساسي"
 
@@ -591,6 +591,10 @@ msgstr "تغيير كلمة المرور"
 msgid "Check file"
 msgstr "فحص الملف"
 
+#: zatca/services.py:79
+msgid "Choose sandbox, simulation or production."
+msgstr "اختر بيئة الاختبار أو المحاكاة أو الإنتاج."
+
 #: customers/templates/customers/customer_list.html:24
 msgid "City"
 msgstr "المدينة"
@@ -599,7 +603,7 @@ msgstr "المدينة"
 msgid "Cleaning"
 msgstr "التنظيف"
 
-#: zatca/models.py:79
+#: zatca/models.py:106
 msgid "Cleared by ZATCA"
 msgstr "معتمدة من الهيئة (Cleared)"
 
@@ -636,6 +640,11 @@ msgstr "التكاليف"
 msgid "Costs of a cancelled job cannot be changed."
 msgstr "لا يمكن تعديل تكاليف أمر عمل ملغى."
 
+#: zatca/services.py:210
+#, python-format
+msgid "Could not send to ZATCA: %(error)s"
+msgstr "تعذر الإرسال إلى هيئة الزكاة والضريبة والجمارك: %(error)s"
+
 #: zatca/templates/zatca/panel.html:10
 msgid "Counter"
 msgstr "العداد"
@@ -652,7 +661,7 @@ msgstr "إنشاء فاتورة"
 msgid "Create and generate payslips"
 msgstr "إنشاء وتوليد قسائم الرواتب"
 
-#: invoicing/templates/invoicing/invoice_detail.html:163
+#: invoicing/templates/invoicing/invoice_detail.html:164
 msgid "Create credit note"
 msgstr "إنشاء إشعار دائن"
 
@@ -673,7 +682,7 @@ msgstr "أنشأه"
 msgid "Credit note"
 msgstr "إشعار دائن"
 
-#: invoicing/templates/invoicing/invoice_detail.html:150
+#: invoicing/templates/invoicing/invoice_detail.html:151
 msgid "Credit notes"
 msgstr "الإشعارات الدائنة"
 
@@ -681,7 +690,7 @@ msgstr "الإشعارات الدائنة"
 msgid "Credit notes can only be raised against issued invoices."
 msgstr "لا يمكن إصدار إشعار دائن إلا على فواتير صادرة."
 
-#: invoicing/templates/invoicing/invoice_detail.html:125
+#: invoicing/templates/invoicing/invoice_detail.html:126
 msgid "Credited"
 msgstr "المبلغ المخصوم بإشعار دائن"
 
@@ -721,7 +730,7 @@ msgstr "العملاء"
 msgid "Customers owe"
 msgstr "مستحقات العملاء"
 
-#: payroll/templates/payroll/payslip_detail.html:56
+#: payroll/templates/payroll/payslip_detail.html:57
 msgid "DRAFT — not yet approved"
 msgstr "مسودة — لم تُعتمد بعد"
 
@@ -770,7 +779,7 @@ msgstr "ملاحظة القرار"
 msgid "Decision saved."
 msgstr "تم حفظ القرار."
 
-#: payroll/templates/payroll/payslip_detail.html:42
+#: payroll/templates/payroll/payslip_detail.html:43
 #: payroll/templates/payroll/run_detail.html:57
 msgid "Deductions"
 msgstr "الاستقطاعات"
@@ -779,13 +788,13 @@ msgstr "الاستقطاعات"
 msgid "Deductions start with this month's payroll."
 msgstr "يبدأ الخصم من مسير رواتب هذا الشهر."
 
-#: zatca/models.py:39
+#: zatca/models.py:40
 msgid "Demo"
 msgstr "تجريبي"
 
 #: hr/templates/hr/employee_detail.html:57
 #: hr/templates/hr/partials/employee_table.html:8
-#: payroll/templates/payroll/payslip_detail.html:23
+#: payroll/templates/payroll/payslip_detail.html:24
 msgid "Department"
 msgstr "القسم"
 
@@ -800,7 +809,7 @@ msgstr "الوصف"
 msgid "Details"
 msgstr "التفاصيل"
 
-#: zatca/models.py:40
+#: zatca/models.py:41
 msgid "Developer sandbox"
 msgstr "بيئة المطورين التجريبية"
 
@@ -825,7 +834,7 @@ msgstr "المستندات المشمولة"
 msgid "Download CSV"
 msgstr "تنزيل ملف CSV"
 
-#: zatca/templates/zatca/panel.html:20
+#: zatca/templates/zatca/panel.html:35
 msgid "Download XML"
 msgstr "تنزيل XML"
 
@@ -838,11 +847,11 @@ msgstr "تنزيل النموذج"
 msgid "Draft"
 msgstr "مسودة"
 
-#: invoicing/views.py:203
+#: invoicing/views.py:204
 msgid "Draft credit note created. Reduce the lines to the amount to credit, then issue."
 msgstr "تم إنشاء مسودة إشعار دائن. خفّض البنود إلى المبلغ المراد خصمه ثم أصدره."
 
-#: invoicing/views.py:152
+#: invoicing/views.py:153
 #, python-format
 msgid "Draft invoice created from %(job)s. Review it, then issue."
 msgstr "تم إنشاء مسودة فاتورة من %(job)s. راجعها ثم أصدرها."
@@ -863,7 +872,7 @@ msgstr "لا يمكن أن يكون تاريخ الاستحقاق قبل تار�
 msgid "EOSB (SAR)"
 msgstr "مكافأة نهاية الخدمة (ريال)"
 
-#: payroll/templates/payroll/payslip_detail.html:30
+#: payroll/templates/payroll/payslip_detail.html:31
 msgid "Earnings"
 msgstr "المستحقات"
 
@@ -924,7 +933,7 @@ msgstr "البريد الإلكتروني"
 #: leave/templates/leave/leave_list.html:32 loans/forms.py:9
 #: loans/templates/loans/loan_list.html:19
 #: loans/templates/loans/loan_list.html:28
-#: payroll/templates/payroll/payslip_detail.html:20
+#: payroll/templates/payroll/payslip_detail.html:21
 #: payroll/templates/payroll/run_detail.html:52
 msgid "Employee"
 msgstr "الموظف"
@@ -939,7 +948,7 @@ msgstr "تم إنشاء الموظف %(no)s."
 msgid "Employee %(no)s updated."
 msgstr "تم تحديث بيانات الموظف %(no)s."
 
-#: payroll/templates/payroll/payslip_detail.html:21
+#: payroll/templates/payroll/payslip_detail.html:22
 msgid "Employee no."
 msgstr "الرقم الوظيفي"
 
@@ -1113,7 +1122,7 @@ msgstr "من"
 msgid "GOSI"
 msgstr "التأمينات الاجتماعية"
 
-#: payroll/models.py:231 payroll/templates/payroll/payslip_detail.html:46
+#: payroll/models.py:231 payroll/templates/payroll/payslip_detail.html:47
 msgid "GOSI (employee)"
 msgstr "التأمينات الاجتماعية (حصة الموظف)"
 
@@ -1133,11 +1142,11 @@ msgstr "نسب التأمينات الاجتماعية"
 msgid "Gender"
 msgstr "الجنس"
 
-#: zatca/templates/zatca/panel.html:28
+#: zatca/templates/zatca/panel.html:43
 msgid "Generate ZATCA XML"
 msgstr "إنشاء ملف XML للهيئة"
 
-#: zatca/templates/zatca/panel.html:25
+#: zatca/templates/zatca/panel.html:40
 msgid "Generate the signed UBL XML with the Phase 2 QR code. Invoices are numbered and chained in the order they are generated."
 msgstr "أنشئ ملف UBL XML موقّعًا مع رمز QR للمرحلة الثانية. تُرقَّم الفواتير وتُسلسَل بترتيب إنشائها."
 
@@ -1161,7 +1170,7 @@ msgstr "اذكر سبب الإشعار الدائن."
 msgid "Gross"
 msgstr "الإجمالي"
 
-#: payroll/templates/payroll/payslip_detail.html:38
+#: payroll/templates/payroll/payslip_detail.html:39
 msgid "Gross pay"
 msgstr "إجمالي الراتب"
 
@@ -1195,7 +1204,7 @@ msgstr "ساعات العمل"
 
 #: payroll/templates/payroll/employee_salary.html:16
 #: payroll/templates/payroll/employee_salary.html:50
-#: payroll/templates/payroll/payslip_detail.html:33
+#: payroll/templates/payroll/payslip_detail.html:34
 msgid "Housing"
 msgstr "السكن"
 
@@ -1289,7 +1298,7 @@ msgstr "الفاتورة"
 msgid "Invoice %(no)s is issued and can't be changed"
 msgstr "الفاتورة %(no)s صادرة ولا يمكن تعديلها"
 
-#: invoicing/views.py:138
+#: invoicing/views.py:139
 #, python-format
 msgid "Invoice %(no)s issued."
 msgstr "تم إصدار الفاتورة %(no)s."
@@ -1302,7 +1311,7 @@ msgstr "بصمة الفاتورة (Hash)"
 msgid "Invoice no."
 msgstr "رقم الفاتورة"
 
-#: invoicing/templates/invoicing/invoice_detail.html:123
+#: invoicing/templates/invoicing/invoice_detail.html:124
 msgid "Invoice total"
 msgstr "إجمالي الفاتورة"
 
@@ -1327,7 +1336,7 @@ msgstr "تاريخ الإصدار"
 msgid "Issue invoice"
 msgstr "إصدار الفاتورة"
 
-#: zatca/services.py:39
+#: zatca/services.py:155
 msgid "Issue the invoice before generating its ZATCA XML."
 msgstr "أصدر الفاتورة قبل إنشاء ملف XML الخاص بها."
 
@@ -1372,7 +1381,7 @@ msgstr "ربحية أوامر العمل"
 
 #: hr/templates/hr/employee_detail.html:58
 #: hr/templates/hr/partials/employee_table.html:9
-#: payroll/templates/payroll/payslip_detail.html:22
+#: payroll/templates/payroll/payslip_detail.html:23
 msgid "Job title"
 msgstr "المسمى الوظيفي"
 
@@ -1451,7 +1460,7 @@ msgstr "المصروفات المرتبطة"
 msgid "Loan"
 msgstr "قرض"
 
-#: payroll/templates/payroll/payslip_detail.html:48
+#: payroll/templates/payroll/payslip_detail.html:49
 msgid "Loan / advance repayment"
 msgstr "سداد قرض / سلفة"
 
@@ -1553,7 +1562,7 @@ msgstr "تحويل أمر العمل"
 msgid "National ID"
 msgstr "الهوية الوطنية"
 
-#: payroll/templates/payroll/payslip_detail.html:24
+#: payroll/templates/payroll/payslip_detail.html:25
 msgid "National ID / iqama no."
 msgstr "رقم الهوية / الإقامة"
 
@@ -1582,7 +1591,7 @@ msgstr "صافي الضريبة المستحقة"
 msgid "Net VAT refundable / carried forward"
 msgstr "صافي الضريبة القابلة للاسترداد / المرحّلة"
 
-#: payroll/templates/payroll/payslip_detail.html:54
+#: payroll/templates/payroll/payslip_detail.html:55
 msgid "Net pay"
 msgstr "صافي الراتب"
 
@@ -1626,7 +1635,7 @@ msgstr "مسير رواتب جديد"
 msgid "New request"
 msgstr "طلب جديد"
 
-#: zatca/services.py:44
+#: zatca/services.py:160
 msgid "No ZATCA e-invoicing unit is set up. Run: python manage.py zatca_demo_setup"
 msgstr "لم يتم إعداد وحدة فوترة إلكترونية. نفّذ: python manage.py zatca_demo_setup"
 
@@ -1643,7 +1652,7 @@ msgstr "لم يتم العثور على عملاء"
 msgid "No department with code or name “%(value)s”."
 msgstr "لا يوجد قسم بالرمز أو الاسم «%(value)s»."
 
-#: zatca/templates/zatca/panel.html:23
+#: zatca/templates/zatca/panel.html:38
 msgid "No e-invoicing unit is set up yet. For a demo, run on the server:"
 msgstr "لم يتم إعداد وحدة فوترة إلكترونية بعد. للعرض التجريبي نفّذ على الخادم:"
 
@@ -1699,7 +1708,7 @@ msgstr "لم يتم العثور على طلبات إجازة"
 msgid "No leave requests yet."
 msgstr "لا توجد طلبات إجازة بعد."
 
-#: invoicing/templates/invoicing/invoice_detail.html:91
+#: invoicing/templates/invoicing/invoice_detail.html:92
 msgid "No lines yet."
 msgstr "لا توجد بنود بعد."
 
@@ -1743,7 +1752,7 @@ msgstr "غير سعودي"
 msgid "Non-Saudi employees must have an Iqama number starting with 2."
 msgstr "يجب أن يبدأ رقم إقامة الموظف غير السعودي بالرقم 2."
 
-#: invoicing/templates/invoicing/invoice_detail.html:156
+#: invoicing/templates/invoicing/invoice_detail.html:157
 msgid "None."
 msgstr "لا يوجد."
 
@@ -1768,7 +1777,7 @@ msgstr "غير مرفق"
 msgid "Not enough annual leave balance: %(days)s days requested, %(left)s available."
 msgstr "رصيد الإجازة السنوية غير كافٍ: المطلوب %(days)s يومًا، والمتاح %(left)s."
 
-#: zatca/templates/zatca/panel.html:31
+#: zatca/templates/zatca/panel.html:46
 msgid "Not generated yet."
 msgstr "لم يُنشأ بعد."
 
@@ -1899,15 +1908,15 @@ msgstr "العمليات"
 msgid "Other"
 msgstr "أخرى"
 
-#: payroll/templates/payroll/payslip_detail.html:37
+#: payroll/templates/payroll/payslip_detail.html:38
 msgid "Other additions"
 msgstr "إضافات أخرى"
 
-#: payroll/templates/payroll/payslip_detail.html:35
+#: payroll/templates/payroll/payslip_detail.html:36
 msgid "Other allowances"
 msgstr "بدلات أخرى"
 
-#: payroll/templates/payroll/payslip_detail.html:47
+#: payroll/templates/payroll/payslip_detail.html:48
 msgid "Other deductions"
 msgstr "استقطاعات أخرى"
 
@@ -1929,13 +1938,13 @@ msgstr "غير مسددة"
 msgid "Over 90 days"
 msgstr "أكثر من 90 يومًا"
 
-#: invoicing/templates/invoicing/invoice_detail.html:118
+#: invoicing/templates/invoicing/invoice_detail.html:119
 #: invoicing/templates/invoicing/invoice_list.html:23
 #: invoicing/templates/invoicing/receivables.html:14
 msgid "Overdue"
 msgstr "متأخرة السداد"
 
-#: payroll/templates/payroll/payslip_detail.html:36
+#: payroll/templates/payroll/payslip_detail.html:37
 msgid "Overtime"
 msgstr "العمل الإضافي"
 
@@ -1947,8 +1956,8 @@ msgstr "نظرة عامة"
 msgid "PDF, JPG or PNG, up to 5 MB. Required before submitting for approval."
 msgstr "ملف PDF أو JPG أو PNG بحد أقصى 5 ميجابايت. مطلوب قبل التقديم للاعتماد."
 
-#: invoicing/templates/invoicing/invoice_detail.html:117
-#: invoicing/templates/invoicing/invoice_detail.html:124
+#: invoicing/templates/invoicing/invoice_detail.html:118
+#: invoicing/templates/invoicing/invoice_detail.html:125
 #: invoicing/templates/invoicing/invoice_list.html:24
 #: invoicing/templates/invoicing/invoice_list.html:40
 #: leave/templates/leave/leave_detail.html:36 payroll/models.py:125
@@ -1968,7 +1977,7 @@ msgstr "الدهانات"
 msgid "Pakistan"
 msgstr "باكستان"
 
-#: invoicing/templates/invoicing/invoice_detail.html:119
+#: invoicing/templates/invoicing/invoice_detail.html:120
 msgid "Partially paid"
 msgstr "مدفوع جزئيًا"
 
@@ -2001,16 +2010,16 @@ msgstr "لا يمكن أن يكون تاريخ الدفع قبل تاريخ ال
 msgid "Payment date cannot be in the future."
 msgstr "لا يمكن أن يكون تاريخ الدفع في المستقبل."
 
-#: invoicing/views.py:178
+#: invoicing/views.py:179
 #, python-format
 msgid "Payment of %(amt)s recorded."
 msgstr "تم تسجيل دفعة بمبلغ %(amt)s."
 
-#: invoicing/views.py:189
+#: invoicing/views.py:190
 msgid "Payment removed."
 msgstr "تم حذف الدفعة."
 
-#: invoicing/templates/invoicing/invoice_detail.html:116
+#: invoicing/templates/invoicing/invoice_detail.html:117
 msgid "Payments"
 msgstr "المدفوعات"
 
@@ -2069,7 +2078,7 @@ msgstr "مسيرات الرواتب"
 msgid "Payslip"
 msgstr "قسيمة الراتب"
 
-#: payroll/templates/payroll/payslip_detail.html:14
+#: payroll/templates/payroll/payslip_detail.html:15
 msgid "Payslip for"
 msgstr "قسيمة راتب شهر"
 
@@ -2132,7 +2141,7 @@ msgstr "طباعة / حفظ كملف PDF"
 msgid "Priority"
 msgstr "الأولوية"
 
-#: zatca/models.py:42
+#: zatca/models.py:43
 msgid "Production"
 msgstr "الإنتاج"
 
@@ -2164,7 +2173,7 @@ msgstr "النسبة"
 msgid "Reason"
 msgstr "السبب"
 
-#: invoicing/templates/invoicing/invoice_detail.html:162
+#: invoicing/templates/invoicing/invoice_detail.html:163
 msgid "Reason (printed on the credit note)"
 msgstr "السبب (يُطبع على الإشعار الدائن)"
 
@@ -2203,7 +2212,7 @@ msgstr "الذمم المدينة"
 msgid "Record an expense"
 msgstr "تسجيل مصروف"
 
-#: invoicing/templates/invoicing/invoice_detail.html:144
+#: invoicing/templates/invoicing/invoice_detail.html:145
 msgid "Record payment"
 msgstr "تسجيل دفعة"
 
@@ -2226,18 +2235,18 @@ msgstr "رفض"
 msgid "Rejected"
 msgstr "مرفوض"
 
-#: zatca/models.py:81
+#: zatca/models.py:108
 msgid "Rejected by ZATCA"
 msgstr "مرفوضة من الهيئة"
 
-#: invoicing/templates/invoicing/invoice_detail.html:135
+#: invoicing/templates/invoicing/invoice_detail.html:136
 #: invoicing/templates/invoicing/invoice_form.html:34
 #: jobs/templates/jobs/job_detail.html:120
 #: jobs/templates/jobs/job_detail.html:147
 msgid "Remove"
 msgstr "حذف"
 
-#: invoicing/templates/invoicing/invoice_detail.html:134
+#: invoicing/templates/invoicing/invoice_detail.html:135
 msgid "Remove this payment?"
 msgstr "حذف هذه الدفعة؟"
 
@@ -2255,7 +2264,7 @@ msgstr "تُسدَّد بخصم شهري من الراتب بعد الاعتما
 msgid "Repayments"
 msgstr "الأقساط المسددة"
 
-#: zatca/models.py:80
+#: zatca/models.py:107
 msgid "Reported to ZATCA"
 msgstr "مُبلَّغ عنها للهيئة"
 
@@ -2400,6 +2409,14 @@ msgstr "ابحث بالرقم أو العميل أو أمر العمل"
 msgid "Search number, description, vendor"
 msgstr "ابحث بالرقم أو الوصف أو المورد"
 
+#: zatca/templates/zatca/panel.html:32
+msgid "Send to ZATCA"
+msgstr "إرسال إلى الهيئة"
+
+#: zatca/templates/zatca/panel.html:20
+msgid "Sent to ZATCA at"
+msgstr "أُرسلت إلى الهيئة في"
+
 #: customers/templates/customers/customer_detail.html:36
 #: jobs/templates/jobs/job_list.html:21 jobs/templates/jobs/job_list.html:40
 #: payroll/templates/payroll/employee_salary.html:33
@@ -2439,7 +2456,7 @@ msgstr "تم التحقق من التوقيع والبصمة محليًا"
 msgid "Signed with a DEMO certificate: valid for testing only. Real invoices need the certificate ZATCA issues at onboarding."
 msgstr "موقّعة بشهادة تجريبية: صالحة للاختبار فقط. تحتاج الفواتير الفعلية إلى الشهادة التي تصدرها الهيئة عند التسجيل."
 
-#: zatca/models.py:78
+#: zatca/models.py:105
 msgid "Signed, not sent"
 msgstr "موقّعة، لم تُرسل"
 
@@ -2447,7 +2464,7 @@ msgstr "موقّعة، لم تُرسل"
 msgid "Simplified tax invoice (B2C)"
 msgstr "فاتورة ضريبية مبسطة (للأفراد)"
 
-#: zatca/models.py:41
+#: zatca/models.py:42
 msgid "Simulation"
 msgstr "بيئة المحاكاة"
 
@@ -2553,7 +2570,7 @@ msgstr "تاريخ انتهاء الخدمة"
 msgid "Termination date cannot be before the hire date."
 msgstr "لا يمكن أن يكون تاريخ انتهاء الخدمة قبل تاريخ التعيين."
 
-#: zatca/services.py:41
+#: zatca/services.py:157
 msgid "The ZATCA XML for this invoice has already been generated."
 msgstr "تم إنشاء ملف XML لهذه الفاتورة مسبقًا."
 
@@ -2611,9 +2628,17 @@ msgstr "تتداخل هذه التواريخ مع إجازة أخرى لهذا �
 msgid "These employees have no salary structure and were skipped:"
 msgstr "تم تخطي الموظفين التاليين لعدم وجود هيكل راتب لهم:"
 
+#: zatca/services.py:197
+msgid "This document has already been sent to ZATCA."
+msgstr "تم إرسال هذا المستند إلى الهيئة مسبقاً."
+
 #: invoicing/services.py:58
 msgid "This invoice is already issued."
 msgstr "هذه الفاتورة صادرة بالفعل."
+
+#: zatca/services.py:200
+msgid "This invoice was signed by a unit that is not onboarded with ZATCA (demo), so it cannot be sent."
+msgstr "وُقّعت هذه الفاتورة بوحدة غير مسجلة لدى الهيئة (تجريبية)، لذا لا يمكن إرسالها."
 
 #: dataimport/reading.py:36
 msgid "This is not a readable Excel (.xlsx) file."
@@ -2634,6 +2659,10 @@ msgstr "لم يُنشأ مسير رواتب هذا الشهر بعد."
 #: loans/services.py:30
 msgid "This request has already been decided."
 msgstr "تم البت في هذا الطلب مسبقًا."
+
+#: zatca/services.py:104
+msgid "This unit has no compliance certificate: start onboarding with an OTP."
+msgstr "لا تملك هذه الوحدة شهادة امتثال: ابدأ التسجيل باستخدام رمز التحقق (OTP)."
 
 #: jobs/templates/jobs/job_detail.html:80
 msgid "Timeline"
@@ -2692,7 +2721,7 @@ msgstr "الإجمالي (شامل الضريبة)"
 msgid "Total cost"
 msgstr "إجمالي التكلفة"
 
-#: payroll/templates/payroll/payslip_detail.html:49
+#: payroll/templates/payroll/payslip_detail.html:50
 msgid "Total deductions"
 msgstr "إجمالي الاستقطاعات"
 
@@ -2702,7 +2731,7 @@ msgstr "إجمالي المستحقات"
 
 #: payroll/templates/payroll/employee_salary.html:17
 #: payroll/templates/payroll/employee_salary.html:51
-#: payroll/templates/payroll/payslip_detail.html:34
+#: payroll/templates/payroll/payslip_detail.html:35
 msgid "Transport"
 msgstr "النقل"
 
@@ -2745,12 +2774,12 @@ msgstr "حالة غير معروفة."
 msgid "Unknown value “%(value)s”."
 msgstr "قيمة غير معروفة «%(value)s»."
 
-#: invoicing/templates/invoicing/invoice_detail.html:120
+#: invoicing/templates/invoicing/invoice_detail.html:121
 #: leave/templates/leave/leave_list.html:37
 msgid "Unpaid"
 msgstr "غير مدفوع"
 
-#: payroll/templates/payroll/payslip_detail.html:45
+#: payroll/templates/payroll/payslip_detail.html:46
 msgid "Unpaid leave"
 msgstr "إجازة بدون راتب"
 
@@ -2897,11 +2926,11 @@ msgstr "تم تغيير كلمة المرور بنجاح."
 msgid "ZATCA XML generated and signed."
 msgstr "تم إنشاء ملف XML وتوقيعه."
 
-#: zatca/models.py:98
+#: zatca/models.py:127
 msgid "ZATCA document"
 msgstr "مستند الهيئة"
 
-#: zatca/models.py:99
+#: zatca/models.py:128
 msgid "ZATCA documents"
 msgstr "مستندات الهيئة"
 
@@ -2913,11 +2942,11 @@ msgstr "الفاتورة الإلكترونية - المرحلة الثانية"
 msgid "ZATCA e-invoicing"
 msgstr "الفوترة الإلكترونية (الهيئة)"
 
-#: zatca/models.py:53
+#: zatca/models.py:62
 msgid "ZATCA e-invoicing unit"
 msgstr "وحدة الفوترة الإلكترونية"
 
-#: zatca/models.py:54
+#: zatca/models.py:63
 msgid "ZATCA e-invoicing units"
 msgstr "وحدات الفوترة الإلكترونية"
 
@@ -2978,7 +3007,7 @@ msgstr "سبب الإلغاء"
 msgid "category"
 msgstr "الفئة"
 
-#: zatca/models.py:47
+#: zatca/models.py:48
 msgid "certificate (PEM)"
 msgstr "الشهادة (PEM)"
 
@@ -2993,6 +3022,10 @@ msgstr "الرمز"
 #: core/templates/core/dashboard.html:50
 msgid "collected this month"
 msgstr "تم تحصيله هذا الشهر"
+
+#: zatca/models.py:53
+msgid "compliance request ID"
+msgstr "رقم طلب الامتثال"
 
 #: payroll/models.py:87
 msgid "contribution salary cap"
@@ -3025,8 +3058,8 @@ msgstr "تاريخ الميلاد"
 #: hr/templates/hr/employee_detail.html:87
 #: hr/templates/hr/expiring_documents.html:17 leave/models.py:63
 #: leave/templates/leave/leave_detail.html:14
-#: payroll/templates/payroll/payslip_detail.html:44
 #: payroll/templates/payroll/payslip_detail.html:45
+#: payroll/templates/payroll/payslip_detail.html:46
 msgid "days"
 msgstr "أيام"
 
@@ -3092,7 +3125,7 @@ msgstr "الموظفون"
 msgid "employer %"
 msgstr "نسبة صاحب العمل %"
 
-#: zatca/models.py:45
+#: zatca/models.py:46
 msgid "environment"
 msgstr "البيئة"
 
@@ -3156,15 +3189,19 @@ msgstr "السكن"
 msgid "housing allowance"
 msgstr "بدل السكن"
 
+#: zatca/models.py:51
+msgid "in use"
+msgstr "قيد الاستخدام"
+
 #: invoicing/models.py:104 invoicing/models.py:220
 msgid "invoice"
 msgstr "فاتورة"
 
-#: zatca/models.py:86
+#: zatca/models.py:113
 msgid "invoice counter (ICV)"
 msgstr "عداد الفاتورة (ICV)"
 
-#: zatca/models.py:88
+#: zatca/models.py:115
 msgid "invoice hash"
 msgstr "بصمة الفاتورة"
 
@@ -3225,11 +3262,11 @@ msgstr "سجلات العمالة"
 msgid "labour entry"
 msgstr "سجل عمالة"
 
-#: zatca/models.py:48
+#: zatca/models.py:49
 msgid "last invoice counter"
 msgstr "آخر عداد فاتورة"
 
-#: zatca/models.py:49
+#: zatca/models.py:50
 msgid "last invoice hash"
 msgstr "بصمة آخر فاتورة"
 
@@ -3309,7 +3346,7 @@ msgstr "الشهر"
 msgid "monthly installment"
 msgstr "القسط الشهري"
 
-#: customers/models.py:36 zatca/models.py:44
+#: customers/models.py:36 zatca/models.py:45
 msgid "name"
 msgstr "الاسم"
 
@@ -3342,7 +3379,7 @@ msgstr "صافي الراتب"
 msgid "no receipt"
 msgstr "بدون إيصال"
 
-#: payroll/templates/payroll/payslip_detail.html:44
+#: payroll/templates/payroll/payslip_detail.html:45
 msgid "not employed"
 msgstr "خارج فترة التوظيف"
 
@@ -3357,6 +3394,10 @@ msgstr "ملاحظات"
 #: expenses/models.py:86
 msgid "number"
 msgstr "الرقم"
+
+#: zatca/models.py:58
+msgid "onboarded at"
+msgstr "تاريخ التسجيل"
 
 #: invoicing/models.py:72
 msgid "original invoice"
@@ -3430,7 +3471,7 @@ msgstr "قسائم الرواتب"
 msgid "postal code"
 msgstr "الرمز البريدي"
 
-#: zatca/models.py:87
+#: zatca/models.py:114
 msgid "previous invoice hash"
 msgstr "بصمة الفاتورة السابقة"
 
@@ -3482,6 +3523,10 @@ msgstr "هياكل الرواتب"
 msgid "scheduled date"
 msgstr "تاريخ الموعد"
 
+#: zatca/models.py:121
+msgid "sent to ZATCA at"
+msgstr "تاريخ الإرسال إلى الهيئة"
+
 #: jobs/models.py:69
 msgid "service"
 msgstr "الخدمة"
@@ -3492,7 +3537,7 @@ msgstr "عنوان الموقع"
 
 #: expenses/models.py:120 hr/models.py:116 invoicing/models.py:57
 #: jobs/models.py:77 leave/models.py:69 loans/models.py:51
-#: payroll/models.py:134 zatca/models.py:91
+#: payroll/models.py:134 zatca/models.py:118
 msgid "status"
 msgstr "الحالة"
 

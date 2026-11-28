@@ -5,9 +5,10 @@ from zatca.models import EgsUnit, ZatcaDocument
 
 @admin.register(EgsUnit)
 class EgsUnitAdmin(admin.ModelAdmin):
-    list_display = ("name", "environment", "last_icv", "created_at")
-    readonly_fields = ("last_icv", "last_hash", "created_at")
-    exclude = ("private_key",)
+    list_display = ("name", "environment", "is_active", "last_icv", "onboarded_at", "created_at")
+    list_filter = ("environment", "is_active")
+    readonly_fields = ("last_icv", "last_hash", "compliance_request_id", "onboarded_at", "created_at")
+    exclude = ("private_key",)      # secrets and tokens are not editable (never shown in the form)
 
 
 @admin.register(ZatcaDocument)

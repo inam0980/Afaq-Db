@@ -26,6 +26,7 @@ CURRENCY = "SAR"                                               # BR-KSA-EN16931-
 # BT-3 invoice type codes and KSA-2 transaction codes (§11.2.1, BR-KSA-06).
 TYPE_CODE_INVOICE = "388"
 TYPE_CODE_CREDIT_NOTE = "381"
+TYPE_CODE_DEBIT_NOTE = "383"
 TRANSACTION_STANDARD = "0100000"
 TRANSACTION_SIMPLIFIED = "0200000"
 
