@@ -156,5 +156,5 @@ def payslip_detail(request, pk):
     return render(
         request,
         "payroll/payslip_detail.html",
-        {"slip": slip, "company_name": settings.COMPANY_NAME},
+        {"slip": slip, "company_name": settings.COMPANY_NAME, "company_logo": settings.COMPANY_LOGO},
     )

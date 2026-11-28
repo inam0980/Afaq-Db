@@ -494,7 +494,9 @@ class Command(BaseCommand):
                 self.today.replace(day=1) + dt.timedelta(days=1)
                 if starts_in is None else self.today + dt.timedelta(days=starts_in)
             )
-            req = leave_services.request_leave(
+            while start.weekday() in leave_services.WEEKEND:      # a short leave must hold a working day
+                start += dt.timedelta(days=1)
+            req =leave_services.request_leave(
                 Employee.objects.get(id_number=id_number), LeaveType.objects.get(code=code),
                 start, start + dt.timedelta(days=length - 1), hr, reason=f"{marker}: demo",
             )

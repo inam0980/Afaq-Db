@@ -31,6 +31,8 @@ COMPANY_BUILDING_NO = env("COMPANY_BUILDING_NO", default="")
 COMPANY_DISTRICT = env("COMPANY_DISTRICT", default="")
 COMPANY_CITY = env("COMPANY_CITY", default="Riyadh")
 COMPANY_POSTAL_CODE = env("COMPANY_POSTAL_CODE", default="")
+# Static path of the logo printed on invoices, statements and payslips ("" = no logo).
+COMPANY_LOGO = env("COMPANY_LOGO", default="img/company_logo.png")
 # ZATCA Phase 2: signing-key curve (to confirm with ZATCA's SDK) and the reason code for 0% VAT lines (§11.2.4).
 ZATCA_CURVE = env("ZATCA_CURVE", default="secp256k1")
 ZATCA_ZERO_RATE_REASON = env("ZATCA_ZERO_RATE_REASON", default="VATEX-SA-33")

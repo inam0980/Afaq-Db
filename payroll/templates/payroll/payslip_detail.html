@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% translate "Payslip" %} {{ slip.run }} · {{ slip.employee.full_name }}{% endblock %}
 {% block content %}
 <div class="page-head no-print">
@@ -10,6 +10,7 @@
 <article class="card payslip">
   <header class="payslip-head">
     <div>
+      {% if company_logo %}<img class="doc-logo" src="{% static company_logo %}" alt="{{ company_name }}">{% endif %}
       <h1>{{ company_name }}</h1>
       <div class="muted">{% translate "Payslip for" %} {{ slip.run }}</div>
     </div>

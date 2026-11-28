@@ -120,6 +120,7 @@ def invoice_detail(request, pk):
                 "vat": settings.COMPANY_VAT_NUMBER,
                 "cr": settings.COMPANY_CR_NUMBER,
                 "address": settings.COMPANY_ADDRESS,
+                "logo": settings.COMPANY_LOGO,
             },
         },
     )
@@ -226,7 +227,8 @@ def customer_statement(request, customer_pk):
         {
             "customer": customer, "start": start, "end": end,
             "statement": statement(customer, start, end),
-            "company": {"name": settings.COMPANY_NAME, "vat": settings.COMPANY_VAT_NUMBER},
+            "company": {"name": settings.COMPANY_NAME, "vat": settings.COMPANY_VAT_NUMBER,
+                        "logo": settings.COMPANY_LOGO},
         },
     )
 

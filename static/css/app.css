@@ -431,6 +431,7 @@ td.expired { color: var(--red); font-weight: 600; }
 .invoice-doc { position: relative; padding: 28px 32px; overflow: hidden; }
 .draft-ribbon { position: absolute; top: 18px; inset-inline-end: -42px; transform: rotate(35deg); background: var(--amber); color: #fff; font-weight: 700; padding: 4px 48px; font-size: 12px; letter-spacing: .1em; }
 .inv-head { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-block-end: 18px; border-block-end: 2px solid var(--brand); }
+.doc-logo { display: block; height: 72px; width: auto; margin-block-end: 8px; }
 .inv-seller { font-size: 18px; font-weight: 700; }
 .inv-seller-ar { font-family: "IBM Plex Sans Arabic", var(--font); font-size: 16px; font-weight: 600; }
 .inv-title { text-align: end; font-weight: 700; font-size: 16px; color: var(--brand); }

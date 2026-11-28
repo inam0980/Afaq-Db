@@ -145,4 +145,8 @@ MUTATIONS += [
      '        actions.pop("delete_selected", None)\n', ""),
     ("Payroll nav link shown to everyone", "templates/base.html",
      "{% if perms.payroll.view_payrollrun %}", "{% if True %}"),
+    ("Payslip without logo", VIEWS, ', "company_logo": settings.COMPANY_LOGO}', "}"),
+    ("Payslip logo always shown", "payroll/templates/payroll/payslip_detail.html",
+     '{% if company_logo %}<img class="doc-logo" src="{% static company_logo %}"',
+     '{% if True %}<img class="doc-logo" src="{% static "img/company_logo.png" %}"'),
 ]

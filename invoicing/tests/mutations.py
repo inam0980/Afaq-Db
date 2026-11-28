@@ -262,4 +262,14 @@ MUTATIONS += [
      'context["show_vat"] = user.has_perm("invoicing.view_vat_return")', 'context["show_vat"] = True'),
     ("Sidebar VAT link without permission", "templates/base.html",
      "      {% if perms.invoicing.view_vat_return %}\n", "      {% if True %}\n"),
+    # --- company logo ---
+    ("Invoice without logo", "invoicing/templates/invoicing/invoice_detail.html",
+     '{% if company.logo %}<img class="doc-logo"', '{% if False %}<img class="doc-logo"'),
+    ("Statement without logo", "invoicing/templates/invoicing/statement.html",
+     '{% if company.logo %}<img class="doc-logo"', '{% if False %}<img class="doc-logo"'),
+    ("Logo always shown on invoice", "invoicing/templates/invoicing/invoice_detail.html",
+     '{% if company.logo %}<img class="doc-logo" src="{% static company.logo %}"',
+     '{% if True %}<img class="doc-logo" src="{% static "img/company_logo.png" %}"'),
+    ("Invoice logo setting ignored", "invoicing/views.py",
+     '                "logo": settings.COMPANY_LOGO,\n', ""),
 ]

@@ -220,4 +220,6 @@ MUTATIONS += [
      "            if False:\n                continue"),
     ("seed_demo: HR can approve loans", SEED, '    "view_loan", "add_loan",\n', '    "view_loan", "add_loan", "approve_loan",\n'),
     ("seed_demo: manager cannot approve loans", SEED, '    + ["approve_loan"]\n', ""),
+    ("seed_demo: leave may start on a weekend", SEED,
+     "            while start.weekday() in leave_services.WEEKEND:", "            while False:"),
 ]

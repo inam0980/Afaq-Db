@@ -302,3 +302,11 @@ def test_edit_shows_service_level_error(manager_client):
     assert response.status_code == 200
     assert "absence_days" in response.context["form"].errors
     assert slip.absence_days == D("0")
+
+
+def test_payslip_page_shows_the_company_logo(manager_client, run_with_slip, settings):
+    slip = run_with_slip.payslips.get()
+    page = reverse("payroll:payslip_detail", args=[slip.pk])
+    assert 'class="doc-logo" src="/static/img/company_logo.png"' in manager_client.get(page).content.decode()
+    settings.COMPANY_LOGO = ""
+    assert "doc-logo" not in manager_client.get(page).content.decode()

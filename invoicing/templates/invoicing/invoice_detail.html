@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n ui zatca_tags %}
+{% load i18n static ui zatca_tags %}
 {% block title %}{{ invoice }} · Afaq ERP{% endblock %}
 {% block content %}
 <div class="page-head no-print">
@@ -24,6 +24,7 @@
 
   <header class="inv-head">
     <div>
+      {% if company.logo %}<img class="doc-logo" src="{% static company.logo %}" alt="{{ company.name }}">{% endif %}
       <div class="inv-seller">{{ company.name }}</div>
       <div class="inv-seller-ar" dir="rtl">{{ company.name_ar }}</div>
       <div class="muted">{{ company.address }}</div>

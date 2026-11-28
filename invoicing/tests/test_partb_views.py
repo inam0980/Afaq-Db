@@ -261,3 +261,21 @@ def test_dashboard_collected_ignores_earlier_months(accountant):
     inv = issued_invoice(issue_date=earlier, due_date=earlier + dt.timedelta(days=30))
     record_payment(inv, None, amount=D("400"), date=earlier, method="cash", reference="")
     assert accountant.get(reverse("home")).context["collected_this_month"] == D("0")
+
+
+# --- company logo ----------------------------------------------------------------
+
+LOGO = 'class="doc-logo" src="/static/img/company_logo.png"'
+
+
+def test_invoice_and_statement_show_the_company_logo(accountant):
+    inv = issued_invoice()
+    assert LOGO in accountant.get(url("detail", inv)).content.decode()
+    assert LOGO in accountant.get(reverse("invoicing:statement", args=[inv.customer.pk])).content.decode()
+
+
+def test_logo_can_be_switched_off(accountant, settings):
+    settings.COMPANY_LOGO = ""
+    inv = issued_invoice()
+    assert "doc-logo" not in accountant.get(url("detail", inv)).content.decode()
+    assert "doc-logo" not in accountant.get(reverse("invoicing:statement", args=[inv.customer.pk])).content.decode()

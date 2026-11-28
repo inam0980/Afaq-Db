@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n ui %}
+{% load i18n static ui %}
 {% block title %}{% translate "Statement" %} · {{ customer }} · Afaq ERP{% endblock %}
 {% block content %}
 <div class="page-head no-print">
@@ -15,6 +15,7 @@
 <article class="card invoice-doc" dir="ltr">
   <header class="inv-head">
     <div>
+      {% if company.logo %}<img class="doc-logo" src="{% static company.logo %}" alt="{{ company.name }}">{% endif %}
       <div class="inv-seller">{{ company.name }}</div>
       <div class="muted">VAT No. / الرقم الضريبي: <span class="mono">{{ company.vat }}</span></div>
     </div>

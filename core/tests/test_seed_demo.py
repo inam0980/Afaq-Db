@@ -320,3 +320,16 @@ def test_demo_loans_are_not_duplicated(seeded):
     before = Loan.objects.count()
     call_command("seed_demo", verbosity=0)
     assert Loan.objects.count() == before
+
+
+def test_demo_leave_never_starts_on_a_weekend(settings, monkeypatch):
+    # On Saturday 2026-11-28 the "rejected" demo leave (today + 20 days) would start on a Friday and,
+    # being 2 days long, contain no working day at all.
+    from leave.models import LeaveRequest
+
+    settings.DEBUG = True
+    monkeypatch.setattr(timezone, "localdate", lambda *args, **kwargs: dt.date(2026, 11, 28))
+    call_command("seed_demo", verbosity=0)
+    starts = LeaveRequest.objects.filter(reason__startswith="DEMO-LEAVE").values_list("start_date", flat=True)
+    assert len(starts) == 4
+    assert all(day.weekday() not in (4, 5) for day in starts)
