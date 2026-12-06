@@ -272,4 +272,11 @@ MUTATIONS += [
      '{% if True %}<img class="doc-logo" src="{% static "img/company_logo.png" %}"'),
     ("Invoice logo setting ignored", "invoicing/views.py",
      '                "logo": settings.COMPANY_LOGO,\n', ""),
+    # --- pagination ---
+    ("Whole invoice list on one page", "invoicing/views.py",
+     '"invoices": Paginator(qs, INVOICES_PER_PAGE).get_page(request.GET.get("page")),', '"invoices": qs,'),
+    ("Filters lost between pages", "invoicing/views.py",
+     '"query": request.GET.copy().urlencode() if "page" not in request.GET else _without_page(request.GET),', '"query": "",'),
+    ("Page links always shown", "invoicing/templates/invoicing/invoice_list.html",
+     "{% if invoices.paginator.num_pages > 1 %}", "{% if True %}"),
 ]

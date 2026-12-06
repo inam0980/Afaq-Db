@@ -202,3 +202,111 @@ def test_onboard_command_argument_errors():
         call_command("zatca_onboard", "--resume", "999")
     with pytest.raises(CommandError, match="--environment"):
         call_command("zatca_onboard")
+
+
+def test_csr_organization_is_the_vat_registered_taxpayer(settings):
+    settings.ZATCA_ORGANIZATION_NAME = "مؤسسة مدارس الكوثر العالمية الأهلية"
+    fake = FakeZatca()
+    services.start_onboarding(environment="simulation", otp=OTP, transport=fake)
+    subject = {a.oid._name: a.value for a in fake.csr.subject}
+    assert subject["organizationName"] == "مؤسسة مدارس الكوثر العالمية الأهلية"
+    assert subject["organizationalUnitName"] == "Afaq Jeddah Branch"
+
+
+def test_sandbox_hides_the_taxpayer_name(settings):
+    settings.ZATCA_ORGANIZATION_NAME = "مؤسسة مدارس الكوثر العالمية الأهلية"
+    fake = FakeZatca()
+    services.start_onboarding(environment="sandbox", otp=OTP, transport=fake)
+    assert {a.oid._name: a.value for a in fake.csr.subject}["organizationName"] == "Demo Maintenance Est"
+
+
+def test_samples_already_accepted_by_zatca_count_as_passed(monkeypatch):
+    # A retry after a timeout: ZATCA already recorded the first sample and answers 406 "Submitted before".
+    fake = FakeZatca()
+    egs = services.start_onboarding(environment="simulation", otp=OTP, transport=fake)
+    real = fake.compliance_invoice
+    seen = []
+
+    def first_was_submitted_before(headers, payload):
+        seen.append(1)
+        if len(seen) == 1:
+            return 406, {"validationResults": {"status": "ERROR", "errorMessages": [
+                {"type": "ERROR", "code": "Submitted before", "category": "Compliance-Check",
+                 "message": "Compliance check already completed for STANDARD.", "status": "ERROR"}]},
+                "clearanceStatus": "NOT_CLEARED"}
+        return real(headers, payload)
+
+    monkeypatch.setattr(fake, "compliance_invoice", first_was_submitted_before)
+    services.finish_onboarding(egs, transport=fake)
+    egs.refresh_from_db()
+    assert egs.is_onboarded
+
+
+def test_other_406_errors_still_fail(monkeypatch):
+    fake = FakeZatca()
+    egs = services.start_onboarding(environment="simulation", otp=OTP, transport=fake)
+    monkeypatch.setattr(fake, "compliance_invoice", lambda headers, payload: (406, {"validationResults": {
+        "errorMessages": [{"code": "Submitted before", "message": "x"}, {"code": "BR-KSA-09", "message": "y"}]}}))
+    with pytest.raises(services.OnboardingError, match="BR-KSA-09"):
+        services.finish_onboarding(egs, transport=fake)
+
+
+def test_api_timeout_allows_slow_zatca_answers():
+    assert api.TIMEOUT >= 90
+
+
+def test_a_sample_zatca_does_not_answer_does_not_block_the_certificate(monkeypatch):
+    # Seen on the real simulation server: the standard debit note sample never answers, yet ZATCA
+    # issues the production CSID. A timeout is reported, the other samples still go, and the CSID is saved.
+    fake = FakeZatca()
+    egs = services.start_onboarding(environment="simulation", otp=OTP, transport=fake)
+    real = fake.compliance_invoice
+    sent = []
+
+    def debit_hangs(headers, payload):
+        sent.append(1)
+        if len(sent) == 3:
+            raise api.ZatcaApiError("Could not reach ZATCA: The read operation timed out")
+        return real(headers, payload)
+
+    monkeypatch.setattr(fake, "compliance_invoice", debit_hangs)
+    services.finish_onboarding(egs, transport=fake)
+    egs.refresh_from_db()
+    assert len(sent) == 6 and egs.is_onboarded
+
+
+def test_timeouts_are_named_when_zatca_refuses_the_certificate(monkeypatch):
+    fake = FakeZatca(fail={"production_csid"})
+    egs = services.start_onboarding(environment="simulation", otp=OTP, transport=fake)
+    real = fake.compliance_invoice
+    sent = []
+
+    def debit_hangs(headers, payload):
+        sent.append(1)
+        if len(sent) == 3:
+            raise api.ZatcaApiError("Could not reach ZATCA: The read operation timed out")
+        return real(headers, payload)
+
+    monkeypatch.setattr(fake, "compliance_invoice", debit_hangs)
+    with pytest.raises(services.OnboardingError) as exc:
+        services.finish_onboarding(egs, transport=fake)
+    text = " ".join(exc.value.messages)
+    assert "standard debit: Could not reach ZATCA" in text and "production_csid rejected" in text
+
+
+def test_production_token_is_saved_before_anything_else(monkeypatch):
+    # ZATCA issues the production CSID only once: keep it even if a later step fails.
+    fake = FakeZatca()
+    egs = services.start_onboarding(environment="simulation", otp=OTP, transport=fake)
+    real_pem = api.certificate_pem
+
+    def broken(token):
+        if fake.tokens.get(token) == "production-secret":
+            raise ValueError("unexpected certificate format")
+        return real_pem(token)
+
+    monkeypatch.setattr(api, "certificate_pem", broken)
+    with pytest.raises(services.OnboardingError, match="saved"):
+        services.finish_onboarding(egs, transport=fake)
+    egs.refresh_from_db()
+    assert egs.production_token and egs.production_credentials.secret == "production-secret"

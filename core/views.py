@@ -18,6 +18,7 @@ from jobs.costing import profitability
 from jobs.models import Job
 from leave.models import LeaveRequest
 from payroll.models import PayrollRun
+from zatca.services import pending_summary
 
 EXPIRY_WINDOW_DAYS = 30
 EXPIRING_PREVIEW = 5
@@ -105,6 +106,9 @@ def dashboard(request):
     if context["show_job_profit"]:
         report = profitability(today.year, today.month)
         context.update(month_job_profit=report.profit, month_jobs_done=len(report.rows))
+
+    if user.has_perm("invoicing.issue_invoice"):
+        context["zatca_pending"] = pending_summary()
 
     if user.is_staff and backup_overdue():
         context["backup_warning"] = {"latest": latest_backup()}

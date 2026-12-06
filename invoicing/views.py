@@ -4,8 +4,10 @@ import datetime as dt
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import F
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -20,6 +22,10 @@ from invoicing.models import Invoice, Payment
 from invoicing.vat_return import csv_rows, parse_period, vat_return
 from invoicing.zatca import qr_svg
 from jobs.models import Job
+from zatca.models import ZatcaDocument
+from zatca.services import pending_invoices
+
+INVOICES_PER_PAGE = 50          # a load test with 3,000 invoices on one page took 3 s per request
 
 PAYMENT_FILTERS = ("unpaid", "paid", "overdue")
 
@@ -40,18 +46,29 @@ def invoice_list(request):
             qs = qs.filter(balance__gt=0)
         if payment == "overdue":
             qs = qs.filter(due_date__lt=timezone.localdate())
+    zatca = request.GET.get("zatca", "")
+    if zatca == "pending":
+        qs = qs.filter(pk__in=pending_invoices().values("pk"))
     q = request.GET.get("q", "").strip()
-    qs = qs.search(q)
+    qs = qs.search(q).annotate(zatca_status=F("zatca_document__status"))
     return render(
         request,
         "invoicing/invoice_list.html",
         {
-            "invoices": qs,
-            "f": {"status": status, "q": q, "payment": payment},
+            "invoices": Paginator(qs, INVOICES_PER_PAGE).get_page(request.GET.get("page")),
+            "query": request.GET.copy().urlencode() if "page" not in request.GET else _without_page(request.GET),
+            "zatca_labels": dict(ZatcaDocument.Status.choices),
+            "f": {"status": status, "q": q, "payment": payment, "zatca": zatca},
             "today": timezone.localdate(),
             "statuses": Invoice.Status.choices,
         },
     )
+
+
+def _without_page(params) -> str:
+    params = params.copy()
+    params.pop("page")
+    return params.urlencode()
 
 
 def _edit(request, invoice, template_ctx):

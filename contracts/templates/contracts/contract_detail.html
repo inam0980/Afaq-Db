@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n ui contract_tags %}
+{% block title %}{{ contract }} · Afaq ERP{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'contracts:list' %}">{% icon "arrow-left" 16 %}{% translate "All contracts" %}</a>
+
+<section class="card profile">
+  <span class="avatar avatar-lg">{{ contract.name_en|initials }}</span>
+  <div class="profile-main">
+    <h1>{{ contract.name_en }} <span class="badge badge-{{ contract.status }}">{{ contract.get_status_display }}</span></h1>
+    <div class="muted" dir="rtl">{{ contract.name_ar }}</div>
+    <div class="profile-meta">
+      <span class="mono">{{ contract.number }}</span>
+      <span>{% icon "briefcase" 16 %}{{ contract.position_en }}</span>
+      <span>{% icon "calendar" 16 %}{{ contract.start_date }} → {{ contract.end_date|default:"—" }}</span>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{% url 'contracts:print' contract.pk %}">{% icon "printer" %}{% if contract.status == "approved" %}{% translate "Print" %}{% else %}{% translate "Preview" %}{% endif %}</a>
+    {% if can_edit %}
+      <a class="btn btn-secondary" href="{% url 'contracts:edit' contract.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
+      <form method="post" action="{% url 'contracts:submit' contract.pk %}" class="inline">{% csrf_token %}<button class="btn">{% icon "send" %}{% translate "Send for approval" %}</button></form>
+    {% endif %}
+    {% if can_decide %}
+      <form method="post" action="{% url 'contracts:approve' contract.pk %}" class="inline">{% csrf_token %}<button class="btn">{% icon "check-circle" %}{% translate "Approve" %}</button></form>
+    {% endif %}
+  </div>
+</section>
+
+{% if contract.decision_note %}<div class="alert alert-error">{{ contract.get_status_display }}: {{ contract.decision_note }}</div>{% endif %}
+
+<div class="grid">
+  <section class="card">
+    <h2>{% icon "users" %} {% translate "Person" %}</h2>
+    <dl>
+      <dt>{% translate "Employee" %}</dt><dd>{{ contract.employee|default:_("Not in the system yet") }}</dd>
+      <dt>{% translate "Nationality" %}</dt><dd>{{ contract.get_nationality_display }}</dd>
+      <dt>{% translate "Date of birth" %}</dt><dd>{{ contract.date_of_birth }}</dd>
+      <dt>{% translate "National ID / iqama no." %}</dt><dd class="mono">{{ contract.id_number|default:"—" }}</dd>
+      <dt>{% translate "ID / iqama expiry" %}</dt><dd>{{ contract.id_expiry|default:"—" }}</dd>
+      <dt>{% translate "Passport no." %}</dt><dd class="mono">{{ contract.passport_no|default:"—" }}</dd>
+      <dt>{% translate "Mobile" %}</dt><dd>{{ contract.mobile|default:"—" }}</dd>
+      <dt>{% translate "Relative working here" %}</dt><dd>{% if contract.has_relative %}{{ contract.relative_details }}{% else %}{% translate "No" %}{% endif %}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>{% icon "banknote" %} {% translate "Monthly pay" %}</h2>
+    <dl>
+      <dt>{% translate "Basic salary" %}</dt><dd>{{ contract.basic|sar }}</dd>
+      <dt>{% translate "Housing allowance" %}</dt><dd>{{ contract.housing|sar }}</dd>
+      <dt>{% translate "Transport allowance" %}</dt><dd>{{ contract.transport|sar }}</dd>
+      <dt>{% translate "Other allowances" %}</dt><dd>{{ contract.other|sar }}</dd>
+      <dt><strong>{% translate "Total salary" %}</strong></dt><dd><strong>{{ contract.total|sar }}</strong></dd>
+      <dt>{% translate "Probation (days)" %}</dt><dd>{{ contract.probation_days }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>{% icon "history" %} {% translate "Approval" %}</h2>
+    <dl>
+      <dt>{% translate "Entered by" %}</dt><dd>{{ contract.created_by }} · {{ contract.created_at|date:"Y-m-d H:i" }}</dd>
+      <dt>{% translate "Sent by" %}</dt><dd>{{ contract.submitted_by|default:"—" }}{% if contract.submitted_at %} · {{ contract.submitted_at|date:"Y-m-d H:i" }}{% endif %}</dd>
+      <dt>{% translate "Decided by" %}</dt><dd>{{ contract.decided_by|default:"—" }}{% if contract.decided_at %} · {{ contract.decided_at|date:"Y-m-d H:i" }}{% endif %}</dd>
+      <dt>{% translate "Internal remarks" %}</dt><dd>{{ contract.remarks|default:"—"|linebreaksbr }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>{% icon "upload" %} {% translate "Attachments" %}</h2>
+    <ul class="list">
+      {% for a in attachments %}
+      <li><div class="list-main"><a href="{% url 'contracts:attachment' contract.pk a.pk %}">{{ a }}</a><div class="muted">{{ a.uploaded_by }} · {{ a.uploaded_at|date:"Y-m-d H:i" }}</div></div></li>
+      {% empty %}<li class="muted">{% translate "No files yet. Attach the signed contract here." %}</li>{% endfor %}
+    </ul>
+    {% if can_attach %}
+    <form method="post" action="{% url 'contracts:attach' contract.pk %}" enctype="multipart/form-data" class="reject-form">{% csrf_token %}
+      <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png" class="grow">
+      <button class="btn btn-secondary">{% icon "upload" 16 %}{% translate "Attach" %}</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+
+{% if can_decide or can_cancel %}
+<section class="card">
+  <h2>{% icon "x-circle" %} {% if can_decide %}{% translate "Reject or cancel" %}{% else %}{% translate "Cancel contract" %}{% endif %}</h2>
+  <form method="post" action="{% url 'contracts:cancel' contract.pk %}" class="reject-form">{% csrf_token %}
+    <input type="text" name="note" required maxlength="200" class="filter-input grow" placeholder="{% translate 'Reason' %}">
+    {% if can_decide %}<button class="btn btn-secondary" formaction="{% url 'contracts:reject' contract.pk %}">{% translate "Reject" %}</button>{% endif %}
+    <button class="btn btn-danger">{% translate "Cancel contract" %}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

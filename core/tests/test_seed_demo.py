@@ -322,14 +322,32 @@ def test_demo_loans_are_not_duplicated(seeded):
     assert Loan.objects.count() == before
 
 
-def test_demo_leave_never_starts_on_a_weekend(settings, monkeypatch):
-    # On Saturday 2026-11-28 the "rejected" demo leave (today + 20 days) would start on a Friday and,
-    # being 2 days long, contain no working day at all.
-    from leave.models import LeaveRequest
+def test_demo_leave_never_starts_on_a_weekend():
+    from core.management.commands.seed_demo import next_working_day
 
+    thursday, friday = dt.date(2026, 12, 17), dt.date(2026, 12, 18)
+    sunday = dt.date(2026, 12, 20)
+    assert next_working_day(thursday) == thursday
+    assert next_working_day(friday) == next_working_day(friday + dt.timedelta(days=1)) == sunday
+
+
+def test_demo_leave_dates_go_through_the_weekend_rule(settings, monkeypatch):
+    from core.management.commands import seed_demo
+
+    real, seen = seed_demo.next_working_day, []
+    monkeypatch.setattr(seed_demo, "next_working_day", lambda day: seen.append(day) or real(day))
     settings.DEBUG = True
-    monkeypatch.setattr(timezone, "localdate", lambda *args, **kwargs: dt.date(2026, 11, 28))
     call_command("seed_demo", verbosity=0)
-    starts = LeaveRequest.objects.filter(reason__startswith="DEMO-LEAVE").values_list("start_date", flat=True)
-    assert len(starts) == 4
-    assert all(day.weekday() not in (4, 5) for day in starts)
+    assert len(seen) == 4                              # one call per demo leave request
+
+
+def test_demo_contracts_and_roles(seeded):
+    from contracts.models import Contract
+
+    assert sorted(Contract.objects.values_list("status", flat=True)) == ["approved", "pending"]
+    call_command("seed_demo", verbosity=0)
+    assert Contract.objects.count() == 2
+    User = get_user_model()
+    hr, manager = User.objects.get(username="hr_demo"), User.objects.get(username="manager_demo")
+    assert hr.has_perm("contracts.add_contract") and not hr.has_perm("contracts.approve_contract")
+    assert manager.has_perm("contracts.approve_contract")

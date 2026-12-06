@@ -14,4 +14,5 @@ def seller(settings):
     settings.COMPANY_POSTAL_CODE = "12345"
     settings.ZATCA_ZERO_RATE_REASON = "VATEX-SA-33"
     settings.ZATCA_CURVE = "secp256k1"
+    settings.ZATCA_ORGANIZATION_NAME = ""             # tests never depend on the local .env
     return settings

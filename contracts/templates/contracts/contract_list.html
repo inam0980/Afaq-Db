@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n ui contract_tags %}
+{% block title %}{% translate "Work contracts" %} · Afaq ERP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Work contracts" %}</h1>
+    <p class="muted">{% translate "Bilingual contracts for employees and new candidates, printed after approval." %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{% url 'contracts:export' %}?{{ request.GET.urlencode }}">{% icon "file-text" %}{% translate "Excel list" %}</a>
+    {% if perms.contracts.add_contract %}<a class="btn" href="{% url 'contracts:create' %}">{% icon "plus" %}{% translate "New contract" %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="card card-flush">
+  <form method="get" class="toolbar filters">
+    <label class="search">{% icon "search" 16 %}<input type="search" name="q" value="{{ f.q }}" placeholder="{% translate 'Search number, name, ID or position' %}"></label>
+    <select name="status" class="filter-input" aria-label="{% translate 'Status' %}">
+      <option value="">{% translate "All statuses" %}</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if f.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      <option value="ending" {% if f.status == "ending" %}selected{% endif %}>{% blocktranslate %}Ending within {{ ending_days }} days{% endblocktranslate %}</option>
+    </select>
+    <button class="btn btn-secondary" type="submit">{% translate "Filter" %}</button>
+  </form>
+  {% if contracts %}
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr><th>{% translate "Contract no." %}</th><th>{% translate "Name" %}</th><th>{% translate "Position" %}</th><th>{% translate "Start date" %}</th><th>{% translate "End date" %}</th><th class="num">{% translate "Total salary" %}</th><th>{% translate "Status" %}</th></tr></thead>
+    <tbody>
+      {% for c in contracts %}
+      <tr>
+        <td><a class="person-name mono" href="{{ c.get_absolute_url }}">{{ c.number }}</a></td>
+        <td>{{ c.name_en }}<div class="muted" dir="rtl">{{ c.name_ar }}</div></td>
+        <td>{{ c.position_en }}</td>
+        <td>{{ c.start_date }}</td>
+        <td>{{ c.end_date|default:"—" }}</td>
+        <td class="num">{{ c.total|sar }}</td>
+        <td><span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">{% icon "file-text" 28 %}</div>
+    <h2>{% translate "No contracts found" %}</h2>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

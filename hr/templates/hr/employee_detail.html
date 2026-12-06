@@ -22,6 +22,9 @@
     {% if perms.payroll.view_salarystructure %}
       <a class="btn btn-secondary" href="{% url 'payroll:employee_salary' employee.pk %}">{% icon "banknote" %}{% translate "Salary" %}</a>
     {% endif %}
+    {% if perms.contracts.add_contract %}
+      <a class="btn btn-secondary" href="{% url 'contracts:create' %}?employee={{ employee.pk }}">{% icon "file-text" %}{% translate "Contract" %}</a>
+    {% endif %}
     {% if perms.hr.change_employee %}
       <a class="btn" href="{% url 'hr:employee_update' employee.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>
     {% endif %}

@@ -18,6 +18,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from contracts import services as contract_services
+from contracts.models import Contract
 from customers.models import Customer
 from expenses import services as expense_services
 from expenses.models import Expense, ExpenseCategory
@@ -143,6 +145,7 @@ HR_PERMS = [
     "view_department", "add_department", "change_department",
     "view_leaverequest", "add_leaverequest", "change_leaverequest",
     "view_salarystructure", "add_salarystructure", "change_salarystructure",
+    "view_contract", "add_contract", "change_contract",
     "view_loan", "add_loan",
 ]
 ACCOUNTANT_PERMS = [
@@ -161,6 +164,7 @@ MANAGER_PERMS = sorted(set(
     HR_PERMS + ACCOUNTANT_PERMS + COORDINATOR_PERMS
     + ["approve_payrollrun", "approve_expense", "view_job_costing", "issue_invoice"]
     + ["approve_leaverequest"]
+    + ["approve_contract"]
     + ["approve_loan"]
 ))
 
@@ -201,6 +205,13 @@ JOBS = [
 ]
 
 
+def next_working_day(day: dt.date) -> dt.date:
+    """`day` itself, or the first working day after it (Friday and Saturday are the weekend)."""
+    while day.weekday() in leave_services.WEEKEND:
+        day += dt.timedelta(days=1)
+    return day
+
+
 class Command(BaseCommand):
     help = "Create realistic demo data (departments, employees, payroll, expenses, demo users)."
 
@@ -224,6 +235,7 @@ class Command(BaseCommand):
             self._payroll(users)
             self._loans(users)
             self._leave(users)
+            self._contracts(users)
             customers = self._customers()
             self._jobs(users, customers)
             self._expenses(users)
@@ -494,8 +506,7 @@ class Command(BaseCommand):
                 self.today.replace(day=1) + dt.timedelta(days=1)
                 if starts_in is None else self.today + dt.timedelta(days=starts_in)
             )
-            while start.weekday() in leave_services.WEEKEND:      # a short leave must hold a working day
-                start += dt.timedelta(days=1)
+            start = next_working_day(start)                       # a short leave must hold a working day
             req =leave_services.request_leave(
                 Employee.objects.get(id_number=id_number), LeaveType.objects.get(code=code),
                 start, start + dt.timedelta(days=length - 1), hr, reason=f"{marker}: demo",
@@ -508,6 +519,25 @@ class Command(BaseCommand):
         current = PayrollRun.objects.filter(year=self.today.year, month=self.today.month).first()
         if current and not current.is_locked:
             regenerate(current)            # pick up the unpaid leave above and the demo loan
+
+    # --- work contracts ------------------------------------------------------------
+
+    def _contracts(self, users):
+        """One approved contract (existing employee) and one waiting for approval (candidate abroad)."""
+        if Contract.objects.filter(remarks__startswith="DEMO-CONTRACT").exists():
+            return
+        hr, manager = users["HR"], users["Manager"]
+        end = self.today + dt.timedelta(days=729)
+        employee = Employee.objects.get(id_number="2045678904")
+        common = dict(start_date=self.today, end_date=end, created_by=hr, remarks="DEMO-CONTRACT")
+        approved = Contract.objects.create(
+            **contract_services.initial_for(employee, self.today), position_ar="فني تكييف", **common)
+        contract_services.approve(contract_services.submit(approved, hr), manager)
+        candidate = Contract.objects.create(
+            name_en="Sunil Perera", name_ar="سونيل بيريرا", nationality="LK", passport_no="N0000001",
+            date_of_birth=dt.date(1996, 3, 14), position_en="Plumber", position_ar="سباك",
+            basic=D("1800"), housing=D("450"), transport=D("300"), **common)
+        contract_services.submit(candidate, hr)
 
     # --- output --------------------------------------------------------------------
 

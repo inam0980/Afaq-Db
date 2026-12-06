@@ -31,6 +31,11 @@ COMPANY_BUILDING_NO = env("COMPANY_BUILDING_NO", default="")
 COMPANY_DISTRICT = env("COMPANY_DISTRICT", default="")
 COMPANY_CITY = env("COMPANY_CITY", default="Riyadh")
 COMPANY_POSTAL_CODE = env("COMPANY_POSTAL_CODE", default="")
+# Printed on work contracts: unified national number, phone and the person who signs for the company.
+COMPANY_UNIFIED_NUMBER = env("COMPANY_UNIFIED_NUMBER", default="")
+COMPANY_PHONE = env("COMPANY_PHONE", default="")
+COMPANY_REPRESENTATIVE = env("COMPANY_REPRESENTATIVE", default="")
+COMPANY_REPRESENTATIVE_AR = env("COMPANY_REPRESENTATIVE_AR", default="")
 # Static path of the logo printed on invoices, statements and payslips ("" = no logo).
 COMPANY_LOGO = env("COMPANY_LOGO", default="img/company_logo.png")
 # ZATCA Phase 2: signing-key curve (secp256k1, as ZATCA's SDK) and the reason code for 0% VAT lines (§11.2.4).
@@ -45,6 +50,8 @@ ZATCA_API_URLS = {
 }
 # Onboarding CSR (Security standard Table 1): branch name, National Address short address, industry,
 # and the document types the unit issues ("TSCZ" flags: 1100 = standard + simplified).
+# Taxpayer name exactly as registered for VAT (the Fatoora account); default: the company name.
+ZATCA_ORGANIZATION_NAME = env("ZATCA_ORGANIZATION_NAME", default="")
 ZATCA_BRANCH = env("ZATCA_BRANCH", default=COMPANY_NAME)
 ZATCA_LOCATION = env("ZATCA_LOCATION", default="")
 ZATCA_INDUSTRY = env("ZATCA_INDUSTRY", default="Maintenance services")
@@ -79,6 +86,7 @@ INSTALLED_APPS = [
     "backups",
     "loans",
     "zatca",
+    "contracts",
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n static ui %}
+{% block title %}{{ contract }} · Afaq ERP{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <a class="btn btn-secondary" href="{{ contract.get_absolute_url }}">{% icon "arrow-left" 16 %}{% translate "Back" %}</a>
+  <button class="btn" onclick="window.print()">{% icon "printer" %}{% translate "Print / Save as PDF" %}</button>
+</div>
+
+{# Contract text is bilingual by design and never depends on the interface language. #}
+<article class="card contract-doc" dir="ltr">
+  {% if not is_final %}<div class="contract-watermark">PREVIEW COPY ONLY · نسخة للمعاينة فقط</div>{% endif %}
+  <header class="contract-head">
+    <div><strong>{{ company.name }}</strong><br>{{ company.address }}{% if company.phone %}<br>Tel: {{ company.phone }}{% endif %}</div>
+    {% if company.logo %}<img class="doc-logo" src="{% static company.logo %}" alt="{{ company.name }}">{% endif %}
+    <div dir="rtl"><strong>{{ company.name_ar }}</strong><br>المملكة العربية السعودية{% if company.phone %}<br>هاتف: <span dir="ltr">{{ company.phone }}</span>{% endif %}</div>
+  </header>
+  <table class="contract-table">
+    <tr class="contract-title"><th>WORK AGREEMENT<br><small>Ref. {{ contract.number }}</small></th><th dir="rtl">اتفاقية عمل<br><small>رقم <span dir="ltr">{{ contract.number }}</span></small></th></tr>
+    <tr><td>Made on {{ date|date:"d/m/Y" }} AD, corresponding to {{ hijri }} AH.</td><td dir="rtl">حرر بتاريخ <span dir="ltr">{{ date|date:"d/m/Y" }}</span>م الموافق <span dir="ltr">{{ hijri }}</span>هـ.</td></tr>
+    <tr><th>First Party (Employer)</th><th dir="rtl">الطرف الأول (صاحب العمل)</th></tr>
+    <tr><td>{{ company.name }}, Commercial Registration No. {{ company.cr }}{% if company.unified %}, Unified No. {{ company.unified }}{% endif %}{% if company.rep %}, represented by {{ company.rep }}{% endif %}.</td>
+      <td dir="rtl">{{ company.name_ar }}، سجل تجاري رقم {{ company.cr }}{% if company.unified %}، الرقم الموحد {{ company.unified }}{% endif %}{% if company.rep_ar %}، ويمثلها {{ company.rep_ar }}{% endif %}.</td></tr>
+    <tr><th>Second Party (Employee)</th><th dir="rtl">الطرف الثاني (العامل)</th></tr>
+    <tr><td>Name: {{ contract.name_en }}</td><td dir="rtl">الاسم: {{ contract.name_ar }}</td></tr>
+    <tr><td>Nationality: {{ nationality_en }}</td><td dir="rtl">الجنسية: {{ nationality_ar }}</td></tr>
+    <tr><td>Date of birth: {{ contract.date_of_birth|date:"d/m/Y" }}</td><td dir="rtl">تاريخ الميلاد: <span dir="ltr">{{ contract.date_of_birth|date:"d/m/Y" }}</span></td></tr>
+    {% if contract.id_number %}<tr><td>ID / iqama No.: {{ contract.id_number }}{% if contract.id_expiry %}, expires {{ contract.id_expiry|date:"d/m/Y" }}{% endif %}{% if contract.id_issue_city %}, issued in {{ contract.id_issue_city }}{% endif %}</td>
+      <td dir="rtl">رقم الهوية / الإقامة: {{ contract.id_number }}{% if contract.id_expiry %}، تنتهي في <span dir="ltr">{{ contract.id_expiry|date:"d/m/Y" }}</span>{% endif %}{% if contract.id_issue_city %}، صادرة من {{ contract.id_issue_city }}{% endif %}</td></tr>{% endif %}
+    {% if contract.passport_no %}<tr><td>Passport No.: {{ contract.passport_no }}</td><td dir="rtl">رقم جواز السفر: {{ contract.passport_no }}</td></tr>{% endif %}
+    {% if contract.address %}<tr><td>Address: {{ contract.address }}</td><td dir="rtl">العنوان: {{ contract.address }}</td></tr>{% endif %}
+    {% if contract.permanent_address %}<tr><td>Permanent address: {{ contract.permanent_address }}</td><td dir="rtl">العنوان الدائم: {{ contract.permanent_address }}</td></tr>{% endif %}
+    {% if contract.mobile or contract.home_phone %}<tr><td>Mobile: {{ contract.mobile|default:"—" }} · Home: {{ contract.home_phone|default:"—" }}</td><td dir="rtl">الجوال: <span dir="ltr">{{ contract.mobile|default:"—" }}</span> · هاتف المنزل: <span dir="ltr">{{ contract.home_phone|default:"—" }}</span></td></tr>{% endif %}
+    {% if contract.email %}<tr><td>E-mail: {{ contract.email }}</td><td dir="rtl">البريد الإلكتروني: <span dir="ltr">{{ contract.email }}</span></td></tr>{% endif %}
+    {% for section in sections %}
+    <tr class="contract-section"><th>{{ section.no }} - {{ section.title_en }}</th><th dir="rtl">{{ section.no }} - {{ section.title_ar }}</th></tr>
+    {% for clause in section.clauses %}<tr><td>({{ clause.no }}) {{ clause.en|linebreaksbr }}</td><td dir="rtl"><span dir="ltr">({{ clause.no }})</span> {{ clause.ar|linebreaksbr }}</td></tr>{% endfor %}
+    {% endfor %}
+    {% if contract.extra_terms_en or contract.extra_terms_ar %}
+    <tr class="contract-section"><th>Additional terms</th><th dir="rtl">شروط إضافية</th></tr>
+    <tr><td>{{ contract.extra_terms_en|linebreaksbr }}</td><td dir="rtl">{{ contract.extra_terms_ar|linebreaksbr }}</td></tr>
+    {% endif %}
+  </table>
+  <div class="contract-sign">
+    <div><strong>First Party · الطرف الأول</strong><br>{{ company.rep }}<br><span dir="rtl">{{ company.rep_ar }}</span><p>Signature · التوقيع: ......................................</p></div>
+    <div><strong>Second Party · الطرف الثاني</strong><br>{{ contract.name_en }}<br><span dir="rtl">{{ contract.name_ar }}</span><p>Signature · التوقيع: ......................................</p></div>
+  </div>
+</article>
+{% endblock %}

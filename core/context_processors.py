@@ -6,6 +6,7 @@ _SECTIONS = {
     ("hr", "expiring_documents"): "expiring",
     ("hr", None): "employees",
     ("leave", None): "leave",
+    ("contracts", None): "contracts",
     ("payroll", "employee_salary"): "employees",
     ("payroll", None): "payroll",
     ("expenses", None): "expenses",

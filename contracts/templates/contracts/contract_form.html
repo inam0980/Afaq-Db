@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% if contract %}{{ contract.number }}{% else %}{% translate "New contract" %}{% endif %} · Afaq ERP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{% if contract %}{{ contract.get_absolute_url }}{% else %}{% url 'contracts:list' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Back" %}</a>
+    <h1>{% if contract %}{{ contract }}{% else %}{% translate "New contract" %}{% endif %}</h1>
+    <p class="muted">{% translate "Open an employee and press “Contract” to fill this form from the employee record." %}</p>
+  </div>
+</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+  {% for title, icon_name, fields in form.sections %}
+  <section class="card form-section">
+    <h2>{% icon icon_name %} {{ title }}</h2>
+    <div class="form-grid">
+      {% for field in fields %}
+        <label class="field{% if field.errors %} has-error{% endif %}">
+          <span>{{ field.label|capfirst }}{% if field.field.required %} <em class="req">*</em>{% endif %}</span>
+          {{ field }}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+        </label>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <div class="form-actions">
+    <a href="{% url 'contracts:list' %}" class="btn btn-ghost">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn">{% icon "check-circle" %}{% translate "Save draft" %}</button>
+  </div>
+</form>
+{% endblock %}

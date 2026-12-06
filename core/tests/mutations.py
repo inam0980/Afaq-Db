@@ -221,5 +221,9 @@ MUTATIONS += [
     ("seed_demo: HR can approve loans", SEED, '    "view_loan", "add_loan",\n', '    "view_loan", "add_loan", "approve_loan",\n'),
     ("seed_demo: manager cannot approve loans", SEED, '    + ["approve_loan"]\n', ""),
     ("seed_demo: leave may start on a weekend", SEED,
-     "            while start.weekday() in leave_services.WEEKEND:", "            while False:"),
+     "    while day.weekday() in leave_services.WEEKEND:", "    while False:"),
+    ("seed_demo: weekend rule not used", SEED, "            start = next_working_day(start)", "            pass"),
+    ("seed_demo: contracts duplicated", SEED,
+     '        if Contract.objects.filter(remarks__startswith="DEMO-CONTRACT").exists():', "        if False:"),
+    ("seed_demo: manager cannot approve contracts", SEED, '    + ["approve_contract"]\n', ""),
 ]

@@ -26,7 +26,7 @@ PATHS = {
 OTP_HEADER = "OTP"
 CLEARANCE_HEADER = "Clearance-Status"
 API_VERSION = "V2"
-TIMEOUT = 30
+TIMEOUT = 90                     # ZATCA's compliance checks can take well over 30 seconds
 
 
 class ZatcaApiError(Exception):

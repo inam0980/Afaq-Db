@@ -20,6 +20,15 @@
   </div>
 </div>
 
+{% if zatca_pending %}
+  <div class="alert alert-error zatca-warning">
+    {% icon "alert" %}
+    {% blocktranslate count n=zatca_pending.count %}{{ n }} invoice has not been sent to ZATCA yet.{% plural %}{{ n }} invoices have not been sent to ZATCA yet.{% endblocktranslate %}
+    {% if zatca_pending.overdue %}{% blocktranslate count n=zatca_pending.overdue %}{{ n }} simplified invoice is past the 24-hour limit.{% plural %}{{ n }} simplified invoices are past the 24-hour limit.{% endblocktranslate %}{% endif %}
+    <a href="{% url 'invoicing:list' %}?zatca=pending">{% translate "Show them" %}</a>
+  </div>
+{% endif %}
+
 {% if backup_warning %}
   <div class="alert alert-error backup-warning">
     {% icon "alert" %}

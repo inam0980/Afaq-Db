@@ -23,12 +23,16 @@
       <option value="overdue" {% if f.payment == "overdue" %}selected{% endif %}>{% translate "Overdue" %}</option>
       <option value="paid" {% if f.payment == "paid" %}selected{% endif %}>{% translate "Paid" %}</option>
     </select>
+    <select name="zatca" class="filter-input" aria-label="ZATCA">
+      <option value="">{% translate "ZATCA: any" %}</option>
+      <option value="pending" {% if f.zatca == "pending" %}selected{% endif %}>{% translate "Not sent to ZATCA" %}</option>
+    </select>
     <button class="btn btn-secondary" type="submit">{% translate "Filter" %}</button>
   </form>
   {% if invoices %}
   <div class="table-scroll">
   <table class="table">
-    <thead><tr><th>{% translate "Invoice" %}</th><th>{% translate "Customer" %}</th><th>{% translate "Issue date" %}</th><th>{% translate "Due" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "Balance" %}</th><th>{% translate "Status" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Invoice" %}</th><th>{% translate "Customer" %}</th><th>{% translate "Issue date" %}</th><th>{% translate "Due" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "Balance" %}</th><th>{% translate "Status" %}</th><th>ZATCA</th></tr></thead>
     <tbody>
       {% for inv in invoices %}
       <tr>
@@ -39,11 +43,19 @@
         <td class="num"><strong>{% if inv.is_credit_note %}−{% endif %}{{ inv.total }}</strong></td>
         <td class="num">{% if not inv.is_draft and not inv.is_credit_note %}{% if inv.balance > 0 %}<span class="{% if inv.due_date < today %}text-loss{% endif %}">{{ inv.balance }}</span>{% else %}<span class="badge badge-paid">{% translate "Paid" %}</span>{% endif %}{% endif %}</td>
         <td><span class="badge badge-{% if inv.is_draft %}draft{% else %}approved{% endif %}">{{ inv.get_status_display }}</span>{% if inv.is_credit_note %} <span class="badge badge-rejected">{% translate "Credit note" %}</span>{% elif inv.invoice_type %} <span class="muted">{% if inv.invoice_type == "standard" %}B2B{% else %}B2C{% endif %}</span>{% endif %}</td>
+        <td>{% if not inv.is_draft %}{% if inv.zatca_status %}<span class="badge badge-{{ inv.zatca_status }}">{% for value, label in zatca_labels.items %}{% if value == inv.zatca_status %}{{ label }}{% endif %}{% endfor %}</span>{% else %}<span class="muted">{% translate "Not sent" %}</span>{% endif %}{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
   </div>
+  {% if invoices.paginator.num_pages > 1 %}
+  <nav class="pager" aria-label="{% translate 'Pages' %}">
+    {% if invoices.has_previous %}<a class="btn btn-secondary" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ invoices.previous_page_number }}">{% icon "arrow-left" 16 %}{% translate "Previous" %}</a>{% endif %}
+    <span class="muted">{{ invoices.number }} / {{ invoices.paginator.num_pages }}</span>
+    {% if invoices.has_next %}<a class="btn btn-secondary" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ invoices.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+  </nav>
+  {% endif %}
   {% else %}
   <div class="empty-state">
     <div class="empty-icon">{% icon "file-text" 28 %}</div>

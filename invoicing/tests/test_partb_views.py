@@ -279,3 +279,27 @@ def test_logo_can_be_switched_off(accountant, settings):
     inv = issued_invoice()
     assert "doc-logo" not in accountant.get(url("detail", inv)).content.decode()
     assert "doc-logo" not in accountant.get(reverse("invoicing:statement", args=[inv.customer.pk])).content.decode()
+
+
+# --- pagination (load test: 3,000 invoices on one page took 3 s) ---------------------------------
+
+def test_invoice_list_is_paged_and_keeps_filters(accountant, monkeypatch):
+    from invoicing import views
+
+    monkeypatch.setattr(views, "INVOICES_PER_PAGE", 2)
+    invoices = [issued_invoice() for _ in range(3)]
+    first = accountant.get(reverse("invoicing:list"), {"status": "issued"})
+    assert len(first.context["invoices"]) == 2
+    page = first.content.decode()
+    assert "?status=issued&amp;page=2" in page and "1 / 2" in page
+    second = accountant.get(reverse("invoicing:list"), {"status": "issued", "page": "2"})
+    assert [i.pk for i in second.context["invoices"]] == [invoices[0].pk]
+    assert "?status=issued&amp;page=1" in second.content.decode()
+    for bad in ("abc", "99"):                      # never an error page
+        assert accountant.get(reverse("invoicing:list"), {"page": bad}).status_code == 200
+
+
+def test_short_invoice_list_has_no_page_links(accountant):
+    issued_invoice()
+    page = accountant.get(reverse("invoicing:list")).content.decode()
+    assert "page=" not in page and 'class="pager"' not in page

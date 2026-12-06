@@ -4,11 +4,13 @@ sending them to ZATCA (reporting for simplified, clearance for standard invoices
 
 import base64
 import contextlib
+import datetime as dt
 import uuid
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.test.utils import override_settings
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -30,7 +32,7 @@ SANDBOX_VAT = "399999999900003"
 SANDBOX_IDENTITY = dict(COMPANY_NAME="Demo Maintenance Est", COMPANY_VAT_NUMBER=SANDBOX_VAT,
                        COMPANY_CR_NUMBER="1010101010", COMPANY_STREET="Prince Sultan | الامير سلطان",
                        COMPANY_BUILDING_NO="2322", COMPANY_DISTRICT="Al-Murabba | المربع",
-                       COMPANY_CITY="Riyadh | الرياض", COMPANY_POSTAL_CODE="23333", ZATCA_BRANCH="Demo Branch",
+                       COMPANY_CITY="Riyadh | الرياض", COMPANY_POSTAL_CODE="23333", ZATCA_BRANCH="Demo Branch", ZATCA_ORGANIZATION_NAME="",
                        ZATCA_LOCATION="RRRD2929")
 REAL_ENVIRONMENTS = (EgsUnit.Environment.SANDBOX, EgsUnit.Environment.SIMULATION, EgsUnit.Environment.PRODUCTION)
 
@@ -60,6 +62,12 @@ def describe(result: api.Result) -> str:
     return f"HTTP {result.status} - " + "; ".join(parts)
 
 
+def _already_checked(result: api.Result) -> bool:
+    """A retried compliance sample that ZATCA had already accepted (the first answer was lost to a timeout)."""
+    return result.status == 406 and bool(result.errors) and all(
+        e.get("code") == "Submitted before" for e in result.errors)
+
+
 def active_unit() -> EgsUnit | None:
     return EgsUnit.objects.filter(is_active=True).order_by("-pk").first()
 
@@ -69,7 +77,7 @@ def csr_config(unit_id) -> CsrConfig:
     return CsrConfig(
         common_name=f"{SOLUTION}-{str(unit_id)[:8]}", serial_number=f"1-{SOLUTION}|2-{SOLUTION_VERSION}|3-{unit_id}",
         organization_identifier=vat, organization_unit=settings.ZATCA_BRANCH or settings.COMPANY_NAME,
-        organization_name=settings.COMPANY_NAME, invoice_type=settings.ZATCA_INVOICE_TYPES,
+        organization_name=settings.ZATCA_ORGANIZATION_NAME or settings.COMPANY_NAME, invoice_type=settings.ZATCA_INVOICE_TYPES,
         location=settings.ZATCA_LOCATION or settings.COMPANY_CITY, industry=settings.ZATCA_INDUSTRY)
 
 
@@ -103,31 +111,40 @@ def finish_onboarding(egs: EgsUnit, transport=None) -> EgsUnit:
     if credentials is None:
         raise OnboardingError(_("This unit has no compliance certificate: start onboarding with an OTP."))
     client = client_for(egs.environment, transport)
-    problems, pih = [], FIRST_PIH
-    try:
-        with identity(egs.environment):
-            for icv, doc in enumerate(compliance_samples(settings.ZATCA_INVOICE_TYPES), start=1):
-                doc_uuid = str(uuid.uuid4())
-                signed = signing.sign_invoice(build_invoice(doc, uuid=doc_uuid, icv=icv, pih=pih),
-                                              egs.private_key_pem, egs.certificate_pem,
-                                              simplified=doc.invoice_type == Invoice.Type.SIMPLIFIED)
+    problems, unanswered, pih = [], [], FIRST_PIH
+    with identity(egs.environment):
+        for icv, doc in enumerate(compliance_samples(settings.ZATCA_INVOICE_TYPES), start=1):
+            doc_uuid = str(uuid.uuid4())
+            signed = signing.sign_invoice(build_invoice(doc, uuid=doc_uuid, icv=icv, pih=pih),
+                                          egs.private_key_pem, egs.certificate_pem,
+                                          simplified=doc.invoice_type == Invoice.Type.SIMPLIFIED)
+            pih = signed.invoice_hash
+            try:
                 result = client.compliance_invoice(credentials, invoice_hash=signed.invoice_hash,
                                                    uuid=doc_uuid, xml=signed.xml)
-                if not result.ok:
-                    problems.append(f"{doc.invoice_type} {doc.kind}: {describe(result)}")
-                pih = signed.invoice_hash
-        if problems:
-            raise OnboardingError(problems)
+            except api.ZatcaApiError as exc:     # e.g. ZATCA never answers one sample: go on, ZATCA decides below
+                unanswered.append(f"{doc.invoice_type} {doc.kind}: {exc}")
+                continue
+            if not result.ok and not _already_checked(result):
+                problems.append(f"{doc.invoice_type} {doc.kind}: {describe(result)}")
+    if problems:
+        raise OnboardingError(problems + unanswered)
+    try:
         result = client.production_csid(credentials, compliance_request_id=egs.compliance_request_id)
     except api.ZatcaApiError as exc:
-        raise OnboardingError(str(exc)) from exc
+        raise OnboardingError(unanswered + [str(exc)]) from exc
     token = result.data.get("binarySecurityToken")
     if not result.ok or not token:
-        raise OnboardingError(describe(result))
+        raise OnboardingError(unanswered + [describe(result)])
+    egs.set_production(token, result.data.get("secret", ""))      # ZATCA issues it only once: keep it first
+    egs.save(update_fields=["production_token", "production_secret"])
+    try:
+        certificate = api.certificate_pem(token)
+    except (ValueError, UnicodeError) as exc:
+        raise OnboardingError(f"The production certificate was saved but could not be read: {exc}") from exc
     with transaction.atomic():
         EgsUnit.objects.exclude(pk=egs.pk).update(is_active=False)
-        egs.set_production(token, result.data.get("secret", ""))
-        egs.certificate = api.certificate_pem(token)
+        egs.certificate = certificate
         egs.onboarded_at, egs.is_active = timezone.now(), True
         egs.save()
     return egs
@@ -219,3 +236,25 @@ def submit(doc: ZatcaDocument, transport=None) -> ZatcaDocument:
         doc.qr = cleared_qr or doc.qr
     doc.save()
     return doc
+
+
+REPORTING_DEADLINE = dt.timedelta(hours=24)        # simplified documents (BR-KSA-98)
+
+
+def pending_invoices():
+    """Issued since the active unit was onboarded and not yet sent (no XML yet, or signed but unsent)."""
+    egs = active_unit()
+    if egs is None or not egs.is_onboarded:
+        return Invoice.objects.none()
+    return Invoice.objects.filter(status=Invoice.Status.ISSUED, issued_at__gte=egs.onboarded_at).filter(
+        Q(zatca_document__isnull=True) | Q(zatca_document__status=ZatcaDocument.Status.GENERATED))
+
+
+def pending_summary() -> dict | None:
+    pending = pending_invoices()
+    count = pending.count()
+    if not count:
+        return None
+    overdue = pending.filter(invoice_type=Invoice.Type.SIMPLIFIED,
+                             issued_at__lt=timezone.now() - REPORTING_DEADLINE).count()
+    return {"count": count, "overdue": overdue}
