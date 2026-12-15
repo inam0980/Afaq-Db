@@ -91,6 +91,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves the collected static files when Waitress runs without Nginx (Windows server).
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -169,6 +171,24 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Adds gzip copies at collectstatic so WhiteNoise can send smaller files.
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+
+# `manage.py serve` (Waitress): the web server on a Windows server without Docker.
+SERVE_HOST = env("SERVE_HOST", default="0.0.0.0")
+SERVE_PORT = env.int("SERVE_PORT", default=8000)
+SERVE_THREADS = env.int("SERVE_THREADS", default=8)
+
+# Errors go to the console; on Windows start.ps1 writes that to logs\web.log.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django": {"handlers": ["console"], "level": "WARNING"}},
+}
 
 # Uploaded files (receipts). Deliberately NOT served under a public URL;
 # downloads go through permission-checked views.

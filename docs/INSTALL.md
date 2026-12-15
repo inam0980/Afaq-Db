@@ -7,6 +7,7 @@ Nginx in front.
 ## 1. Server
 
 - Ubuntu Server 24.04 LTS (recommended) or Windows 10/11 with Docker Desktop.
+- Windows Server without Docker: see [INSTALL-WINDOWS.md](INSTALL-WINDOWS.md) (Waitress + scheduled tasks).
 - 4 GB RAM, 2 CPU cores, 50 GB disk is plenty for this company size.
 - A fixed IP address on the office network (e.g. `192.168.1.20`).
 - A second place for backups: USB disk, NAS or cloud folder.

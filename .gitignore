@@ -31,3 +31,6 @@ Thumbs.db
 /company files/
 # ZATCA SDK + developer manual (large downloads, kept locally)
 /zatca_sdk/
+
+# Server logs (deploy/windows/start.ps1)
+/logs/
