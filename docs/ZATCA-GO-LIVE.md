@@ -28,21 +28,12 @@ After changing `.env`, restart the web task: `Start-ScheduledTask "AfaqERP Web"`
 
 ## 3. Go-live day
 
-1. Update the code: `powershell -ExecutionPolicy Bypass -File deploy\windows\update.ps1` (this takes a backup first).
+1. Update the code: `powershell -ExecutionPolicy Bypass -File deploy\windows\update.ps1`. It takes a backup first, and at the end it lists the ZATCA units, which should still show **paused**.
 2. Run the checklist: `python manage.py zatca_unit --check`. Every line must be `OK` except the unit line, which says the unit is paused and prints the command to resume it.
 3. List the units and note the production unit's ID: `python manage.py zatca_unit`
 4. Resume it: `python manage.py zatca_unit --resume ID --confirm-production`
 5. Run the checklist again. It must end with **Ready for ZATCA production.** A `WARN` line does not block. Read it anyway: for example, a certificate that expires within 30 days.
-6. Add the hourly retry task, once (Administrator PowerShell, in the project folder). New installs get it from `install.ps1`.
-
-   ```powershell
-   $service = New-ScheduledTaskPrincipal -UserId "NT AUTHORITY\NETWORK SERVICE" -LogonType ServiceAccount
-   $limit = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -StartWhenAvailable -MultipleInstances IgnoreNew
-   $action = New-ScheduledTaskAction -Execute "$PWD\venv\Scripts\python.exe" -WorkingDirectory "$PWD" -Argument "manage.py zatca_send_pending"
-   $hourly = New-ScheduledTaskTrigger -Once -At 12:05am -RepetitionInterval (New-TimeSpan -Hours 1)
-   Register-ScheduledTask -TaskName "AfaqERP ZATCA" -Action $action -Trigger $hourly -Principal $service -Settings $limit -Force
-   ```
-
+6. The hourly task **AfaqERP ZATCA** sends invoices that could not reach ZATCA at issue time. `update.ps1` and `install.ps1` create it, so there is nothing to do by hand. While the unit is paused, it does nothing.
 7. Issue the first real invoice. Its ZATCA panel must say **Reported to ZATCA** for a simplified (B2C) invoice or **Cleared by ZATCA** for a standard (B2B) one.
 
 To stop sending in an emergency: `python manage.py zatca_unit --pause`. Issued invoices then wait and are sent after `--resume`, either by the hourly task or by `python manage.py zatca_send_pending`.

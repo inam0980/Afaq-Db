@@ -129,6 +129,23 @@ def test_update_pulls_installs_and_restarts():
     assert pull < pip < start
 
 
+def test_update_creates_the_hourly_zatca_task_after_the_new_code():
+    """Servers installed before the ZATCA task existed get it from the next update (no manual step)."""
+    text = script("update.ps1")
+    task = re.search(r'Register-ScheduledTask -TaskName "AfaqERP ZATCA"[^\n]*', text)
+    assert task and "-Trigger $hourly" in task[0] and "-Principal $service" in task[0] and "-Force" in task[0]
+    assert "-RepetitionInterval (New-TimeSpan -Hours 1)" in text
+    assert re.search(r'-Argument "manage\.py zatca_send_pending"', text)
+    assert re.search(r'New-ScheduledTaskPrincipal -UserId "NT AUTHORITY\\NETWORK SERVICE"', text)
+    assert text.index('"pull", "--ff-only"') < task.start()
+
+
+def test_update_ends_by_showing_whether_zatca_is_paused():
+    text = script("update.ps1")
+    assert re.search(r'& \$Py manage\.py zatca_unit', text)
+    assert text.index('Start-ScheduledTask -TaskName "AfaqERP Web"') < text.index("manage.py zatca_unit")
+
+
 def test_update_also_stops_the_old_python_server():
     """Stopping the task does not always end the Python child that holds the port."""
     assert "*manage.py serve*" in script("update.ps1")

@@ -106,7 +106,7 @@ Mutation counts per app (December 2026):
 
 | App | Mutations |
 |---|---|
-| core | 116 |
+| core | 122 |
 | zatca | 195 |
 | invoicing | 118 |
 | contracts | 65 |
@@ -209,7 +209,7 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 
 **ZATCA:**
 
-1. Go-live on the server: follow [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) (`zatca_unit --check`, `--resume`, the hourly task).
+1. Go-live on the server: follow [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) (`update.ps1`, `zatca_unit --check`, `--resume`). `update.ps1` also creates the hourly ZATCA task.
 2. Certificate renewal is manual: `zatca_unit --check` warns 30 days before expiry, and renewal means a new OTP and onboarding.
 
 **Deployment and operations:**
