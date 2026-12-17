@@ -13,9 +13,9 @@ This file is for the next developer, or the next chat, so work can continue with
 | Area | State |
 |---|---|
 | All modules below | Built with TDD. About 1,290 tests, ~99% coverage. Every module is mutation-checked ("break check") |
-| ZATCA Phase 2 | Signing, XML, QR, onboarding, reporting and clearance work. Verified live on the ZATCA **Simulation** environment |
-| ZATCA production | The server is onboarded with ZATCA production and the unit is **paused** until go-live day. Go-live steps: [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) |
-| Deployment | Installed on the client's Windows Server 2022 VM with `deploy/windows/install.ps1`. Waitress serves the app on port 8000 and starts at boot |
+| ZATCA Phase 2 | Signing, XML, QR, onboarding, reporting and clearance. Sending on issue, B2B clearance hold, correct-and-resend for rejections, go-live checklist. Verified on ZATCA **Simulation**, then onboarded in **production** |
+| ZATCA production | **Live since 17 Dec 2026.** `zatca_unit --check` reports "Ready for ZATCA production". Every issued invoice on the server is sent to ZATCA. The first real invoice is planned for the following Sunday. Steps and operations: [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) |
+| Deployment | Installed on the client's Windows Server 2022 VM with `deploy/windows/install.ps1`. Waitress serves the app on port 8000 and starts at boot. Updated with `update.ps1`, which takes a backup first. Office PCs use it over the LAN |
 | Branch | All work is on `feature/hr-payroll`. `main` is behind |
 
 ---
@@ -209,12 +209,15 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 
 **ZATCA:**
 
-1. Go-live on the server: follow [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) (`update.ps1`, `zatca_unit --check`, `--resume`). `update.ps1` also creates the hourly ZATCA task.
-2. Certificate renewal is manual: `zatca_unit --check` warns 30 days before expiry, and renewal means a new OTP and onboarding.
+1. Go-live is **done** (17 Dec 2026). Confirm that the first real invoice shows "Reported to ZATCA" (B2C) or "Cleared by ZATCA" (B2B). If it is rejected, use "Correct and send again" (see docs/ZATCA-GO-LIVE.md §4).
+2. **Never issue test invoices on the server.** Every issued invoice is real. Emergency stop: `manage.py zatca_unit --pause`.
+3. Certificate renewal is manual: `zatca_unit --check` warns 30 days before expiry, and renewal means a new OTP and onboarding.
 
 **Deployment and operations:**
 
-- Backup disk: a second VHDX on the host's D: drive (`D:\Afaq ERP Backups`), seen in the VM as `E:` with `BACKUP_DIR=E:/Afaq ERP Backups`. The steps are in docs/INSTALL-WINDOWS.md §5.
+- Backup disk: a second VHDX on the host's D: drive (`D:\Afaq ERP Backups`), seen in the VM as `E:` with `BACKUP_DIR=E:/Afaq ERP Backups` (docs/INSTALL-WINDOWS.md §5). Set up on 17 Dec 2026. Check that the nightly backups land on `E:`.
+- Ask the client's IT for a DHCP reservation for the VM's IP, so the office address does not change.
+- The VM locks itself after 5 minutes idle. Sign out or lock it after use; never shut it down.
 - Copy backups off the server (NAS, USB or cloud). D: is still the same physical machine.
 - SMTP for password-reset emails.
 - HTTPS for the office network (optional on a closed LAN).
