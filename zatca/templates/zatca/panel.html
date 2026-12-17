@@ -34,6 +34,19 @@
       {% endif %}
       <a class="btn btn-secondary" href="{% url 'zatca:download' doc.pk %}">{% icon "file-text" %}{% translate "Download XML" %}</a>
     </div>
+    {% if doc.status == "rejected" and can_generate %}
+      <div class="zatca-fix">
+        <p>{% translate "ZATCA did not accept this invoice, so it is not valid yet. Correct what the messages above point to: usually the customer's address or VAT number (edit the customer), or the company details in the server settings. Then send it again: it is signed again with the corrected details." %}</p>
+        <p class="muted">{% translate "If the amounts or lines are wrong, raise a credit note for this invoice and issue a new one instead." %}</p>
+        <form method="post" action="{% url 'zatca:resend' doc.pk %}" class="inline">
+          <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+          <button class="btn">{% icon "send" %}{% translate "Correct and send again" %}</button>
+        </form>
+      </div>
+    {% endif %}
+    {% if rejections %}
+      <p class="muted">{% blocktranslate count n=rejections|length %}{{ n }} earlier attempt was rejected by ZATCA.{% plural %}{{ n }} earlier attempts were rejected by ZATCA.{% endblocktranslate %}</p>
+    {% endif %}
   {% elif not egs_ready %}
     <p class="muted">{% translate "No e-invoicing unit is set up yet. For a demo, run on the server:" %} <code>python manage.py zatca_demo_setup</code></p>
   {% elif can_generate %}

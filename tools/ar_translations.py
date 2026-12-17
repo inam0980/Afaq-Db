@@ -1051,4 +1051,25 @@ AR = {
     'Pages': 'الصفحات',
     'Previous': 'السابق',
     'Next': 'التالي',
+    # --- ZATCA go-live: clearance hold, corrections, sending on issue ---------------------
+    ('%(n)s earlier attempt was rejected by ZATCA.', '%(n)s earlier attempts were rejected by ZATCA.'): [
+        'لم ترفض هيئة الزكاة أي محاولة سابقة.', 'رفضت هيئة الزكاة محاولة سابقة واحدة.',
+        'رفضت هيئة الزكاة محاولتين سابقتين.', 'رفضت هيئة الزكاة %(n)s محاولات سابقة.',
+        'رفضت هيئة الزكاة %(n)s محاولة سابقة.', 'رفضت هيئة الزكاة %(n)s محاولة سابقة.'],
+    'Correct and send again': 'تصحيح وإرسال مرة أخرى',
+    'If the amounts or lines are wrong, raise a credit note for this invoice and issue a new one instead.':
+        'إذا كانت المبالغ أو البنود خاطئة، فأصدر إشعارًا دائنًا لهذه الفاتورة ثم أصدر فاتورة جديدة.',
+    'No ZATCA e-invoicing unit is in use: nothing can be signed or sent.':
+        'لا توجد وحدة فوترة إلكترونية مفعّلة لدى هيئة الزكاة: لا يمكن توقيع أي فاتورة أو إرسالها.',
+    'Not sent to ZATCA yet: %(error)s Send it from the invoice page later.':
+        'لم تُرسل إلى هيئة الزكاة بعد: %(error)s أرسلها لاحقًا من صفحة الفاتورة.',
+    'Only an invoice ZATCA rejected can be corrected and sent again.':
+        'لا يمكن تصحيح وإعادة إرسال إلا الفاتورة التي رفضتها هيئة الزكاة.',
+    'Print after ZATCA clearance': 'الطباعة بعد اعتماد هيئة الزكاة',
+    'Unit %(id)s is not onboarded with ZATCA yet: finish with python manage.py zatca_onboard --resume %(id)s':
+        'الوحدة %(id)s غير مسجلة لدى هيئة الزكاة بعد: أكمل التسجيل بالأمر python manage.py zatca_onboard --resume %(id)s',
+    "ZATCA did not accept this invoice, so it is not valid yet. Correct what the messages above point to: usually the customer's address or VAT number (edit the customer), or the company details in the server settings. Then send it again: it is signed again with the corrected details.":
+        'لم تقبل هيئة الزكاة هذه الفاتورة، لذا فهي غير صالحة بعد. صحّح ما تشير إليه الرسائل أعلاه: غالبًا عنوان العميل أو رقمه الضريبي (عدّل بيانات العميل)، أو بيانات المنشأة في إعدادات الخادم. ثم أرسلها مرة أخرى: سيتم توقيعها من جديد بالبيانات المصححة.',
+    'rejected ZATCA attempt': 'محاولة مرفوضة من هيئة الزكاة',
+    'rejected ZATCA attempts': 'محاولات مرفوضة من هيئة الزكاة',
 }

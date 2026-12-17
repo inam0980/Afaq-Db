@@ -101,30 +101,38 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def test_serve_answers_real_http_requests():
+def test_serve_answers_real_http_requests(tmp_path):
     """Start the real server in a separate process and load the login page.
-    The port comes from SERVE_PORT (as in .env on the server), not from --port."""
+    The port comes from SERVE_PORT (as in .env on the server), not from --port.
+    Output goes to a file (not a pipe), and the server is always stopped before it is read,
+    so a server that never answers fails the test instead of hanging it."""
     port = free_port()
     env = dict(os.environ, DEBUG="False", ALLOWED_HOSTS="127.0.0.1", HTTPS="False",
                SERVE_PORT=str(port))
-    server = subprocess.Popen(
-        [sys.executable, "manage.py", "serve", "--host", "127.0.0.1"],
-        cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-    )
-    try:
-        deadline = time.monotonic() + 30
-        while True:
-            try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}/accounts/login/", timeout=5) as resp:
-                    status, server_header, page = resp.status, resp.headers["Server"], resp.read()
-                break
-            except OSError:
-                if server.poll() is not None or time.monotonic() > deadline:
-                    raise AssertionError(server.stdout.read().decode(errors="replace")) from None
-                time.sleep(0.3)
-    finally:
-        server.terminate()
-        server.wait(timeout=10)
+    log = tmp_path / "serve.log"
+    with open(log, "wb") as out:
+        server = subprocess.Popen(
+            [sys.executable, "manage.py", "serve", "--host", "127.0.0.1"],
+            cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT,
+        )
+        failure = None
+        try:
+            deadline = time.monotonic() + 30
+            while True:
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/accounts/login/", timeout=5) as resp:
+                        status, server_header, page = resp.status, resp.headers["Server"], resp.read()
+                    break
+                except OSError as exc:
+                    if server.poll() is not None or time.monotonic() > deadline:
+                        failure = exc
+                        break
+                    time.sleep(0.3)
+        finally:
+            server.kill()
+            server.wait(timeout=10)
+    if failure is not None:
+        raise AssertionError(f"server did not answer ({failure}):\n{log.read_text(errors='replace')}")
     assert status == 200
     assert server_header == "AfaqERP"
     assert b'name="password"' in page

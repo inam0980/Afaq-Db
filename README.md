@@ -12,9 +12,9 @@ This file is for the next developer, or the next chat, so work can continue with
 
 | Area | State |
 |---|---|
-| All modules below | Built with TDD. About 1,200 tests, ~99% coverage. Every module is mutation-checked ("break check") |
+| All modules below | Built with TDD. About 1,290 tests, ~99% coverage. Every module is mutation-checked ("break check") |
 | ZATCA Phase 2 | Signing, XML, QR, onboarding, reporting and clearance work. Verified live on the ZATCA **Simulation** environment |
-| ZATCA production | **Not done yet.** Needs a production OTP on the client server, plus the gaps in §9 |
+| ZATCA production | The server is onboarded with ZATCA production and the unit is **paused** until go-live day. Go-live steps: [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) |
 | Deployment | Installed on the client's Windows Server 2022 VM with `deploy/windows/install.ps1`. Waitress serves the app on port 8000 and starts at boot |
 | Branch | All work is on `feature/hr-payroll`. `main` is behind |
 
@@ -106,8 +106,8 @@ Mutation counts per app (December 2026):
 
 | App | Mutations |
 |---|---|
-| core | 111 |
-| zatca | 128 |
+| core | 116 |
+| zatca | 195 |
 | invoicing | 118 |
 | contracts | 65 |
 | payroll | 59 |
@@ -139,6 +139,7 @@ The template is `.env.example`. These are the important keys:
 | `COMPANY_*` | Seller identity printed on invoices, contracts and the ZATCA XML (name EN/AR, VAT, CR, national address, phone, representative, logo) |
 | `ZATCA_SANDBOX_URL`, `ZATCA_SIMULATION_URL`, `ZATCA_PRODUCTION_URL` | ZATCA API base URLs. An empty value means the environment is refused |
 | `ZATCA_ORGANIZATION_NAME`, `ZATCA_BRANCH`, `ZATCA_LOCATION`, `ZATCA_INDUSTRY`, `ZATCA_INVOICE_TYPES` | CSR fields for onboarding |
+| `ZATCA_AUTO_SEND` | `True` (default): an invoice is signed and sent to ZATCA as soon as it is issued, while an onboarded unit is in use |
 | `BACKUP_DIR`, `BACKUP_KEEP`, `PG_BIN_DIR` | Backups. `PG_BIN_DIR` is the PostgreSQL `bin` folder on Windows |
 | `SERVE_HOST`, `SERVE_PORT`, `SERVE_THREADS` | Waitress (Windows) |
 | `EMAIL_*` | SMTP for password-reset mail. Empty means mails print to the console |
@@ -158,7 +159,7 @@ The full guide is [docs/INSTALL-WINDOWS.md](docs/INSTALL-WINDOWS.md).
 |---|---|
 | `deploy/windows/install.ps1` | Run as Administrator. On the first run it creates `.env` from the template with a random key and opens Notepad. On the second run it creates the venv, database and user, migrates, collects static files, creates two scheduled tasks as `NETWORK SERVICE`, opens the firewall to the local subnet only, starts the server and checks `/health/` |
 | `deploy/windows/start.ps1` | Run at boot by the task **AfaqERP Web**. It loops: `migrate`, `collectstatic`, then `manage.py serve`. Output goes to `logs\web.log` (rotated at 10 MB) |
-| `deploy/windows/update.ps1` | `git pull --ff-only`, `pip install`, then restarts the web task. It also kills a leftover `manage.py serve` process |
+| `deploy/windows/update.ps1` | First runs `manage.py backup` to `BACKUP_DIR`, and **stops if the backup fails**. Then `git pull --ff-only`, `pip install`, and a restart of the web task. It also kills a leftover `manage.py serve` process. Existing data is kept, because migrations only add or change what the new version needs |
 
 - **AfaqERP Backup** runs `manage.py backup` nightly at 02:00.
 - First administrator: `venv\Scripts\python.exe manage.py createsuperuser`.
@@ -182,10 +183,14 @@ The guide is [docs/INSTALL.md](docs/INSTALL.md). It uses `Dockerfile`, `docker-c
    - The CSR (`csr.py`) is identical to the ZATCA SDK's output.
    - Steps: compliance CSID → compliance sample invoices (`samples.py`) → production CSID.
    - Production also needs `--confirm-production`. `--resume UNIT_ID` retries the compliance checks.
-3. **Submit** (the "Send to ZATCA" button, `zatca/services.submit`):
+3. **Submit** (`zatca/services.submit`):
    - Simplified (B2C) invoices go to **reporting**, within 24 h.
    - Standard (B2B) invoices go to **clearance**, and ZATCA returns a cleared XML.
    - The dashboard warns when invoices are still pending (`pending_summary`).
+4. **Sending on issue** (`services.send_now`, called by the issue view). While an onboarded unit is in use, issuing an invoice signs and sends it at once. Paused or demo units send nothing. If ZATCA cannot be reached, the invoice stays issued and waits. `manage.py zatca_send_pending` (the hourly task **AfaqERP ZATCA**) sends what is waiting.
+5. **B2B clearance hold** (`services.clearance_hold`). A standard invoice or its credit note cannot be printed until ZATCA clears it. The page shows "NOT CLEARED BY ZATCA" and hides the QR code.
+6. **Rejections** (`services.resend`, the "Correct and send again" button). The buyer's details are copied again from the corrected customer. The invoice is then signed as a new document (new UUID, next ICV, same chain) and sent. Each rejected attempt is kept as a `ZatcaRejection`.
+7. **Units** (`manage.py zatca_unit`): list, `--pause`, `--resume ID [--confirm-production]`, and `--check`, the go-live checklist (unit, certificate expiry, production URL, seller address, DEBUG, auto-send, waiting invoices).
 
 Live findings from the Simulation environment, kept in the code and tests:
 
@@ -202,17 +207,15 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 
 ## 9. Open work (next steps)
 
-**ZATCA, before production:**
+**ZATCA:**
 
-1. A rejected invoice has no resend or correct path. It stays stuck.
-2. B2B invoices can be printed before clearance. Block the print or watermark it until cleared.
-3. Invoices are not generated and sent automatically on issue; this is a manual button today.
-4. There is no certificate renewal before the CSID expires.
-5. Production onboarding has to run **on the client server** with a production OTP from the Fatoora portal.
+1. Go-live on the server: follow [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) (`zatca_unit --check`, `--resume`, the hourly task).
+2. Certificate renewal is manual: `zatca_unit --check` warns 30 days before expiry, and renewal means a new OTP and onboarding.
 
 **Deployment and operations:**
 
-- Copy backups off the server (NAS, USB or cloud). They currently stay on the same machine.
+- Backup disk: a second VHDX on the host's D: drive (`D:\Afaq ERP Backups`), seen in the VM as `E:` with `BACKUP_DIR=E:/Afaq ERP Backups`. The steps are in docs/INSTALL-WINDOWS.md §5.
+- Copy backups off the server (NAS, USB or cloud). D: is still the same physical machine.
 - SMTP for password-reset emails.
 - HTTPS for the office network (optional on a closed LAN).
 - Move stable work to `main` and let the server track a stable branch.
@@ -220,7 +223,7 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 
 **Quality:**
 
-- Re-run the full suite and the break check for core mutation 94 ("SERVE_PORT not read from env"); its test was strengthened, but the re-run was interrupted.
+- None open.
 
 **Security (offered, not built):**
 

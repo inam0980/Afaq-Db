@@ -35,8 +35,27 @@ def submit(request, pk):
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
     else:
-        (messages.error if doc.status == ZatcaDocument.Status.REJECTED else messages.success)(
-            request, doc.get_status_display())
+        flash_result(request, doc)
+    return redirect(doc.invoice)
+
+
+def flash_result(request, doc):
+    """The outcome of sending: success when ZATCA accepted it, an error when it rejected it."""
+    (messages.error if doc.status == ZatcaDocument.Status.REJECTED else messages.success)(
+        request, doc.get_status_display())
+
+
+@login_required
+@require_POST
+@permission_required("invoicing.issue_invoice", raise_exception=True)
+def resend(request, pk):
+    doc = get_object_or_404(ZatcaDocument.objects.select_related("invoice"), pk=pk)
+    try:
+        doc = services.resend(doc)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
+        flash_result(request, doc)
     return redirect(doc.invoice)
 
 

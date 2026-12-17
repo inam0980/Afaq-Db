@@ -468,6 +468,9 @@ td.expired { color: var(--red); font-weight: 600; }
 .zatca-panel .break { word-break: break-all; }
 .badge-generated { background: var(--amber-50); color: var(--amber); }
 .text-danger { color: var(--red); font-weight: 500; }
+.zatca-fix { margin-block-start: 12px; padding: 12px 14px; border: 1px solid var(--red); border-radius: var(--radius-sm); background: var(--red-50); }
+.hold-ribbon { background: var(--red); inset-inline-end: -70px; top: 30px; }
+.btn.is-disabled { opacity: .55; cursor: not-allowed; pointer-events: none; }
 .zatca-messages { margin: 8px 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: 13px; }
 .badge-cleared, .badge-reported { background: var(--green-50); color: var(--green); }
 

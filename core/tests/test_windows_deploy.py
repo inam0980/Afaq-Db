@@ -86,6 +86,14 @@ def test_backup_task_runs_nightly():
     assert re.search(r'-Argument "manage\.py backup"', text)
 
 
+def test_zatca_task_retries_unsent_invoices_every_hour():
+    text = script("install.ps1")
+    task = re.search(r'Register-ScheduledTask -TaskName "AfaqERP ZATCA"[^\n]*', text)
+    assert task and "-Trigger $hourly" in task[0] and "-Principal $service" in task[0]
+    assert "-RepetitionInterval (New-TimeSpan -Hours 1)" in text
+    assert re.search(r'-Argument "manage\.py zatca_send_pending"', text)
+
+
 def test_firewall_opens_the_port_only_to_the_office_network():
     rule = re.search(r"New-NetFirewallRule[^\n]*", script("install.ps1"))
     assert rule
@@ -141,4 +149,35 @@ def test_install_guide_exists_and_covers_the_tasks():
     guide = (ROOT / "docs" / "INSTALL-WINDOWS.md").read_text(encoding="utf-8")
     for needed in ("install.ps1", "update.ps1", "AfaqERP Web", "AfaqERP Backup",
                    "ALLOWED_HOSTS", "PG_BIN_DIR", "createsuperuser"):
+        assert needed in guide
+
+
+# --- backup before every update (backup disk on the host's D: drive) ----------------
+
+def test_update_takes_a_backup_before_changing_anything():
+    text = script("update.ps1")
+    backup = text.index('Invoke-Native $Py @("manage.py", "backup")')
+    assert backup < text.index('Invoke-Native "git" @("pull", "--ff-only")')
+    assert backup < text.index('@("-m", "pip", "install", "-r", "requirements.txt")')
+
+
+def test_update_stops_if_the_backup_fails():
+    """Invoke-Native throws on a non-zero exit and the script stops on errors."""
+    text = script("update.ps1")
+    assert '$ErrorActionPreference = "Stop"' in text
+    assert 'if ($LASTEXITCODE -ne 0) { throw' in text
+
+
+def test_update_lets_the_nightly_task_write_the_backup_folder():
+    """BACKUP_DIR may be a new disk (E:): the NETWORK SERVICE task needs write access there."""
+    text = script("update.ps1")
+    assert re.search(r'\$backupDir = Get-Setting \$settings "BACKUP_DIR"', text)
+    assert re.search(r'Invoke-Native "icacls" @\(\$backupDir, "/grant", "\*S-1-5-20:\(OI\)\(CI\)M"', text)
+    assert text.index("icacls") < text.index('@("manage.py", "backup")')
+
+
+def test_guide_explains_the_backup_disk_on_the_host_d_drive():
+    guide = (ROOT / "docs" / "INSTALL-WINDOWS.md").read_text(encoding="utf-8")
+    for needed in (r"D:\Afaq ERP Backups", "Name: `AFAQ-ERP-Backups.vhdx`", "BACKUP_DIR=E:/Afaq ERP Backups",
+                   "PartitionStyle -eq RAW"):
         assert needed in guide

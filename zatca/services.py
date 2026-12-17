@@ -14,13 +14,16 @@ from django.db.models import Q
 from django.test.utils import override_settings
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from cryptography import x509
 from lxml import etree
+from simple_history.utils import bulk_update_with_history
 
+from core.validators import validate_saudi_vat_number
 from invoicing.models import Invoice
 from zatca import api, signing
 from zatca.constants import FIRST_PIH, NS
 from zatca.csr import CsrConfig, build_csr
-from zatca.models import EgsUnit, ZatcaDocument
+from zatca.models import EgsUnit, ZatcaDocument, ZatcaRejection
 from zatca.samples import compliance_samples
 from zatca.xml_builder import build_invoice
 
@@ -164,6 +167,24 @@ def setup_demo_egs() -> EgsUnit:
     return egs
 
 
+def _unit_for_signing() -> EgsUnit | None:
+    return EgsUnit.objects.select_for_update().filter(is_active=True).order_by("-pk").first()
+
+
+def _sign(inv: Invoice, egs: EgsUnit) -> dict:
+    """Sign the invoice as the unit's next document (ICV + 1, chained to the last hash) and move the chain on."""
+    icv, pih = egs.last_icv + 1, egs.last_hash or FIRST_PIH
+    doc_uuid = uuid.uuid4()
+    with identity(egs.environment):
+        root = build_invoice(inv, uuid=str(doc_uuid), icv=icv, pih=pih)
+    result = signing.sign_invoice(root, egs.private_key_pem, egs.certificate_pem,
+                                  simplified=inv.invoice_type == Invoice.Type.SIMPLIFIED)
+    egs.last_icv, egs.last_hash = icv, result.invoice_hash
+    egs.save(update_fields=["last_icv", "last_hash"])
+    return dict(egs=egs, uuid=doc_uuid, icv=icv, previous_hash=pih, invoice_hash=result.invoice_hash,
+                xml=result.xml.decode("utf-8"), qr=result.qr)
+
+
 @transaction.atomic
 def generate(invoice: Invoice) -> ZatcaDocument:
     inv = (Invoice.objects.select_for_update(of=("self",)).select_related("customer", "original")
@@ -172,23 +193,10 @@ def generate(invoice: Invoice) -> ZatcaDocument:
         raise ValidationError(_("Issue the invoice before generating its ZATCA XML."))
     if ZatcaDocument.objects.filter(invoice=inv).exists():
         raise ValidationError(_("The ZATCA XML for this invoice has already been generated."))
-    egs = EgsUnit.objects.select_for_update().filter(is_active=True).order_by("-pk").first()
+    egs = _unit_for_signing()
     if egs is None:
         raise ValidationError(_("No ZATCA e-invoicing unit is set up. Run: python manage.py zatca_demo_setup"))
-
-    icv, pih = egs.last_icv + 1, egs.last_hash or FIRST_PIH
-    doc_uuid = uuid.uuid4()
-    with identity(egs.environment):
-        root = build_invoice(inv, uuid=str(doc_uuid), icv=icv, pih=pih)
-    result = signing.sign_invoice(root, egs.private_key_pem, egs.certificate_pem,
-                                  simplified=inv.invoice_type == Invoice.Type.SIMPLIFIED)
-    doc = ZatcaDocument.objects.create(
-        invoice=inv, egs=egs, uuid=doc_uuid, icv=icv, previous_hash=pih, invoice_hash=result.invoice_hash,
-        xml=result.xml.decode("utf-8"), qr=result.qr,
-    )
-    egs.last_icv, egs.last_hash = icv, result.invoice_hash
-    egs.save(update_fields=["last_icv", "last_hash"])
-    return doc
+    return ZatcaDocument.objects.create(invoice=inv, **_sign(inv, egs))
 
 
 def local_check(doc: ZatcaDocument) -> list[str]:
@@ -241,9 +249,10 @@ def submit(doc: ZatcaDocument, transport=None) -> ZatcaDocument:
 REPORTING_DEADLINE = dt.timedelta(hours=24)        # simplified documents (BR-KSA-98)
 
 
-def pending_invoices():
-    """Issued since the active unit was onboarded and not yet sent (no XML yet, or signed but unsent)."""
-    egs = active_unit()
+def pending_invoices(egs: EgsUnit | None = None):
+    """Issued since the unit (default: the one in use) was onboarded and not yet sent (no XML yet, or
+    signed but unsent)."""
+    egs = egs or active_unit()
     if egs is None or not egs.is_onboarded:
         return Invoice.objects.none()
     return Invoice.objects.filter(status=Invoice.Status.ISSUED, issued_at__gte=egs.onboarded_at).filter(
@@ -258,3 +267,165 @@ def pending_summary() -> dict | None:
     overdue = pending.filter(invoice_type=Invoice.Type.SIMPLIFIED,
                              issued_at__lt=timezone.now() - REPORTING_DEADLINE).count()
     return {"count": count, "overdue": overdue}
+
+
+# --- go-live: B2B clearance hold, corrections, sending on issue ------------------------------
+
+def live_unit() -> EgsUnit | None:
+    """The unit in use when it is onboarded with ZATCA (Phase 2 live); None when paused or demo."""
+    egs = active_unit()
+    return egs if egs is not None and egs.is_onboarded else None
+
+
+def clearance_hold(invoice: Invoice) -> bool:
+    """A standard (B2B) invoice, or its credit note, may not be given to the buyer before ZATCA clears it
+    (reported instead, when ZATCA has switched clearance off, also counts). Drafts have no type yet."""
+    if invoice.invoice_type != Invoice.Type.STANDARD:
+        return False
+    doc = ZatcaDocument.objects.filter(invoice_id=invoice.pk).select_related("egs").first()
+    if doc is not None:
+        return doc.egs.is_onboarded and doc.status not in (ZatcaDocument.Status.CLEARED,
+                                                           ZatcaDocument.Status.REPORTED)
+    egs = live_unit()
+    return bool(egs and invoice.issued_at and invoice.issued_at >= egs.onboarded_at)
+
+
+def send_now(invoice: Invoice, transport=None) -> ZatcaDocument | None:
+    """Sign and send an issued invoice when a live unit is in use (ZATCA_AUTO_SEND). Paused, demo or
+    switched off: nothing happens. A document already sent or rejected is returned as it is."""
+    if not settings.ZATCA_AUTO_SEND or live_unit() is None:
+        return None
+    invoice = Invoice.objects.get(pk=invoice.pk)
+    if invoice.is_draft:
+        return None
+    doc = ZatcaDocument.objects.filter(invoice=invoice).select_related("egs").first() or generate(invoice)
+    return submit(doc, transport) if doc.can_be_sent else doc
+
+
+@transaction.atomic
+def _sign_again(doc: ZatcaDocument) -> ZatcaDocument:
+    doc = ZatcaDocument.objects.select_for_update().select_related("egs").get(pk=doc.pk)
+    if doc.status != ZatcaDocument.Status.REJECTED:
+        raise ValidationError(_("Only an invoice ZATCA rejected can be corrected and sent again."))
+    egs = _unit_for_signing()
+    if egs is None or not egs.is_onboarded:
+        raise ValidationError(_("No ZATCA e-invoicing unit is in use: nothing can be signed or sent."))
+    inv = (Invoice.objects.select_for_update(of=("self",)).select_related("customer", "original")
+           .get(pk=doc.invoice_id))
+    customer = inv.customer
+    customer.full_clean()                 # the usual cause of a rejection: the buyer's address or VAT number
+    inv.buyer_name, inv.buyer_vat_number, inv.buyer_address = (customer.name, customer.vat_number,
+                                                               customer.address_line)
+    bulk_update_with_history([inv], Invoice, ["buyer_name", "buyer_vat_number", "buyer_address"],
+                             default_change_reason="Buyer details corrected after a ZATCA rejection")
+    ZatcaRejection.objects.create(
+        document=doc, egs=doc.egs, uuid=doc.uuid, icv=doc.icv, previous_hash=doc.previous_hash,
+        invoice_hash=doc.invoice_hash, xml=doc.xml, response=doc.response, submitted_at=doc.submitted_at)
+    for field, value in _sign(inv, egs).items():
+        setattr(doc, field, value)
+    doc.status, doc.response, doc.cleared_xml, doc.submitted_at = ZatcaDocument.Status.GENERATED, None, "", None
+    doc.save()
+    return doc
+
+
+def resend(doc: ZatcaDocument, transport=None) -> ZatcaDocument:
+    """Correct a rejected invoice and send it again: the buyer's details are taken again from the customer
+    (fix them first), the invoice is signed as a new document (new UUID, next counter, same chain) and
+    sent. The rejected attempt is kept. If the call fails, the new document stays signed but unsent."""
+    return submit(_sign_again(doc), transport)
+
+
+# --- units and the go-live checklist --------------------------------------------------------
+
+def pause_units() -> int:
+    return EgsUnit.objects.filter(is_active=True).update(is_active=False)
+
+
+@transaction.atomic
+def resume_unit(egs: EgsUnit) -> EgsUnit:
+    if not egs.is_onboarded and not egs.is_demo:
+        raise ValidationError(_("Unit %(id)s is not onboarded with ZATCA yet: finish with "
+                                "python manage.py zatca_onboard --resume %(id)s") % {"id": egs.pk})
+    EgsUnit.objects.exclude(pk=egs.pk).update(is_active=False)
+    EgsUnit.objects.filter(pk=egs.pk).update(is_active=True)
+    egs.is_active = True
+    return egs
+
+
+def certificate_expires(egs: EgsUnit) -> dt.datetime:
+    return x509.load_pem_x509_certificate(egs.certificate_pem.encode("ascii")).not_valid_after_utc
+
+
+CERTIFICATE_WARNING = dt.timedelta(days=30)
+PRODUCTION_URL_HINT = "https://gw-fatoora.zatca.gov.sa/e-invoicing/core"
+
+
+def _seller_problems() -> list[str]:
+    problems = [f"{name} is empty in .env" for name in (
+        "COMPANY_NAME", "COMPANY_CR_NUMBER", "COMPANY_STREET", "COMPANY_DISTRICT", "COMPANY_CITY")
+        if not str(getattr(settings, name, "")).strip()]
+    try:
+        validate_saudi_vat_number(settings.COMPANY_VAT_NUMBER)
+    except ValidationError:
+        problems.append("COMPANY_VAT_NUMBER must be 15 digits, starting and ending with 3")
+    if not (len(settings.COMPANY_BUILDING_NO) == 4 and settings.COMPANY_BUILDING_NO.isdigit()):
+        problems.append("COMPANY_BUILDING_NO must be 4 digits")
+    if not (len(settings.COMPANY_POSTAL_CODE) == 5 and settings.COMPANY_POSTAL_CODE.isdigit()):
+        problems.append("COMPANY_POSTAL_CODE must be 5 digits")
+    return problems
+
+
+def golive_checklist() -> list[tuple[str, str]]:
+    """(level, text) per check; level is OK, WARN, FAIL or NOTE. Any FAIL: not ready for production."""
+    checks = []
+    production = EgsUnit.Environment.PRODUCTION
+    egs = active_unit()
+    unit = egs or EgsUnit.objects.filter(environment=production, production_token__gt="").order_by("-pk").first()
+    if egs is None:
+        hint = (f"python manage.py zatca_unit --resume {unit.pk} --confirm-production" if unit else
+                "python manage.py zatca_onboard --environment production --otp OTP --confirm-production")
+        checks.append(("FAIL", f"Unit: none in use (paused). Run: {hint}"))
+    elif egs.environment != production or not egs.is_onboarded:
+        checks.append(("FAIL", f"Unit: {egs} is in use, not a production unit onboarded with ZATCA."))
+    else:
+        checks.append(("OK", f"Unit: {egs} is in use (onboarded {egs.onboarded_at:%Y-%m-%d}, "
+                             f"last ICV {egs.last_icv})."))
+
+    if unit is not None:
+        expires = certificate_expires(unit)
+        left = expires - timezone.now()
+        if left <= dt.timedelta(0):
+            checks.append(("FAIL", f"Certificate of unit {unit.pk} expired on {expires:%Y-%m-%d}: onboard again."))
+        elif left < CERTIFICATE_WARNING:
+            checks.append(("WARN", f"Certificate of unit {unit.pk} expires on {expires:%Y-%m-%d} "
+                                   f"({left.days} days): plan a new onboarding."))
+        else:
+            checks.append(("OK", f"Certificate valid until {expires:%Y-%m-%d}."))
+
+    if settings.ZATCA_API_URLS.get("production", "").startswith("https://"):
+        checks.append(("OK", "ZATCA production address is set."))
+    else:
+        checks.append(("FAIL", f"ZATCA_PRODUCTION_URL is not set in .env (ZATCA: {PRODUCTION_URL_HINT})."))
+
+    problems = _seller_problems()
+    checks += [("FAIL", f"Seller: {problem}.") for problem in problems]
+    if not problems:
+        checks.append(("OK", f"Seller details complete (VAT {settings.COMPANY_VAT_NUMBER}, "
+                             f"building {settings.COMPANY_BUILDING_NO}, {settings.COMPANY_CITY})."))
+
+    checks.append(("FAIL", "DEBUG is on: set DEBUG=False in .env.") if settings.DEBUG else
+                  ("OK", "DEBUG is off."))
+    checks.append(("OK", "Invoices are sent to ZATCA when they are issued.") if settings.ZATCA_AUTO_SEND else
+                  ("FAIL", "ZATCA_AUTO_SEND is off in .env: issued invoices would not be sent."))
+
+    if unit is not None:
+        waiting = pending_invoices(unit).count()
+        checks.append(("WARN", f"{waiting} invoice(s) issued since onboarding are not sent yet: after going "
+                               f"live run python manage.py zatca_send_pending") if waiting else
+                      ("OK", "No invoices waiting to be sent."))
+    rejected = ZatcaDocument.objects.filter(status=ZatcaDocument.Status.REJECTED).count()
+    if rejected:
+        checks.append(("WARN", f"{rejected} invoice(s) rejected by ZATCA: correct them and send again."))
+    checks.append(("NOTE", "Keep a copy of .env (SECRET_KEY) off this server: the unit's signing key is "
+                           "encrypted with it, and without it a new OTP and onboarding are needed."))
+    return checks

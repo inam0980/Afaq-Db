@@ -2,6 +2,7 @@
 {% load i18n static ui zatca_tags %}
 {% block title %}{{ invoice }} · Afaq ERP{% endblock %}
 {% block content %}
+{% zatca_clearance_hold invoice as on_hold %}
 <div class="page-head no-print">
   <a class="back-link" href="{% url 'invoicing:list' %}">{% icon "arrow-left" 16 %}{% translate "All invoices" %}</a>
   <div class="actions">
@@ -13,6 +14,8 @@
         <button class="btn">{% icon "check-circle" %}{% translate "Issue invoice" %}</button>
       </form>
       {% endif %}
+    {% elif on_hold %}
+      <span class="btn btn-secondary is-disabled" aria-disabled="true">{% icon "printer" %}{% translate "Print after ZATCA clearance" %}</span>
     {% else %}
       <button class="btn" onclick="window.print()">{% icon "printer" %}{% translate "Print / Save as PDF" %}</button>
     {% endif %}
@@ -21,6 +24,7 @@
 
 <article class="card invoice-doc" dir="ltr">
   {% if invoice.is_draft %}<div class="draft-ribbon">DRAFT · مسودة</div>{% endif %}
+  {% if on_hold %}<div class="draft-ribbon hold-ribbon">NOT CLEARED BY ZATCA · غير معتمدة من هيئة الزكاة</div>{% endif %}
 
   <header class="inv-head">
     <div>
@@ -96,7 +100,7 @@
 
   <div class="inv-foot">
     <div class="zatca-qr-wrap">
-      {% if qr %}<div class="zatca-qr" aria-label="ZATCA QR code">{{ qr|safe }}</div>{% endif %}
+      {% if qr and not on_hold %}<div class="zatca-qr" aria-label="ZATCA QR code">{{ qr|safe }}</div>{% endif %}
     </div>
     <table class="inv-totals">
       <tr><td>Total excl. VAT / الإجمالي غير شامل الضريبة</td><td class="num">{{ invoice.subtotal }}</td></tr>

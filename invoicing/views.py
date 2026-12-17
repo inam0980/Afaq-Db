@@ -23,6 +23,7 @@ from invoicing.vat_return import csv_rows, parse_period, vat_return
 from invoicing.zatca import qr_svg
 from jobs.models import Job
 from zatca.models import ZatcaDocument
+from zatca import services as zatca
 from zatca.services import pending_invoices
 
 INVOICES_PER_PAGE = 50          # a load test with 3,000 invoices on one page took 3 s per request
@@ -154,7 +155,21 @@ def invoice_issue(request, pk):
         messages.error(request, " ".join(exc.messages))
     else:
         messages.success(request, _("Invoice %(no)s issued.") % {"no": invoice.number})
+        _send_to_zatca(request, invoice)
     return redirect(invoice)
+
+
+def _send_to_zatca(request, invoice):
+    """Phase 2 live: sign and send the invoice now. If ZATCA cannot be reached, it stays issued and waits."""
+    try:
+        doc = zatca.send_now(invoice)
+    except ValidationError as exc:
+        messages.warning(request, _("Not sent to ZATCA yet: %(error)s Send it from the invoice page later.")
+                         % {"error": " ".join(exc.messages)})
+        return
+    if doc is not None:
+        (messages.error if doc.status == ZatcaDocument.Status.REJECTED else messages.success)(
+            request, doc.get_status_display())
 
 
 @require_POST

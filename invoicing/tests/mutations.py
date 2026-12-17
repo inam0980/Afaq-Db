@@ -89,7 +89,7 @@ MUTATIONS = [
      "        messages.error(request, \" \".join(exc.messages))\n        return redirect(job)",
      "        return redirect(job)"),
     # --- printable invoice ---
-    ("QR missing on issued invoice", T, "{% if qr %}<div class=\"zatca-qr\"", "{% if False %}<div class=\"zatca-qr\""),
+    ("QR missing on issued invoice", T, "{% if qr and not on_hold %}<div class=\"zatca-qr\"", "{% if False %}<div class=\"zatca-qr\""),
     ("Simplified invoice titled as tax invoice", T,
      '{% elif invoice.invoice_type == "simplified" %}', "{% elif False %}"),
     ("Issued invoice shows live customer name", T,

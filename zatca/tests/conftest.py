@@ -16,3 +16,25 @@ def seller(settings):
     settings.ZATCA_CURVE = "secp256k1"
     settings.ZATCA_ORGANIZATION_NAME = ""             # tests never depend on the local .env
     return settings
+
+
+@pytest.fixture
+def live(settings, monkeypatch):
+    """An onboarded unit in use, as after go-live. Every call to ZATCA goes to a fake (returned)."""
+    from zatca import api, services
+    from zatca.tests.fake_zatca import OTP, FakeZatca
+
+    settings.ZATCA_API_URLS = {"sandbox": "", "simulation": "https://zatca.example/sim", "production": ""}
+    settings.ZATCA_LOCATION = "JEMA7983"
+    zatca = FakeZatca()
+    services.finish_onboarding(services.start_onboarding(environment="simulation", otp=OTP, transport=zatca),
+                               transport=zatca)
+    zatca.calls.clear()
+    monkeypatch.setattr(api, "urllib_transport", zatca)
+    return zatca
+
+
+def offline(*args):
+    from zatca import api
+
+    raise api.ZatcaApiError("Could not reach ZATCA: timeout")

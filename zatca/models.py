@@ -152,3 +152,30 @@ class ZatcaDocument(models.Model):
         time = timezone.localtime(inv.issued_at).strftime("%H%M%S")
         number = re.sub(r"[^A-Za-z0-9]", "-", inv.number)
         return f"{settings.COMPANY_VAT_NUMBER}_{inv.issue_date:%Y%m%d}T{time}_{number}.xml"
+
+
+class ZatcaRejection(models.Model):
+    """An attempt ZATCA rejected, kept when the invoice is corrected and signed again (new UUID and counter)."""
+
+    document = models.ForeignKey(ZatcaDocument, on_delete=models.PROTECT, related_name="rejections")
+    egs = models.ForeignKey(EgsUnit, on_delete=models.PROTECT, related_name="rejections")
+    uuid = models.UUIDField()
+    icv = models.PositiveIntegerField(_("invoice counter (ICV)"))
+    previous_hash = models.CharField(_("previous invoice hash"), max_length=88)
+    invoice_hash = models.CharField(_("invoice hash"), max_length=88)
+    xml = models.TextField()
+    response = models.JSONField(null=True, blank=True)
+    submitted_at = models.DateTimeField(_("sent to ZATCA at"), null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-icv"]
+        verbose_name = _("rejected ZATCA attempt")
+        verbose_name_plural = _("rejected ZATCA attempts")
+
+    def __str__(self):
+        return f"{self.document} · rejected ICV {self.icv}"
+
+    @property
+    def errors(self) -> list:
+        return list(((self.response or {}).get("validationResults") or {}).get("errorMessages") or [])

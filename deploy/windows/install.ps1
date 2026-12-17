@@ -5,9 +5,9 @@
 #     powershell -ExecutionPolicy Bypass -File deploy\windows\install.ps1
 #
 # First run: creates .env and opens it in Notepad - fill it in, save, run again.
-# Second run: creates the database, tables, static files, the two scheduled
-# tasks ("AfaqERP Web" at boot, "AfaqERP Backup" nightly 02:00) and the
-# firewall rule, then starts the server. Safe to run again at any time.
+# Second run: creates the database, tables, static files, the scheduled tasks
+# ("AfaqERP Web" at boot, "AfaqERP Backup" nightly 02:00, "AfaqERP ZATCA"
+# hourly) and the firewall rule, then starts the server. Safe to run again.
 # Written for Windows PowerShell 5.1 (the version that ships with Windows Server).
 
 $ErrorActionPreference = "Stop"
@@ -120,6 +120,14 @@ $backupLimit = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -H
 $backup = New-ScheduledTaskAction -Execute $Py -WorkingDirectory $App -Argument "manage.py backup"
 $nightly = New-ScheduledTaskTrigger -Daily -At 2:00am
 Register-ScheduledTask -TaskName "AfaqERP Backup" -Action $backup -Trigger $nightly -Principal $service -Settings $backupLimit -Force | Out-Null
+
+# Invoices that could not reach ZATCA when issued (24-hour limit for simplified ones). Does nothing while
+# no onboarded unit is in use.
+$zatcaLimit = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -StartWhenAvailable `
+    -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
+$zatca = New-ScheduledTaskAction -Execute $Py -WorkingDirectory $App -Argument "manage.py zatca_send_pending"
+$hourly = New-ScheduledTaskTrigger -Once -At 12:05am -RepetitionInterval (New-TimeSpan -Hours 1)
+Register-ScheduledTask -TaskName "AfaqERP ZATCA" -Action $zatca -Trigger $hourly -Principal $service -Settings $zatcaLimit -Force | Out-Null
 
 Write-Host "== 6/6 Firewall and start" -ForegroundColor Cyan
 $port = Get-Setting $settings "SERVE_PORT" "8000"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Afaq ERP VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 17:24+0530\n"
+"POT-Creation-Date: 2026-12-17 16:19+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -99,6 +99,17 @@ msgstr[2] "فاتورتان مسودتان"
 msgstr[3] "%(n)s فواتير مسودة"
 msgstr[4] "%(n)s فاتورة مسودة"
 msgstr[5] "%(n)s فاتورة مسودة"
+
+#: zatca/templates/zatca/panel.html:48
+#, python-format
+msgid "%(n)s earlier attempt was rejected by ZATCA."
+msgid_plural "%(n)s earlier attempts were rejected by ZATCA."
+msgstr[0] "لم ترفض هيئة الزكاة أي محاولة سابقة."
+msgstr[1] "رفضت هيئة الزكاة محاولة سابقة واحدة."
+msgstr[2] "رفضت هيئة الزكاة محاولتين سابقتين."
+msgstr[3] "رفضت هيئة الزكاة %(n)s محاولات سابقة."
+msgstr[4] "رفضت هيئة الزكاة %(n)s محاولة سابقة."
+msgstr[5] "رفضت هيئة الزكاة %(n)s محاولة سابقة."
 
 #: expenses/templates/expenses/expense_list.html:16
 #, python-format
@@ -332,7 +343,7 @@ msgstr "جميع الموظفين"
 msgid "All expenses"
 msgstr "جميع المصروفات"
 
-#: invoicing/templates/invoicing/invoice_detail.html:6
+#: invoicing/templates/invoicing/invoice_detail.html:7
 msgid "All invoices"
 msgstr "جميع الفواتير"
 
@@ -530,7 +541,7 @@ msgid "Balance"
 msgstr "الرصيد"
 
 #: customers/templates/customers/customer_detail.html:20
-#: invoicing/templates/invoicing/invoice_detail.html:127
+#: invoicing/templates/invoicing/invoice_detail.html:131
 msgid "Balance due"
 msgstr "الرصيد المستحق"
 
@@ -653,7 +664,7 @@ msgstr "تغيير كلمة المرور"
 msgid "Check file"
 msgstr "فحص الملف"
 
-#: zatca/services.py:87
+#: zatca/services.py:90
 msgid "Choose sandbox, simulation or production."
 msgstr "اختر بيئة الاختبار أو المحاكاة أو الإنتاج."
 
@@ -727,6 +738,10 @@ msgstr "تم حفظ العقد."
 msgid "Contract sent for approval."
 msgstr "تم إرسال العقد للاعتماد."
 
+#: zatca/templates/zatca/panel.html:43
+msgid "Correct and send again"
+msgstr "تصحيح وإرسال مرة أخرى"
+
 #: jobs/templates/jobs/job_detail.html:139
 msgid "Cost"
 msgstr "التكلفة"
@@ -739,7 +754,7 @@ msgstr "التكاليف"
 msgid "Costs of a cancelled job cannot be changed."
 msgstr "لا يمكن تعديل تكاليف أمر عمل ملغى."
 
-#: zatca/services.py:227
+#: zatca/services.py:235
 #, python-format
 msgid "Could not send to ZATCA: %(error)s"
 msgstr "تعذر الإرسال إلى هيئة الزكاة والضريبة والجمارك: %(error)s"
@@ -760,7 +775,7 @@ msgstr "إنشاء فاتورة"
 msgid "Create and generate payslips"
 msgstr "إنشاء وتوليد قسائم الرواتب"
 
-#: invoicing/templates/invoicing/invoice_detail.html:164
+#: invoicing/templates/invoicing/invoice_detail.html:168
 msgid "Create credit note"
 msgstr "إنشاء إشعار دائن"
 
@@ -781,7 +796,7 @@ msgstr "أنشأه"
 msgid "Credit note"
 msgstr "إشعار دائن"
 
-#: invoicing/templates/invoicing/invoice_detail.html:151
+#: invoicing/templates/invoicing/invoice_detail.html:155
 msgid "Credit notes"
 msgstr "الإشعارات الدائنة"
 
@@ -789,7 +804,7 @@ msgstr "الإشعارات الدائنة"
 msgid "Credit notes can only be raised against issued invoices."
 msgstr "لا يمكن إصدار إشعار دائن إلا على فواتير صادرة."
 
-#: invoicing/templates/invoicing/invoice_detail.html:126
+#: invoicing/templates/invoicing/invoice_detail.html:130
 msgid "Credited"
 msgstr "المبلغ المخصوم بإشعار دائن"
 
@@ -953,16 +968,16 @@ msgstr "تنزيل النموذج"
 msgid "Draft"
 msgstr "مسودة"
 
-#: invoicing/views.py:221
+#: invoicing/views.py:236
 msgid "Draft credit note created. Reduce the lines to the amount to credit, then issue."
 msgstr "تم إنشاء مسودة إشعار دائن. خفّض البنود إلى المبلغ المراد خصمه ثم أصدره."
 
-#: invoicing/views.py:170
+#: invoicing/views.py:185
 #, python-format
 msgid "Draft invoice created from %(job)s. Review it, then issue."
 msgstr "تم إنشاء مسودة فاتورة من %(job)s. راجعها ثم أصدرها."
 
-#: invoicing/views.py:88
+#: invoicing/views.py:89
 msgid "Draft saved."
 msgstr "تم حفظ المسودة."
 
@@ -1005,7 +1020,7 @@ msgstr "تعديل"
 msgid "Edit customer"
 msgstr "تعديل العميل"
 
-#: invoicing/templates/invoicing/invoice_detail.html:9
+#: invoicing/templates/invoicing/invoice_detail.html:10
 msgid "Edit draft"
 msgstr "تعديل المسودة"
 
@@ -1293,11 +1308,11 @@ msgstr "الجنس"
 msgid "General provisions"
 msgstr "أحكام عامة"
 
-#: zatca/templates/zatca/panel.html:43
+#: zatca/templates/zatca/panel.html:56
 msgid "Generate ZATCA XML"
 msgstr "إنشاء ملف XML للهيئة"
 
-#: zatca/templates/zatca/panel.html:40
+#: zatca/templates/zatca/panel.html:53
 msgid "Generate the signed UBL XML with the Phase 2 QR code. Invoices are numbered and chained in the order they are generated."
 msgstr "أنشئ ملف UBL XML موقّعًا مع رمز QR للمرحلة الثانية. تُرقَّم الفواتير وتُسلسَل بترتيب إنشائها."
 
@@ -1397,6 +1412,10 @@ msgstr "عنوان IP"
 msgid "Identity documents"
 msgstr "وثائق الهوية"
 
+#: zatca/templates/zatca/panel.html:40
+msgid "If the amounts or lines are wrong, raise a credit note for this invoice and issue a new one instead."
+msgstr "إذا كانت المبالغ أو البنود خاطئة، فأصدر إشعارًا دائنًا لهذه الفاتورة ثم أصدر فاتورة جديدة."
+
 #: dataimport/templates/dataimport/index.html:18
 msgid "Import"
 msgstr "استيراد"
@@ -1470,7 +1489,7 @@ msgstr "الفاتورة"
 msgid "Invoice %(no)s is issued and can't be changed"
 msgstr "الفاتورة %(no)s صادرة ولا يمكن تعديلها"
 
-#: invoicing/views.py:156
+#: invoicing/views.py:157
 #, python-format
 msgid "Invoice %(no)s issued."
 msgstr "تم إصدار الفاتورة %(no)s."
@@ -1483,7 +1502,7 @@ msgstr "بصمة الفاتورة (Hash)"
 msgid "Invoice no."
 msgstr "رقم الفاتورة"
 
-#: invoicing/templates/invoicing/invoice_detail.html:124
+#: invoicing/templates/invoicing/invoice_detail.html:128
 msgid "Invoice total"
 msgstr "إجمالي الفاتورة"
 
@@ -1504,15 +1523,15 @@ msgstr "رقم الإقامة"
 msgid "Issue date"
 msgstr "تاريخ الإصدار"
 
-#: invoicing/templates/invoicing/invoice_detail.html:13
+#: invoicing/templates/invoicing/invoice_detail.html:14
 msgid "Issue invoice"
 msgstr "إصدار الفاتورة"
 
-#: zatca/services.py:172
+#: zatca/services.py:193
 msgid "Issue the invoice before generating its ZATCA XML."
 msgstr "أصدر الفاتورة قبل إنشاء ملف XML الخاص بها."
 
-#: invoicing/templates/invoicing/invoice_detail.html:12
+#: invoicing/templates/invoicing/invoice_detail.html:13
 msgid "Issue this invoice? It gets a number and can no longer be changed."
 msgstr "إصدار هذه الفاتورة؟ سيُخصص لها رقم ولن يمكن تعديلها بعد ذلك."
 
@@ -1852,7 +1871,11 @@ msgstr "التالي"
 msgid "No"
 msgstr "لا"
 
-#: zatca/services.py:177
+#: zatca/services.py:312
+msgid "No ZATCA e-invoicing unit is in use: nothing can be signed or sent."
+msgstr "لا توجد وحدة فوترة إلكترونية مفعّلة لدى هيئة الزكاة: لا يمكن توقيع أي فاتورة أو إرسالها."
+
+#: zatca/services.py:198
 msgid "No ZATCA e-invoicing unit is set up. Run: python manage.py zatca_demo_setup"
 msgstr "لم يتم إعداد وحدة فوترة إلكترونية. نفّذ: python manage.py zatca_demo_setup"
 
@@ -1873,7 +1896,7 @@ msgstr "لم يتم العثور على عملاء"
 msgid "No department with code or name “%(value)s”."
 msgstr "لا يوجد قسم بالرمز أو الاسم «%(value)s»."
 
-#: zatca/templates/zatca/panel.html:38
+#: zatca/templates/zatca/panel.html:51
 msgid "No e-invoicing unit is set up yet. For a demo, run on the server:"
 msgstr "لم يتم إعداد وحدة فوترة إلكترونية بعد. للعرض التجريبي نفّذ على الخادم:"
 
@@ -1933,7 +1956,7 @@ msgstr "لم يتم العثور على طلبات إجازة"
 msgid "No leave requests yet."
 msgstr "لا توجد طلبات إجازة بعد."
 
-#: invoicing/templates/invoicing/invoice_detail.html:92
+#: invoicing/templates/invoicing/invoice_detail.html:96
 msgid "No lines yet."
 msgstr "لا توجد بنود بعد."
 
@@ -1977,7 +2000,7 @@ msgstr "غير سعودي"
 msgid "Non-Saudi employees must have an Iqama number starting with 2."
 msgstr "يجب أن يبدأ رقم إقامة الموظف غير السعودي بالرقم 2."
 
-#: invoicing/templates/invoicing/invoice_detail.html:157
+#: invoicing/templates/invoicing/invoice_detail.html:161
 msgid "None."
 msgstr "لا يوجد."
 
@@ -2002,7 +2025,7 @@ msgstr "غير مرفق"
 msgid "Not enough annual leave balance: %(days)s days requested, %(left)s available."
 msgstr "رصيد الإجازة السنوية غير كافٍ: المطلوب %(days)s يومًا، والمتاح %(left)s."
 
-#: zatca/templates/zatca/panel.html:46
+#: zatca/templates/zatca/panel.html:59
 msgid "Not generated yet."
 msgstr "لم يُنشأ بعد."
 
@@ -2025,6 +2048,11 @@ msgstr "لم تُرسل"
 #: invoicing/templates/invoicing/invoice_list.html:28
 msgid "Not sent to ZATCA"
 msgstr "لم تُرسل إلى الهيئة"
+
+#: invoicing/views.py:167
+#, python-format
+msgid "Not sent to ZATCA yet: %(error)s Send it from the invoice page later."
+msgstr "لم تُرسل إلى هيئة الزكاة بعد: %(error)s أرسلها لاحقًا من صفحة الفاتورة."
 
 #: invoicing/templates/invoicing/receivables.html:24
 msgid "Not yet due"
@@ -2082,6 +2110,10 @@ msgstr "المبلغ المتبقي على هذه الفاتورة هو %(bal)s 
 #: payroll/services.py:155
 msgid "Only an approved payroll can be marked as paid."
 msgstr "لا يمكن تسجيل مسير الرواتب كمدفوع إلا بعد اعتماده."
+
+#: zatca/services.py:309
+msgid "Only an invoice ZATCA rejected can be corrected and sent again."
+msgstr "لا يمكن تصحيح وإعادة إرسال إلا الفاتورة التي رفضتها هيئة الزكاة."
 
 #: jobs/templates/jobs/job_detail.html:187
 msgid "Only approved expenses count towards the job cost."
@@ -2188,7 +2220,7 @@ msgstr "غير مسددة"
 msgid "Over 90 days"
 msgstr "أكثر من 90 يومًا"
 
-#: invoicing/templates/invoicing/invoice_detail.html:119
+#: invoicing/templates/invoicing/invoice_detail.html:123
 #: invoicing/templates/invoicing/invoice_list.html:23
 #: invoicing/templates/invoicing/receivables.html:14
 msgid "Overdue"
@@ -2210,8 +2242,8 @@ msgstr "ملف PDF أو JPG أو PNG بحد أقصى 5 ميجابايت. مطل�
 msgid "Pages"
 msgstr "الصفحات"
 
-#: invoicing/templates/invoicing/invoice_detail.html:118
-#: invoicing/templates/invoicing/invoice_detail.html:125
+#: invoicing/templates/invoicing/invoice_detail.html:122
+#: invoicing/templates/invoicing/invoice_detail.html:129
 #: invoicing/templates/invoicing/invoice_list.html:24
 #: invoicing/templates/invoicing/invoice_list.html:44
 #: leave/templates/leave/leave_detail.html:36 payroll/models.py:125
@@ -2231,7 +2263,7 @@ msgstr "الدهانات"
 msgid "Pakistan"
 msgstr "باكستان"
 
-#: invoicing/templates/invoicing/invoice_detail.html:120
+#: invoicing/templates/invoicing/invoice_detail.html:124
 msgid "Partially paid"
 msgstr "مدفوع جزئيًا"
 
@@ -2265,16 +2297,16 @@ msgstr "لا يمكن أن يكون تاريخ الدفع قبل تاريخ ال
 msgid "Payment date cannot be in the future."
 msgstr "لا يمكن أن يكون تاريخ الدفع في المستقبل."
 
-#: invoicing/views.py:196
+#: invoicing/views.py:211
 #, python-format
 msgid "Payment of %(amt)s recorded."
 msgstr "تم تسجيل دفعة بمبلغ %(amt)s."
 
-#: invoicing/views.py:207
+#: invoicing/views.py:222
 msgid "Payment removed."
 msgstr "تم حذف الدفعة."
 
-#: invoicing/templates/invoicing/invoice_detail.html:117
+#: invoicing/templates/invoicing/invoice_detail.html:121
 msgid "Payments"
 msgstr "المدفوعات"
 
@@ -2402,10 +2434,14 @@ msgid "Print"
 msgstr "طباعة"
 
 #: contracts/templates/contracts/contract_print.html:7
-#: invoicing/templates/invoicing/invoice_detail.html:17
+#: invoicing/templates/invoicing/invoice_detail.html:20
 #: payroll/templates/payroll/payslip_detail.html:7
 msgid "Print / Save as PDF"
 msgstr "طباعة / حفظ كملف PDF"
+
+#: invoicing/templates/invoicing/invoice_detail.html:18
+msgid "Print after ZATCA clearance"
+msgstr "الطباعة بعد اعتماد هيئة الزكاة"
 
 #: jobs/templates/jobs/job_list.html:29
 msgid "Priority"
@@ -2448,7 +2484,7 @@ msgstr "النسبة"
 msgid "Reason"
 msgstr "السبب"
 
-#: invoicing/templates/invoicing/invoice_detail.html:163
+#: invoicing/templates/invoicing/invoice_detail.html:167
 msgid "Reason (printed on the credit note)"
 msgstr "السبب (يُطبع على الإشعار الدائن)"
 
@@ -2487,7 +2523,7 @@ msgstr "الذمم المدينة"
 msgid "Record an expense"
 msgstr "تسجيل مصروف"
 
-#: invoicing/templates/invoicing/invoice_detail.html:145
+#: invoicing/templates/invoicing/invoice_detail.html:149
 msgid "Record payment"
 msgstr "تسجيل دفعة"
 
@@ -2524,14 +2560,14 @@ msgstr "مرفوضة من الهيئة"
 msgid "Relative working here"
 msgstr "قريب يعمل هنا"
 
-#: invoicing/templates/invoicing/invoice_detail.html:136
+#: invoicing/templates/invoicing/invoice_detail.html:140
 #: invoicing/templates/invoicing/invoice_form.html:34
 #: jobs/templates/jobs/job_detail.html:120
 #: jobs/templates/jobs/job_detail.html:147
 msgid "Remove"
 msgstr "حذف"
 
-#: invoicing/templates/invoicing/invoice_detail.html:135
+#: invoicing/templates/invoicing/invoice_detail.html:139
 msgid "Remove this payment?"
 msgstr "حذف هذه الدفعة؟"
 
@@ -2886,7 +2922,7 @@ msgstr "تاريخ انتهاء الخدمة"
 msgid "Termination date cannot be before the hire date."
 msgstr "لا يمكن أن يكون تاريخ انتهاء الخدمة قبل تاريخ التعيين."
 
-#: zatca/services.py:174
+#: zatca/services.py:195
 msgid "The ZATCA XML for this invoice has already been generated."
 msgstr "تم إنشاء ملف XML لهذه الفاتورة مسبقًا."
 
@@ -2948,7 +2984,7 @@ msgstr "تتداخل هذه التواريخ مع إجازة أخرى لهذا �
 msgid "These employees have no salary structure and were skipped:"
 msgstr "تم تخطي الموظفين التاليين لعدم وجود هيكل راتب لهم:"
 
-#: zatca/services.py:214
+#: zatca/services.py:222
 msgid "This document has already been sent to ZATCA."
 msgstr "تم إرسال هذا المستند إلى الهيئة مسبقاً."
 
@@ -2956,7 +2992,7 @@ msgstr "تم إرسال هذا المستند إلى الهيئة مسبقاً."
 msgid "This invoice is already issued."
 msgstr "هذه الفاتورة صادرة بالفعل."
 
-#: zatca/services.py:217
+#: zatca/services.py:225
 msgid "This invoice was signed by a unit that is not onboarded with ZATCA (demo), so it cannot be sent."
 msgstr "وُقّعت هذه الفاتورة بوحدة غير مسجلة لدى الهيئة (تجريبية)، لذا لا يمكن إرسالها."
 
@@ -2990,7 +3026,7 @@ msgstr "لدى هذا الشخص العقد %(no)s في الفترة نفسها.
 msgid "This request has already been decided."
 msgstr "تم البت في هذا الطلب مسبقًا."
 
-#: zatca/services.py:112
+#: zatca/services.py:115
 msgid "This unit has no compliance certificate: start onboarding with an OTP."
 msgstr "لا تملك هذه الوحدة شهادة امتثال: ابدأ التسجيل باستخدام رمز التحقق (OTP)."
 
@@ -3096,6 +3132,11 @@ msgstr "أوغندا"
 msgid "Unit"
 msgstr "سعر الوحدة"
 
+#: zatca/services.py:347
+#, python-format
+msgid "Unit %(id)s is not onboarded with ZATCA yet: finish with python manage.py zatca_onboard --resume %(id)s"
+msgstr "الوحدة %(id)s غير مسجلة لدى هيئة الزكاة بعد: أكمل التسجيل بالأمر python manage.py zatca_onboard --resume %(id)s"
+
 #: jobs/forms.py:49
 msgid "Unit cost"
 msgstr "تكلفة الوحدة"
@@ -3113,7 +3154,7 @@ msgstr "حالة غير معروفة."
 msgid "Unknown value “%(value)s”."
 msgstr "قيمة غير معروفة «%(value)s»."
 
-#: invoicing/templates/invoicing/invoice_detail.html:121
+#: invoicing/templates/invoicing/invoice_detail.html:125
 #: leave/templates/leave/leave_list.html:37
 msgid "Unpaid"
 msgstr "غير مدفوع"
@@ -3282,6 +3323,10 @@ msgstr "تم تغيير كلمة المرور بنجاح."
 #: zatca/views.py:24
 msgid "ZATCA XML generated and signed."
 msgstr "تم إنشاء ملف XML وتوقيعه."
+
+#: zatca/templates/zatca/panel.html:39
+msgid "ZATCA did not accept this invoice, so it is not valid yet. Correct what the messages above point to: usually the customer's address or VAT number (edit the customer), or the company details in the server settings. Then send it again: it is signed again with the corrected details."
+msgstr "لم تقبل هيئة الزكاة هذه الفاتورة، لذا فهي غير صالحة بعد. صحّح ما تشير إليه الرسائل أعلاه: غالبًا عنوان العميل أو رقمه الضريبي (عدّل بيانات العميل)، أو بيانات المنشأة في إعدادات الخادم. ثم أرسلها مرة أخرى: سيتم توقيعها من جديد بالبيانات المصححة."
 
 #: zatca/models.py:127
 msgid "ZATCA document"
@@ -3614,11 +3659,11 @@ msgstr "ملاحظات داخلية"
 msgid "invoice"
 msgstr "فاتورة"
 
-#: zatca/models.py:113
+#: zatca/models.py:113 zatca/models.py:163
 msgid "invoice counter (ICV)"
 msgstr "عداد الفاتورة (ICV)"
 
-#: zatca/models.py:115
+#: zatca/models.py:115 zatca/models.py:165
 msgid "invoice hash"
 msgstr "بصمة الفاتورة"
 
@@ -3908,7 +3953,7 @@ msgstr "الوظيفة (إنجليزي)"
 msgid "postal code"
 msgstr "الرمز البريدي"
 
-#: zatca/models.py:114
+#: zatca/models.py:114 zatca/models.py:164
 msgid "previous invoice hash"
 msgstr "بصمة الفاتورة السابقة"
 
@@ -3948,6 +3993,14 @@ msgstr "الإيصال"
 msgid "reference"
 msgstr "المرجع"
 
+#: zatca/models.py:173
+msgid "rejected ZATCA attempt"
+msgstr "محاولة مرفوضة من هيئة الزكاة"
+
+#: zatca/models.py:174
+msgid "rejected ZATCA attempts"
+msgstr "محاولات مرفوضة من هيئة الزكاة"
+
 #: expenses/models.py:130
 msgid "rejection reason"
 msgstr "سبب الرفض"
@@ -3972,7 +4025,7 @@ msgstr "تاريخ الموعد"
 msgid "section"
 msgstr "القسم"
 
-#: zatca/models.py:121
+#: zatca/models.py:121 zatca/models.py:168
 msgid "sent to ZATCA at"
 msgstr "تاريخ الإرسال إلى الهيئة"
 

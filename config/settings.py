@@ -56,6 +56,8 @@ ZATCA_BRANCH = env("ZATCA_BRANCH", default=COMPANY_NAME)
 ZATCA_LOCATION = env("ZATCA_LOCATION", default="")
 ZATCA_INDUSTRY = env("ZATCA_INDUSTRY", default="Maintenance services")
 ZATCA_INVOICE_TYPES = env("ZATCA_INVOICE_TYPES", default="1100")
+# Sign and send an invoice to ZATCA as soon as it is issued (only while an onboarded unit is in use).
+ZATCA_AUTO_SEND = env.bool("ZATCA_AUTO_SEND", default=True)
 INVOICE_PAYMENT_TERMS_DAYS = env.int("INVOICE_PAYMENT_TERMS_DAYS", default=30)
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
