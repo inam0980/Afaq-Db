@@ -1,1 +1,252 @@
-# Afaq-Db
+# Afaq ERP
+
+Afaq ERP is an on-premise ERP for a Saudi building-maintenance company. It covers HR, payroll (GOSI and end of service), leave, loans, expenses, jobs and costing, invoicing with ZATCA e-invoicing (Phase 1 and Phase 2), and work contracts. The UI is in English and Arabic.
+
+It is built with Django and PostgreSQL. It runs on one office server, either a Windows server (no Docker) or Docker on Linux.
+
+This file is for the next developer, or the next chat, so work can continue without the history. Private client and server details are **not** in this public repo. They are kept outside Git in `company files/PROJECT-HANDOFF-PRIVATE.md` on the developer's machine.
+
+---
+
+## 1. Status at a glance (December 2026)
+
+| Area | State |
+|---|---|
+| All modules below | Built with TDD. About 1,200 tests, ~99% coverage. Every module is mutation-checked ("break check") |
+| ZATCA Phase 2 | Signing, XML, QR, onboarding, reporting and clearance work. Verified live on the ZATCA **Simulation** environment |
+| ZATCA production | **Not done yet.** Needs a production OTP on the client server, plus the gaps in §9 |
+| Deployment | Installed on the client's Windows Server 2022 VM with `deploy/windows/install.ps1`. Waitress serves the app on port 8000 and starts at boot |
+| Branch | All work is on `feature/hr-payroll`. `main` is behind |
+
+---
+
+## 2. Tech stack
+
+- **Python 3.14**, **Django 6.1**, **PostgreSQL 18** (`psycopg` 3).
+- **django-simple-history** keeps an audit trail of model changes.
+- **openpyxl** handles Excel export and import. **qrcode** draws the invoice QR. **lxml** and **cryptography** handle ZATCA XML and signing (secp256k1).
+- **hijridate** converts dates to Hijri on contracts.
+- Production web server:
+  - **Waitress** on Windows (`manage.py serve`), with **WhiteNoise** for static files.
+  - **Gunicorn + Nginx** in Docker.
+- Tests use **pytest**, pytest-django, factory-boy and pytest-cov.
+- Settings come from **django-environ**: everything secret or site-specific is in `.env` (see `.env.example`).
+
+---
+
+## 3. Modules (Django apps)
+
+| App | What it does |
+|---|---|
+| `core` | Dashboard, sidebar and layout, money helpers, validators, health check (`/health/`), `seed_demo` command, `serve` command (Waitress) |
+| `hr` | Employees: personal and iqama data, documents, contract terms, salary components |
+| `payroll` | Monthly payroll runs and payslips, GOSI (rates seeded by migration), end-of-service benefit (EOSB), approval flow, payslip print |
+| `leave` | Leave types (seeded), requests and approvals. Unpaid leave and sick-leave pay tiers feed payroll. Weekends are excluded |
+| `loans` | Employee loans and advances. Repayments are deducted in payroll, capped at `LOAN_MAX_DEDUCTION_PERCENT` (Labour Law Art. 92) |
+| `expenses` | Expenses with receipt uploads (private, permission-checked downloads), categories, link to jobs |
+| `customers` | Customers (B2B with VAT and national address, or B2C) |
+| `jobs` | Maintenance jobs, materials, labour, and job costing and profit |
+| `invoicing` | Tax invoices and simplified invoices, credit notes, payments, customer statements, aging, VAT return, paginated list with a ZATCA status column |
+| `zatca` | ZATCA Phase 2: UBL XML, hash chain (PIH/ICV), XAdES signing, Phase 2 QR, CSR, onboarding API client, compliance samples, reporting (B2C) and clearance (B2B), "pending to ZATCA" warning |
+| `contracts` | Bilingual (EN/AR) work contracts for employees or candidates. Flow: draft → pending → approved / rejected / cancelled. Clauses are frozen on approval. Includes Hijri dates, Excel export, attachments and a "PREVIEW COPY" watermark until approval |
+| `dataimport` | Excel/CSV import of employees, customers and salaries |
+| `backups` | `manage.py backup` and `restore` (pg_dump plus uploaded files, verified, pruned to `BACKUP_KEEP`). A dashboard warning appears if no backup ran in 36 h |
+| `security` | Login audit (`LoginEvent`), brute-force lockout (5 failures per username or 20 per IP lock for 15 min), idle session timeout, admin at a hidden URL (`ADMIN_URL`) |
+| `tools/` | `i18n.py` (Arabic translations), `break_check.py` (mutation testing) |
+
+**Roles** (demo groups created by `seed_demo`): HR, Accountant, Coordinator, Manager. The Manager approves payroll, loans and contracts. Whoever creates or submits a contract cannot approve it.
+
+---
+
+## 4. Local development (Windows)
+
+```powershell
+# one time
+python -m venv venv                      # always "venv" (not ".venv")
+venv\Scripts\python.exe -m pip install -r requirements.txt
+copy .env.example .env                   # then edit DB_*, DEBUG=True, SECRET_KEY
+venv\Scripts\python.exe manage.py migrate
+venv\Scripts\python.exe manage.py seed_demo     # demo data + demo users
+venv\Scripts\python.exe manage.py runserver
+```
+
+**Demo logins** (from `seed_demo`): `hr_demo`, `accountant_demo`, `coordinator_demo`, `manager_demo`. Password: `Demo@12345`. They exist only in development; never run `seed_demo` on the client server.
+
+---
+
+## 5. Tests and the break check
+
+```powershell
+venv\Scripts\python.exe -m pytest                       # full suite (about 1,200 tests)
+venv\Scripts\python.exe -m pytest core/tests -q         # one app
+venv\Scripts\python.exe -u tools\break_check.py core zatca   # mutation check for apps
+```
+
+**Working rules for this repo:**
+
+1. **TDD for every feature.** Write a failing test first, then the unit and integration tests, then the code.
+2. **Break check after every feature.**
+   - Each app has `tests/mutations.py`, a list of deliberate bugs written as `(title, file, original, broken)`.
+   - `tools/break_check.py` applies each bug and runs that app's tests. Every mutation must make a test fail.
+   - Before starting, make sure no other `pytest` or `break_check` is running. They share the test database.
+   - If a run is interrupted, `.break_check_journal.json` holds the original file. The next run calls `recover()`, and you can also restore by hand:
+
+     ```powershell
+     venv\Scripts\python.exe -c "import sys; sys.path.insert(0,'.'); from tools.break_check import recover; recover()"
+     ```
+   - **Never commit while a mutation is applied.**
+3. **Never use `django_db(transaction=True)`.** Its flush removes data-migration rows (GOSI rates, leave types) from the reused test database. Use a scratch database instead, as in `backups/tests/test_real_postgres.py`.
+4. **New UI strings** need Arabic:
+   - Run `venv\Scripts\python.exe tools\i18n.py update`, then `translate`, then `compile`, with entries in `tools/ar_translations.py`.
+   - Plural entries need 6 Arabic forms.
+   - `core/tests/test_i18n.py` fails if a translation is missing.
+5. On Windows, write multi-line edits as script files. Heredocs piped into `python -` hang, and very long commands are rejected.
+
+Mutation counts per app (December 2026):
+
+| App | Mutations |
+|---|---|
+| core | 111 |
+| zatca | 128 |
+| invoicing | 118 |
+| contracts | 65 |
+| payroll | 59 |
+| jobs | 58 |
+| dataimport | 49 |
+| leave | 48 |
+| expenses | 38 |
+| loans | 36 |
+| backups | 34 |
+| hr | 28 |
+| security | 28 |
+| customers | 12 |
+| tools | 8 |
+
+All are caught except two that have not been re-run. See §9.
+
+---
+
+## 6. Configuration (`.env`)
+
+The template is `.env.example`. These are the important keys:
+
+| Key | Purpose |
+|---|---|
+| `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` | Django basics. `manage.py serve` refuses to start with `DEBUG=True` |
+| `ADMIN_URL` | Hidden admin path, for example `manage-xxxxxx/`. `/admin/` intentionally returns 404 |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL connection |
+| `HTTPS` | Set `True` only once TLS is in front: it turns on secure cookies, HSTS and the SSL redirect |
+| `COMPANY_*` | Seller identity printed on invoices, contracts and the ZATCA XML (name EN/AR, VAT, CR, national address, phone, representative, logo) |
+| `ZATCA_SANDBOX_URL`, `ZATCA_SIMULATION_URL`, `ZATCA_PRODUCTION_URL` | ZATCA API base URLs. An empty value means the environment is refused |
+| `ZATCA_ORGANIZATION_NAME`, `ZATCA_BRANCH`, `ZATCA_LOCATION`, `ZATCA_INDUSTRY`, `ZATCA_INVOICE_TYPES` | CSR fields for onboarding |
+| `BACKUP_DIR`, `BACKUP_KEEP`, `PG_BIN_DIR` | Backups. `PG_BIN_DIR` is the PostgreSQL `bin` folder on Windows |
+| `SERVE_HOST`, `SERVE_PORT`, `SERVE_THREADS` | Waitress (Windows) |
+| `EMAIL_*` | SMTP for password-reset mail. Empty means mails print to the console |
+| `LOAN_MAX_DEDUCTION_PERCENT`, `SESSION_IDLE_MINUTES` | Business and security limits |
+
+`.env` must never be committed. It is in `.gitignore`.
+
+---
+
+## 7. Deployment
+
+### Windows server, no Docker (the client's setup)
+
+The full guide is [docs/INSTALL-WINDOWS.md](docs/INSTALL-WINDOWS.md).
+
+| File | What it does |
+|---|---|
+| `deploy/windows/install.ps1` | Run as Administrator. On the first run it creates `.env` from the template with a random key and opens Notepad. On the second run it creates the venv, database and user, migrates, collects static files, creates two scheduled tasks as `NETWORK SERVICE`, opens the firewall to the local subnet only, starts the server and checks `/health/` |
+| `deploy/windows/start.ps1` | Run at boot by the task **AfaqERP Web**. It loops: `migrate`, `collectstatic`, then `manage.py serve`. Output goes to `logs\web.log` (rotated at 10 MB) |
+| `deploy/windows/update.ps1` | `git pull --ff-only`, `pip install`, then restarts the web task. It also kills a leftover `manage.py serve` process |
+
+- **AfaqERP Backup** runs `manage.py backup` nightly at 02:00.
+- First administrator: `venv\Scripts\python.exe manage.py createsuperuser`.
+- Change a password: `manage.py changepassword <user>`.
+- Scripts target Windows PowerShell 5.1 and are ASCII only.
+
+### Docker on Linux
+
+The guide is [docs/INSTALL.md](docs/INSTALL.md). It uses `Dockerfile`, `docker-compose.yml`, `deploy/nginx.conf` and `deploy/entrypoint.sh`. This path is written and tested by guard-rail tests, but **it has never been run on a real server**.
+
+---
+
+## 8. ZATCA e-invoicing: how it works
+
+1. **Generate.** An issued invoice becomes a `ZatcaDocument` with UBL 2.1 XML.
+   - The hash chain uses PIH and ICV.
+   - It is signed with the unit's key (secp256k1, XAdES).
+   - It gets a Phase 2 QR (tags 1–9).
+   - The logic is in `zatca/services.generate`, `xml_builder.py`, `signing.py` and `qr.py`.
+2. **Onboarding** (`manage.py zatca_onboard --environment simulation|production --otp 123456`):
+   - The CSR (`csr.py`) is identical to the ZATCA SDK's output.
+   - Steps: compliance CSID → compliance sample invoices (`samples.py`) → production CSID.
+   - Production also needs `--confirm-production`. `--resume UNIT_ID` retries the compliance checks.
+3. **Submit** (the "Send to ZATCA" button, `zatca/services.submit`):
+   - Simplified (B2C) invoices go to **reporting**, within 24 h.
+   - Standard (B2B) invoices go to **clearance**, and ZATCA returns a cleared XML.
+   - The dashboard warns when invoices are still pending (`pending_summary`).
+
+Live findings from the Simulation environment, kept in the code and tests:
+
+- API base: `https://gw-fatoora.zatca.gov.sa/e-invoicing/{developer-portal|simulation|core}`.
+- Headers: `OTP`, `Accept-Version: V2`, and Basic auth `CSID:secret`.
+- ZATCA never answers the standard debit-note compliance sample. This is tolerated.
+- A re-sent sample answers 406 "Submitted before". This is treated as passed.
+- **The production CSID is issued only once per OTP.** The code saves the token before parsing anything. Never request it twice.
+- Errors come in two shapes: `{"errorCode","errorCategory","errorMessage"}` or `{"errors":[{code,message}]}`. `describe()` handles both.
+
+Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_compat.py`). The SDK itself sits in `zatca_sdk/`, which is git-ignored.
+
+---
+
+## 9. Open work (next steps)
+
+**ZATCA, before production:**
+
+1. A rejected invoice has no resend or correct path. It stays stuck.
+2. B2B invoices can be printed before clearance. Block the print or watermark it until cleared.
+3. Invoices are not generated and sent automatically on issue; this is a manual button today.
+4. There is no certificate renewal before the CSID expires.
+5. Production onboarding has to run **on the client server** with a production OTP from the Fatoora portal.
+
+**Deployment and operations:**
+
+- Copy backups off the server (NAS, USB or cloud). They currently stay on the same machine.
+- SMTP for password-reset emails.
+- HTTPS for the office network (optional on a closed LAN).
+- Move stable work to `main` and let the server track a stable branch.
+- `install.ps1` should check that `.env` contains `SECRET_KEY`. Today a half-pasted `.env` fails later at `migrate`.
+
+**Quality:**
+
+- Re-run the full suite and the break check for core mutation 94 ("SERVE_PORT not read from env"); its test was strengthened, but the re-run was interrupted.
+
+**Security (offered, not built):**
+
+- Attempts made during a lockout extend it.
+- There is no admin "unlock user" button. For now, delete that user's failed `LoginEvent` rows in the shell.
+
+**Business items to confirm with the client:**
+
+- Salary bank file (WPS).
+- Holidays calendar.
+- Whether EOSB is reduced by an outstanding loan.
+- The client's lawyer must approve the contract clause template.
+
+---
+
+## 10. Repository map
+
+```
+config/            settings.py (all env-driven), urls.py, wsgi.py
+core/ hr/ payroll/ leave/ loans/ expenses/ customers/ jobs/
+invoicing/ zatca/ contracts/ dataimport/ backups/ security/   Django apps (each with tests/ and tests/mutations.py)
+templates/ static/ locale/                                    shared templates, CSS/JS/logo, Arabic .po/.mo
+deploy/windows/    install.ps1, start.ps1, update.ps1
+deploy/            Docker: nginx.conf, entrypoint.sh (+ Dockerfile, docker-compose.yml at root)
+docs/              INSTALL-WINDOWS.md, INSTALL.md
+tools/             i18n.py, ar_translations.py, break_check.py
+company files/     PRIVATE client documents and handoff notes. Git-ignored, never commit
+zatca_sdk/         ZATCA Java SDK and manual. Git-ignored
+```
