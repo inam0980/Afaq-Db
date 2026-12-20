@@ -296,4 +296,6 @@ MUTATIONS += [
     ("update.ps1: ZATCA state not shown", "deploy/windows/update.ps1", "& $Py manage.py zatca_unit\n", ""),
     ("install.ps1: no ZATCA task", "deploy/windows/install.ps1",
      'Register-ScheduledTask -TaskName "AfaqERP ZATCA"', 'Write-Host "AfaqERP ZATCA"'),
+    ("Arabic pages write 2472,50", "config/settings.py", 'FORMAT_MODULE_PATH = "config.formats"\n', ""),
+    ("Arabic decimal comma", "config/formats/ar/formats.py", 'DECIMAL_SEPARATOR = "."', 'DECIMAL_SEPARATOR = ","'),
 ]

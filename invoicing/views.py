@@ -72,6 +72,18 @@ def _without_page(params) -> str:
     return params.urlencode()
 
 
+def company_details() -> dict:
+    """The seller, as printed on invoices and quotations."""
+    return {
+        "name": settings.COMPANY_NAME,
+        "name_ar": settings.COMPANY_NAME_AR,
+        "vat": settings.COMPANY_VAT_NUMBER,
+        "cr": settings.COMPANY_CR_NUMBER,
+        "address": settings.COMPANY_ADDRESS,
+        "logo": settings.COMPANY_LOGO,
+    }
+
+
 def _edit(request, invoice, template_ctx):
     """Shared create/update handling for the invoice header + line formset."""
     form_class = CreditNoteForm if invoice.is_credit_note else InvoiceForm
@@ -138,14 +150,7 @@ def invoice_detail(request, pk):
             "payment_form": PaymentForm(initial={"date": timezone.localdate(), "amount": invoice.balance}),
             "qr": qr_svg(payload) if payload else None,
             "qr_payload": payload,
-            "company": {
-                "name": settings.COMPANY_NAME,
-                "name_ar": settings.COMPANY_NAME_AR,
-                "vat": settings.COMPANY_VAT_NUMBER,
-                "cr": settings.COMPANY_CR_NUMBER,
-                "address": settings.COMPANY_ADDRESS,
-                "logo": settings.COMPANY_LOGO,
-            },
+            "company": company_details(),
         },
     )
 

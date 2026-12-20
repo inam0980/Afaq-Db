@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Afaq ERP VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 16:23+0530\n"
+"POT-Creation-Date: 2026-12-20 16:46+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -215,7 +215,7 @@ msgstr "%(no)s حالته %(status)s ولا يمكن تعديله"
 msgid "%(type)s allows at most %(max)s days per request."
 msgstr "تسمح %(type)s بحد أقصى %(max)s يومًا لكل طلب."
 
-#: invoicing/models.py:188
+#: invoicing/models.py:190
 msgid "0%"
 msgstr "0%"
 
@@ -223,7 +223,7 @@ msgstr "0%"
 msgid "0% / exempt / no VAT invoice"
 msgstr "0% / معفى / بدون فاتورة ضريبية"
 
-#: invoicing/models.py:187
+#: invoicing/models.py:189
 msgid "15%"
 msgstr "15%"
 
@@ -285,6 +285,14 @@ msgstr "مجموع أيام الغياب والأيام خارج فترة الت
 msgid "Absent days"
 msgstr "أيام الغياب"
 
+#: quotations/models.py:28 quotations/models.py:63
+msgid "Accepted"
+msgstr "مقبول"
+
+#: quotations/templates/quotations/quotation_detail.html:33
+msgid "Accepted: what next?"
+msgstr "تم القبول: ما الخطوة التالية؟"
+
 #: hr/models.py:74 service_contracts/models.py:33
 msgid "Active"
 msgstr "نشط"
@@ -305,6 +313,10 @@ msgstr "أضف مبلغ عرض السعر لعرض الربح."
 msgid "Add at least one line before issuing."
 msgstr "أضف بندًا واحدًا على الأقل قبل الإصدار."
 
+#: quotations/services.py:44
+msgid "Add at least one line with a price first."
+msgstr "أضف بندًا واحدًا على الأقل بسعر أولًا."
+
 #: customers/templates/customers/customer_form.html:3
 #: customers/templates/customers/customer_form.html:8
 #: customers/templates/customers/customer_list.html:11
@@ -316,7 +328,7 @@ msgstr "إضافة عميل"
 msgid "Add employee"
 msgstr "إضافة موظف"
 
-#: invoicing/templates/invoicing/invoice_form.html:43
+#: invoicing/templates/invoicing/_lines_section.html:15
 msgid "Add line"
 msgstr "إضافة بند"
 
@@ -352,7 +364,7 @@ msgstr "الإضافات"
 msgid "Address"
 msgstr "العنوان"
 
-#: templates/base.html:79
+#: templates/base.html:82
 msgid "Admin"
 msgstr "لوحة الإدارة"
 
@@ -412,6 +424,11 @@ msgstr "جميع أنواع الإجازات"
 #: loans/templates/loans/loan_detail.html:5
 msgid "All loans & advances"
 msgstr "جميع القروض والسلف"
+
+#: quotations/templates/quotations/quotation_detail.html:7
+#: quotations/templates/quotations/quotation_list.html:16
+msgid "All quotations"
+msgstr "كل عروض الأسعار"
 
 #: jobs/templates/jobs/job_list.html:22
 msgid "All services"
@@ -567,6 +584,7 @@ msgstr "المتاح"
 #: invoicing/templates/invoicing/invoice_form.html:7
 #: jobs/templates/jobs/job_form.html:7 leave/templates/leave/leave_form.html:7
 #: loans/templates/loans/loan_form.html:7
+#: quotations/templates/quotations/quotation_form.html:7
 #: service_contracts/templates/service_contracts/contract_form.html:7
 msgid "Back"
 msgstr "رجوع"
@@ -605,7 +623,7 @@ msgid "Balance"
 msgstr "الرصيد"
 
 #: customers/templates/customers/customer_detail.html:22
-#: invoicing/templates/invoicing/invoice_detail.html:138
+#: invoicing/templates/invoicing/invoice_detail.html:99
 msgid "Balance due"
 msgstr "الرصيد المستحق"
 
@@ -622,7 +640,7 @@ msgstr "البنك"
 msgid "Bank name"
 msgstr "اسم البنك"
 
-#: expenses/models.py:79 invoicing/models.py:261
+#: expenses/models.py:79 invoicing/models.py:273
 msgid "Bank transfer"
 msgstr "تحويل بنكي"
 
@@ -669,11 +687,12 @@ msgstr "رقم السجل التجاري"
 #: dataimport/templates/dataimport/upload.html:62
 #: expenses/templates/expenses/expense_form.html:37
 #: hr/templates/hr/employee_form.html:30
-#: invoicing/templates/invoicing/invoice_form.html:55
+#: invoicing/templates/invoicing/invoice_form.html:32
 #: jobs/templates/jobs/job_form.html:30
 #: leave/templates/leave/leave_form.html:29
 #: loans/templates/loans/loan_form.html:29
 #: payroll/templates/payroll/partials/payslip_form_row.html:19
+#: quotations/templates/quotations/quotation_form.html:32
 #: service_contracts/templates/service_contracts/contract_form.html:74
 #: templates/registration/password_change_form.html:21
 msgid "Cancel"
@@ -712,7 +731,7 @@ msgstr "ملغى"
 msgid "Cannot approve a payroll with no payslips."
 msgstr "لا يمكن اعتماد مسير رواتب بدون قسائم رواتب."
 
-#: expenses/models.py:80 invoicing/models.py:262
+#: expenses/models.py:80 invoicing/models.py:274
 msgid "Card"
 msgstr "بطاقة"
 
@@ -720,7 +739,7 @@ msgstr "بطاقة"
 msgid "Carpentry"
 msgstr "النجارة"
 
-#: expenses/models.py:78 invoicing/models.py:260
+#: expenses/models.py:78 invoicing/models.py:272
 msgid "Cash"
 msgstr "نقدًا"
 
@@ -734,7 +753,7 @@ msgstr "الفئة"
 msgid "Change history"
 msgstr "سجل التغييرات"
 
-#: templates/base.html:103 templates/registration/password_change_form.html:3
+#: templates/base.html:106 templates/registration/password_change_form.html:3
 #: templates/registration/password_change_form.html:7
 #: templates/registration/password_change_form.html:22
 msgid "Change password"
@@ -743,6 +762,10 @@ msgstr "تغيير كلمة المرور"
 #: dataimport/templates/dataimport/upload.html:30
 msgid "Check file"
 msgstr "فحص الملف"
+
+#: quotations/templates/quotations/quotation_detail.html:34
+msgid "Choose one. The quotation can be used only once."
+msgstr "اختر واحدًا. يمكن استخدام عرض السعر مرة واحدة فقط."
 
 #: zatca/services.py:90
 msgid "Choose sandbox, simulation or production."
@@ -801,7 +824,7 @@ msgstr "التواصل والبنك"
 msgid "Contract"
 msgstr "عقد"
 
-#: service_contracts/views.py:156
+#: service_contracts/views.py:159
 #, python-format
 msgid "Contract %(no)s created for the next period. Check the dates and amounts."
 msgstr "تم إنشاء العقد %(no)s للفترة التالية. راجع التواريخ والمبالغ."
@@ -811,7 +834,7 @@ msgstr "تم إنشاء العقد %(no)s للفترة التالية. راجع 
 msgid "Contract %(no)s saved as a draft."
 msgstr "تم حفظ العقد %(no)s كمسودة."
 
-#: service_contracts/views.py:91
+#: service_contracts/views.py:94
 #, python-format
 msgid "Contract %(no)s saved."
 msgstr "تم حفظ العقد %(no)s."
@@ -820,11 +843,11 @@ msgstr "تم حفظ العقد %(no)s."
 msgid "Contract approved."
 msgstr "تم اعتماد العقد."
 
-#: contracts/views.py:172 service_contracts/views.py:169
+#: contracts/views.py:172 service_contracts/views.py:172
 msgid "Contract cancelled."
 msgstr "تم إلغاء العقد."
 
-#: service_contracts/views.py:143
+#: service_contracts/views.py:146
 msgid "Contract extended."
 msgstr "تم تمديد العقد."
 
@@ -890,10 +913,11 @@ msgstr "إنشاء فاتورة"
 msgid "Create and generate payslips"
 msgstr "إنشاء وتوليد قسائم الرواتب"
 
-#: invoicing/templates/invoicing/invoice_detail.html:175
+#: invoicing/templates/invoicing/invoice_detail.html:136
 msgid "Create credit note"
 msgstr "إنشاء إشعار دائن"
 
+#: quotations/templates/quotations/quotation_detail.html:38
 #: service_contracts/templates/service_contracts/contract_detail.html:103
 msgid "Create draft invoice"
 msgstr "إنشاء مسودة فاتورة"
@@ -902,11 +926,16 @@ msgstr "إنشاء مسودة فاتورة"
 msgid "Create invoice"
 msgstr "إنشاء فاتورة"
 
+#: quotations/templates/quotations/quotation_detail.html:36
 #: service_contracts/templates/service_contracts/contract_detail.html:69
 msgid "Create job"
 msgstr "إنشاء أمر عمل"
 
-#: customers/templates/customers/customer_detail.html:52
+#: quotations/templates/quotations/quotation_detail.html:37
+msgid "Create service contract"
+msgstr "إنشاء عقد خدمة"
+
+#: customers/templates/customers/customer_detail.html:66
 #: jobs/templates/jobs/job_detail.html:83
 msgid "Created"
 msgstr "تاريخ الإنشاء"
@@ -919,7 +948,7 @@ msgstr "أنشأه"
 msgid "Credit note"
 msgstr "إشعار دائن"
 
-#: invoicing/templates/invoicing/invoice_detail.html:162
+#: invoicing/templates/invoicing/invoice_detail.html:123
 msgid "Credit notes"
 msgstr "الإشعارات الدائنة"
 
@@ -927,7 +956,7 @@ msgstr "الإشعارات الدائنة"
 msgid "Credit notes can only be raised against issued invoices."
 msgstr "لا يمكن إصدار إشعار دائن إلا على فواتير صادرة."
 
-#: invoicing/templates/invoicing/invoice_detail.html:137
+#: invoicing/templates/invoicing/invoice_detail.html:98
 msgid "Credited"
 msgstr "المبلغ المخصوم بإشعار دائن"
 
@@ -940,6 +969,7 @@ msgstr "الراتب الحالي"
 #: invoicing/templates/invoicing/receivables.html:24
 #: jobs/templates/jobs/job_list.html:40
 #: jobs/templates/jobs/profitability.html:27
+#: quotations/templates/quotations/quotation_list.html:24
 #: service_contracts/templates/service_contracts/contract_detail.html:31
 #: service_contracts/templates/service_contracts/contract_list.html:28
 #: service_contracts/templates/service_contracts/visit_list.html:19
@@ -957,12 +987,21 @@ msgid "Customer %(name)s updated."
 msgstr "تم تحديث بيانات العميل %(name)s."
 
 #: invoicing/templates/invoicing/invoice_form.html:16
+#: quotations/templates/quotations/quotation_form.html:15
 msgid "Customer & dates"
 msgstr "العميل والتواريخ"
 
+#: quotations/templates/quotations/quotation_detail.html:24
+msgid "Customer accepted"
+msgstr "وافق العميل"
+
+#: quotations/templates/quotations/quotation_detail.html:89
+msgid "Customer said no"
+msgstr "رفض العميل"
+
 #: customers/templates/customers/customer_list.html:3
 #: customers/templates/customers/customer_list.html:7
-#: dataimport/importers.py:224 templates/base.html:50
+#: dataimport/importers.py:224 templates/base.html:53
 msgid "Customers"
 msgstr "العملاء"
 
@@ -979,13 +1018,14 @@ msgid "Dashboard"
 msgstr "لوحة التحكم"
 
 #: dataimport/apps.py:7 dataimport/templates/dataimport/index.html:3
-#: dataimport/templates/dataimport/index.html:7 templates/base.html:76
+#: dataimport/templates/dataimport/index.html:7 templates/base.html:79
 msgid "Data import"
 msgstr "استيراد البيانات"
 
 #: expenses/templates/expenses/expense_list.html:44
 #: invoicing/templates/invoicing/vat_return.html:66 jobs/forms.py:54
 #: jobs/templates/jobs/job_detail.html:140
+#: quotations/templates/quotations/quotation_list.html:24
 msgid "Date"
 msgstr "التاريخ"
 
@@ -1049,7 +1089,7 @@ msgstr "تجريبي"
 msgid "Department"
 msgstr "القسم"
 
-#: invoicing/templates/invoicing/invoice_form.html:35
+#: invoicing/templates/invoicing/_lines_section.html:7
 #: jobs/templates/jobs/job_detail.html:67
 msgid "Description"
 msgstr "الوصف"
@@ -1064,11 +1104,11 @@ msgstr "التفاصيل"
 msgid "Developer sandbox"
 msgstr "بيئة المطورين التجريبية"
 
-#: invoicing/templates/invoicing/invoice_form.html:46
+#: invoicing/templates/invoicing/_lines_section.html:18
 msgid "Discount"
 msgstr "الخصم"
 
-#: invoicing/templates/invoicing/invoice_form.html:35
+#: invoicing/templates/invoicing/_lines_section.html:7
 msgid "Discount (SAR)"
 msgstr "الخصم (ريال)"
 
@@ -1103,11 +1143,11 @@ msgid "Download template"
 msgstr "تنزيل النموذج"
 
 #: contracts/models.py:75 expenses/models.py:72 invoicing/models.py:50
-#: payroll/models.py:123
+#: payroll/models.py:123 quotations/models.py:26 quotations/models.py:61
 msgid "Draft"
 msgstr "مسودة"
 
-#: invoicing/views.py:242
+#: invoicing/views.py:247
 msgid "Draft credit note created. Reduce the lines to the amount to credit, then issue."
 msgstr "تم إنشاء مسودة إشعار دائن. خفّض البنود إلى المبلغ المراد خصمه ثم أصدره."
 
@@ -1115,16 +1155,16 @@ msgstr "تم إنشاء مسودة إشعار دائن. خفّض البنود إ
 msgid "Draft invoice"
 msgstr "مسودة فاتورة"
 
-#: invoicing/views.py:191
+#: invoicing/views.py:196
 #, python-format
 msgid "Draft invoice created from %(job)s. Review it, then issue."
 msgstr "تم إنشاء مسودة فاتورة من %(job)s. راجعها ثم أصدرها."
 
-#: service_contracts/views.py:208
+#: quotations/views.py:128 service_contracts/views.py:211
 msgid "Draft invoice created. Check it, then issue it."
 msgstr "تم إنشاء مسودة الفاتورة. راجعها ثم أصدرها."
 
-#: invoicing/views.py:89
+#: invoicing/views.py:101 quotations/views.py:60
 msgid "Draft saved."
 msgstr "تم حفظ المسودة."
 
@@ -1169,6 +1209,7 @@ msgstr "المستحقات"
 #: hr/templates/hr/employee_detail.html:29 hr/templates/hr/employee_form.html:8
 #: jobs/templates/jobs/job_detail.html:33 jobs/templates/jobs/job_form.html:8
 #: payroll/templates/payroll/partials/payslip_row.html:16
+#: quotations/templates/quotations/quotation_form.html:8
 #: service_contracts/templates/service_contracts/contract_detail.html:21
 #: service_contracts/templates/service_contracts/contract_form.html:8
 msgid "Edit"
@@ -1183,6 +1224,7 @@ msgid "Edit customer"
 msgstr "تعديل العميل"
 
 #: invoicing/templates/invoicing/invoice_detail.html:10
+#: quotations/templates/quotations/quotation_detail.html:18
 msgid "Edit draft"
 msgstr "تعديل المسودة"
 
@@ -1202,6 +1244,10 @@ msgstr "تعديل المصروف"
 #: jobs/templates/jobs/job_form.html:3
 msgid "Edit job"
 msgstr "تعديل أمر العمل"
+
+#: quotations/templates/quotations/quotation_form.html:3
+msgid "Edit quotation"
+msgstr "تعديل عرض السعر"
 
 #: payroll/templates/payroll/employee_salary.html:48
 msgid "Effective from"
@@ -1371,7 +1417,7 @@ msgstr "تفاصيل المصروف"
 
 #: expenses/templates/expenses/expense_list.html:3
 #: expenses/templates/expenses/expense_list.html:7
-#: jobs/templates/jobs/profitability.html:29 templates/base.html:69
+#: jobs/templates/jobs/profitability.html:29 templates/base.html:72
 msgid "Expenses"
 msgstr "المصروفات"
 
@@ -1379,7 +1425,8 @@ msgstr "المصروفات"
 msgid "Expenses (approved, excl. VAT)"
 msgstr "المصروفات (المعتمدة، غير شاملة الضريبة)"
 
-#: core/templates/core/dashboard.html:156 service_contracts/models.py:36
+#: core/templates/core/dashboard.html:156 quotations/models.py:30
+#: service_contracts/models.py:36
 msgid "Expired"
 msgstr "منتهية"
 
@@ -1456,7 +1503,7 @@ msgstr "تم إرفاق الملف."
 msgid "Filter"
 msgstr "تصفية"
 
-#: templates/base.html:54
+#: templates/base.html:57
 msgid "Finance"
 msgstr "المالية"
 
@@ -1534,7 +1581,11 @@ msgstr "أدخل تاريخ استحقاق الدفعة الإضافية."
 msgid "Give the reason for the credit note."
 msgstr "اذكر سبب الإشعار الدائن."
 
-#: invoicing/templates/invoicing/invoice_form.html:49
+#: quotations/services.py:61
+msgid "Give the reason for the rejection."
+msgstr "اذكر سبب الرفض."
+
+#: invoicing/templates/invoicing/_lines_section.html:21
 msgid "Grand total (SAR)"
 msgstr "الإجمالي النهائي (ريال)"
 
@@ -1554,7 +1605,7 @@ msgstr "تاريخ التعيين"
 msgid "Homes and businesses you serve."
 msgstr "المنازل والمنشآت التي تخدمها."
 
-#: invoicing/models.py:200
+#: invoicing/models.py:202
 msgid "Hour"
 msgstr "ساعة"
 
@@ -1700,7 +1751,7 @@ msgstr "الفاتورة"
 msgid "Invoice %(no)s is issued and can't be changed"
 msgstr "الفاتورة %(no)s صادرة ولا يمكن تعديلها"
 
-#: invoicing/views.py:163
+#: invoicing/views.py:168
 #, python-format
 msgid "Invoice %(no)s issued."
 msgstr "تم إصدار الفاتورة %(no)s."
@@ -1713,7 +1764,7 @@ msgstr "بصمة الفاتورة (Hash)"
 msgid "Invoice no."
 msgstr "رقم الفاتورة"
 
-#: invoicing/templates/invoicing/invoice_detail.html:135
+#: invoicing/templates/invoicing/invoice_detail.html:96
 msgid "Invoice total"
 msgstr "إجمالي الفاتورة"
 
@@ -1727,7 +1778,7 @@ msgid "Invoiced (before VAT)"
 msgstr "المفوتر (قبل الضريبة)"
 
 #: invoicing/templates/invoicing/invoice_list.html:3
-#: invoicing/templates/invoicing/invoice_list.html:7 templates/base.html:57
+#: invoicing/templates/invoicing/invoice_list.html:7 templates/base.html:60
 msgid "Invoices"
 msgstr "الفواتير"
 
@@ -1759,7 +1810,7 @@ msgstr "إصدار هذه الفاتورة؟ سيُخصص لها رقم ولن �
 msgid "Issued"
 msgstr "صادرة"
 
-#: customers/templates/customers/customer_detail.html:52
+#: customers/templates/customers/customer_detail.html:66
 #: expenses/templates/expenses/expense_detail.html:54 jobs/forms.py:27
 #: jobs/templates/jobs/job_list.html:40
 #: jobs/templates/jobs/profitability.html:27
@@ -1787,16 +1838,20 @@ msgstr "تم تحديث أمر العمل %(no)s."
 msgid "Job and pay"
 msgstr "الوظيفة والأجر"
 
-#: service_contracts/views.py:178
+#: service_contracts/views.py:181
 msgid "Job created. Assign the technicians."
 msgstr "تم إنشاء أمر العمل. عيّن الفنيين."
+
+#: quotations/views.py:121
+msgid "Job created. Set the date and the technicians."
+msgstr "تم إنشاء أمر العمل. حدد التاريخ والفنيين."
 
 #: core/templates/core/dashboard.html:88
 msgid "Job profit"
 msgstr "ربح أوامر العمل"
 
 #: jobs/templates/jobs/profitability.html:3
-#: jobs/templates/jobs/profitability.html:7 templates/base.html:47
+#: jobs/templates/jobs/profitability.html:7 templates/base.html:50
 msgid "Job profitability"
 msgstr "ربحية أوامر العمل"
 
@@ -1806,11 +1861,16 @@ msgstr "ربحية أوامر العمل"
 msgid "Job title"
 msgstr "المسمى الوظيفي"
 
-#: customers/templates/customers/customer_detail.html:49
+#: customers/templates/customers/customer_detail.html:63
 #: jobs/templates/jobs/job_list.html:3 jobs/templates/jobs/job_list.html:7
-#: templates/base.html:41
+#: templates/base.html:44
 msgid "Jobs"
 msgstr "أوامر العمل"
+
+#: quotations/services.py:85
+#, python-format
+msgid "Jobs and contracts are billed with 15% VAT, but this quotation has a 0% line. Create the invoice directly."
+msgstr "تُفوتر أوامر العمل والعقود بضريبة 15%، بينما يحتوي عرض السعر هذا على بند بنسبة 0%. أنشئ الفاتورة مباشرة."
 
 #: hr/constants.py:14
 msgid "Jordan"
@@ -1857,7 +1917,7 @@ msgstr "اتركه فارغًا لشخص غير مسجل في النظام بع�
 msgid "Leave empty for an advance repaid in one payroll."
 msgstr "اتركه فارغًا للسلفة التي تُسدَّد في مسير رواتب واحد."
 
-#: jobs/models.py:75 service_contracts/models.py:70
+#: jobs/models.py:75 quotations/models.py:75 service_contracts/models.py:70
 msgid "Leave empty to use the customer's address."
 msgstr "اتركه فارغًا لاستخدام عنوان العميل."
 
@@ -1878,7 +1938,7 @@ msgstr "نوع الإجازة"
 msgid "Leaves"
 msgstr "الإجازات"
 
-#: invoicing/templates/invoicing/invoice_form.html:30
+#: invoicing/templates/invoicing/_lines_section.html:2
 msgid "Lines"
 msgstr "البنود"
 
@@ -1923,7 +1983,7 @@ msgstr "تسجيل"
 msgid "Log in"
 msgstr "تسجيل الدخول"
 
-#: templates/base.html:106
+#: templates/base.html:109
 msgid "Log out"
 msgstr "تسجيل الخروج"
 
@@ -1942,6 +2002,14 @@ msgstr "هامش الربح"
 #: payroll/templates/payroll/run_detail.html:24
 msgid "Mark as paid"
 msgstr "تسجيل كمدفوع"
+
+#: quotations/templates/quotations/quotation_detail.html:93
+msgid "Mark as rejected"
+msgstr "تسجيل الرفض"
+
+#: quotations/templates/quotations/quotation_detail.html:19
+msgid "Mark as sent"
+msgstr "تسجيل الإرسال"
 
 #: service_contracts/templates/service_contracts/contract_detail.html:70
 msgid "Mark done"
@@ -1969,7 +2037,7 @@ msgstr "المواد"
 msgid "Medical certificate or other supporting document (PDF, JPG or PNG)."
 msgstr "تقرير طبي أو مستند داعم آخر (PDF أو JPG أو PNG)."
 
-#: templates/base.html:88
+#: templates/base.html:91
 msgid "Menu"
 msgstr "القائمة"
 
@@ -2063,7 +2131,7 @@ msgstr "جديد"
 #: contracts/templates/contracts/contract_form.html:3
 #: contracts/templates/contracts/contract_form.html:8
 #: contracts/templates/contracts/contract_list.html:12
-#: customers/templates/customers/customer_detail.html:36
+#: customers/templates/customers/customer_detail.html:50
 #: service_contracts/templates/service_contracts/contract_list.html:12
 msgid "New contract"
 msgstr "عقد جديد"
@@ -2095,6 +2163,13 @@ msgstr "قرض / سلفة جديدة"
 #: payroll/templates/payroll/run_list.html:12
 msgid "New payroll"
 msgstr "مسير رواتب جديد"
+
+#: customers/templates/customers/customer_detail.html:36
+#: quotations/templates/quotations/quotation_form.html:3
+#: quotations/templates/quotations/quotation_form.html:8
+#: quotations/templates/quotations/quotation_list.html:10
+msgid "New quotation"
+msgstr "عرض سعر جديد"
 
 #: loans/templates/loans/loan_list.html:10
 msgid "New request"
@@ -2188,7 +2263,7 @@ msgstr "لم يتم العثور على أوامر عمل"
 msgid "No jobs were completed in this month."
 msgstr "لم يكتمل أي أمر عمل في هذا الشهر."
 
-#: customers/templates/customers/customer_detail.html:65
+#: customers/templates/customers/customer_detail.html:79
 msgid "No jobs yet for this customer."
 msgstr "لا توجد أوامر عمل لهذا العميل بعد."
 
@@ -2200,7 +2275,7 @@ msgstr "لم يتم العثور على طلبات إجازة"
 msgid "No leave requests yet."
 msgstr "لا توجد طلبات إجازة بعد."
 
-#: invoicing/templates/invoicing/invoice_detail.html:97
+#: invoicing/templates/invoicing/_print_lines.html:27
 msgid "No lines yet."
 msgstr "لا توجد بنود بعد."
 
@@ -2219,6 +2294,10 @@ msgstr "لا توجد مسيرات رواتب بعد."
 #: payroll/templates/payroll/run_detail.html:67
 msgid "No payslips."
 msgstr "لا توجد قسائم رواتب."
+
+#: quotations/templates/quotations/quotation_list.html:41
+msgid "No quotations found"
+msgstr "لا توجد عروض أسعار"
 
 #: payroll/templates/payroll/employee_salary.html:40
 msgid "No salary structure has been set for this employee yet."
@@ -2253,7 +2332,8 @@ msgid "Non-Saudi employees must have an Iqama number starting with 2."
 msgstr "يجب أن يبدأ رقم إقامة الموظف غير السعودي بالرقم 2."
 
 #: customers/templates/customers/customer_detail.html:41
-#: invoicing/templates/invoicing/invoice_detail.html:168
+#: customers/templates/customers/customer_detail.html:55
+#: invoicing/templates/invoicing/invoice_detail.html:129
 msgid "None."
 msgstr "لا يوجد."
 
@@ -2310,7 +2390,7 @@ msgstr "لم تُرسل"
 msgid "Not sent to ZATCA"
 msgstr "لم تُرسل إلى الهيئة"
 
-#: invoicing/views.py:173
+#: invoicing/views.py:178
 #, python-format
 msgid "Not sent to ZATCA yet: %(error)s Send it from the invoice page later."
 msgstr "لم تُرسل إلى هيئة الزكاة بعد: %(error)s أرسلها لاحقًا من صفحة الفاتورة."
@@ -2381,6 +2461,10 @@ msgstr "في إجازة اليوم"
 #, python-format
 msgid "Only %(bal)s is still owed on this invoice."
 msgstr "المبلغ المتبقي على هذه الفاتورة هو %(bal)s فقط."
+
+#: quotations/views.py:81
+msgid "Only a draft can be edited. Use Revise first."
+msgstr "يمكن تعديل المسودة فقط. استخدم «مراجعة العرض» أولًا."
 
 #: service_contracts/services.py:83
 msgid "Only a visit completed by hand can be reopened."
@@ -2520,7 +2604,7 @@ msgstr "غير مسددة"
 msgid "Over 90 days"
 msgstr "أكثر من 90 يومًا"
 
-#: invoicing/templates/invoicing/invoice_detail.html:130
+#: invoicing/templates/invoicing/invoice_detail.html:91
 #: invoicing/templates/invoicing/invoice_list.html:23
 #: invoicing/templates/invoicing/receivables.html:14
 msgid "Overdue"
@@ -2543,8 +2627,8 @@ msgstr "ملف PDF أو JPG أو PNG بحد أقصى 5 ميجابايت. مطل�
 msgid "Pages"
 msgstr "الصفحات"
 
-#: invoicing/templates/invoicing/invoice_detail.html:129
-#: invoicing/templates/invoicing/invoice_detail.html:136
+#: invoicing/templates/invoicing/invoice_detail.html:90
+#: invoicing/templates/invoicing/invoice_detail.html:97
 #: invoicing/templates/invoicing/invoice_list.html:24
 #: invoicing/templates/invoicing/invoice_list.html:44
 #: leave/templates/leave/leave_detail.html:36 payroll/models.py:125
@@ -2565,7 +2649,7 @@ msgstr "الدهانات"
 msgid "Pakistan"
 msgstr "باكستان"
 
-#: invoicing/templates/invoicing/invoice_detail.html:131
+#: invoicing/templates/invoicing/invoice_detail.html:92
 msgid "Partially paid"
 msgstr "مدفوع جزئيًا"
 
@@ -2603,12 +2687,12 @@ msgstr "لا يمكن أن يكون تاريخ الدفع في المستقبل.
 msgid "Payment due"
 msgstr "مستحقة"
 
-#: invoicing/views.py:217
+#: invoicing/views.py:222
 #, python-format
 msgid "Payment of %(amt)s recorded."
 msgstr "تم تسجيل دفعة بمبلغ %(amt)s."
 
-#: invoicing/views.py:228
+#: invoicing/views.py:233
 msgid "Payment removed."
 msgstr "تم حذف الدفعة."
 
@@ -2617,7 +2701,7 @@ msgstr "تم حذف الدفعة."
 msgid "Payment schedule"
 msgstr "جدول الدفعات"
 
-#: invoicing/templates/invoicing/invoice_detail.html:128
+#: invoicing/templates/invoicing/invoice_detail.html:89
 msgid "Payments"
 msgstr "المدفوعات"
 
@@ -2633,7 +2717,7 @@ msgstr "مجموع الدفعات حتى الآن"
 #: loans/templates/loans/loan_detail.html:53
 #: payroll/templates/payroll/run_detail.html:3
 #: payroll/templates/payroll/run_detail.html:6
-#: payroll/templates/payroll/run_list.html:3 templates/base.html:66
+#: payroll/templates/payroll/run_list.html:3 templates/base.html:69
 msgid "Payroll"
 msgstr "مسير الرواتب"
 
@@ -2751,6 +2835,10 @@ msgstr "السابق"
 msgid "Previous invoice hash"
 msgstr "بصمة الفاتورة السابقة"
 
+#: quotations/templates/quotations/quotation_list.html:8
+msgid "Prices offered to customers before the work."
+msgstr "الأسعار المقدمة للعملاء قبل بدء العمل."
+
 #: contracts/templates/contracts/contract_detail.html:19
 #: invoicing/templates/invoicing/statement.html:11
 #: invoicing/templates/invoicing/vat_return.html:18
@@ -2760,12 +2848,17 @@ msgstr "طباعة"
 #: contracts/templates/contracts/contract_print.html:7
 #: invoicing/templates/invoicing/invoice_detail.html:20
 #: payroll/templates/payroll/payslip_detail.html:7
+#: quotations/templates/quotations/quotation_detail.html:27
 msgid "Print / Save as PDF"
 msgstr "طباعة / حفظ كملف PDF"
 
 #: invoicing/templates/invoicing/invoice_detail.html:18
 msgid "Print after ZATCA clearance"
 msgstr "الطباعة بعد اعتماد هيئة الزكاة"
+
+#: quotations/models.py:76
+msgid "Printed on the quotation."
+msgstr "تُطبع على عرض السعر."
 
 #: jobs/templates/jobs/job_list.html:29
 msgid "Priority"
@@ -2785,10 +2878,25 @@ msgstr "الإنتاج"
 msgid "Profit"
 msgstr "الربح"
 
-#: invoicing/templates/invoicing/invoice_form.html:35 jobs/forms.py:48
+#: invoicing/templates/invoicing/_lines_section.html:7 jobs/forms.py:48
 #: jobs/templates/jobs/job_detail.html:114
 msgid "Qty"
 msgstr "الكمية"
+
+#: quotations/templates/quotations/quotation_list.html:24
+msgid "Quotation"
+msgstr "عرض السعر"
+
+#: quotations/services.py:102 quotations/services.py:115
+#, python-format
+msgid "Quotation %(no)s"
+msgstr "عرض السعر %(no)s"
+
+#: customers/templates/customers/customer_detail.html:35 quotations/apps.py:8
+#: quotations/templates/quotations/quotation_list.html:3
+#: quotations/templates/quotations/quotation_list.html:7 templates/base.html:41
+msgid "Quotations"
+msgstr "عروض الأسعار"
 
 #: jobs/templates/jobs/profitability.html:28
 msgid "Quoted"
@@ -2805,11 +2913,12 @@ msgstr "النسبة"
 #: contracts/templates/contracts/contract_detail.html:86
 #: leave/templates/leave/leave_detail.html:35 loans/forms.py:20
 #: loans/templates/loans/loan_detail.html:32
+#: quotations/templates/quotations/quotation_detail.html:92
 #: service_contracts/templates/service_contracts/contract_detail.html:131
 msgid "Reason"
 msgstr "السبب"
 
-#: invoicing/templates/invoicing/invoice_detail.html:174
+#: invoicing/templates/invoicing/invoice_detail.html:135
 msgid "Reason (printed on the credit note)"
 msgstr "السبب (يُطبع على الإشعار الدائن)"
 
@@ -2840,7 +2949,7 @@ msgid "Receipt must be 5 MB or smaller."
 msgstr "يجب ألا يتجاوز حجم الإيصال 5 ميجابايت."
 
 #: invoicing/templates/invoicing/receivables.html:3
-#: invoicing/templates/invoicing/receivables.html:7 templates/base.html:60
+#: invoicing/templates/invoicing/receivables.html:7 templates/base.html:63
 msgid "Receivables"
 msgstr "الذمم المدينة"
 
@@ -2848,7 +2957,7 @@ msgstr "الذمم المدينة"
 msgid "Record an expense"
 msgstr "تسجيل مصروف"
 
-#: invoicing/templates/invoicing/invoice_detail.html:156
+#: invoicing/templates/invoicing/invoice_detail.html:117
 msgid "Record payment"
 msgstr "تسجيل دفعة"
 
@@ -2873,7 +2982,9 @@ msgstr "رفض أو إلغاء"
 #: contracts/models.py:78 expenses/models.py:75
 #: expenses/templates/expenses/expense_detail.html:35 leave/models.py:52
 #: leave/templates/leave/leave_detail.html:29 loans/models.py:40
-#: loans/templates/loans/loan_detail.html:26
+#: loans/templates/loans/loan_detail.html:26 quotations/models.py:29
+#: quotations/models.py:64
+#: quotations/templates/quotations/quotation_detail.html:9
 msgid "Rejected"
 msgstr "مرفوض"
 
@@ -2885,13 +2996,13 @@ msgstr "مرفوضة من الهيئة"
 msgid "Relative working here"
 msgstr "قريب يعمل هنا"
 
-#: invoicing/templates/invoicing/invoice_detail.html:147
+#: invoicing/templates/invoicing/invoice_detail.html:108
 #: jobs/templates/jobs/job_detail.html:121
 #: jobs/templates/jobs/job_detail.html:148
 msgid "Remove"
 msgstr "حذف"
 
-#: invoicing/templates/invoicing/invoice_detail.html:146
+#: invoicing/templates/invoicing/invoice_detail.html:107
 msgid "Remove this payment?"
 msgstr "حذف هذه الدفعة؟"
 
@@ -2959,6 +3070,10 @@ msgstr "استقالة"
 #: jobs/templates/jobs/profitability.html:16
 msgid "Revenue (quoted)"
 msgstr "الإيرادات (حسب عرض السعر)"
+
+#: quotations/templates/quotations/quotation_detail.html:21
+msgid "Revise"
+msgstr "مراجعة العرض"
 
 #: dataimport/templates/dataimport/upload.html:49
 msgid "Row"
@@ -3031,7 +3146,8 @@ msgstr "حفظ العميل"
 
 #: contracts/templates/contracts/contract_form.html:32
 #: expenses/templates/expenses/expense_form.html:38
-#: invoicing/templates/invoicing/invoice_form.html:56
+#: invoicing/templates/invoicing/invoice_form.html:33
+#: quotations/templates/quotations/quotation_form.html:33
 msgid "Save draft"
 msgstr "حفظ المسودة"
 
@@ -3050,6 +3166,7 @@ msgid "Scheduled"
 msgstr "مجدول"
 
 #: customers/templates/customers/customer_list.html:19
+#: quotations/templates/quotations/quotation_list.html:19
 #: service_contracts/templates/service_contracts/contract_list.html:23
 msgid "Search"
 msgstr "بحث"
@@ -3082,6 +3199,10 @@ msgstr "ابحث بالرقم أو الوصف أو المورد"
 msgid "Search number, name, ID or position"
 msgstr "ابحث بالرقم أو الاسم أو الهوية أو الوظيفة"
 
+#: quotations/templates/quotations/quotation_list.html:14
+msgid "Search quotation no., title or customer"
+msgstr "ابحث برقم العرض أو العنوان أو العميل"
+
 #: core/validators.py:38
 msgid "Secondary number must be 4 digits."
 msgstr "الرقم الفرعي يجب أن يتكون من 4 أرقام."
@@ -3094,6 +3215,10 @@ msgstr "إرسال للاعتماد"
 msgid "Send to ZATCA"
 msgstr "إرسال إلى الهيئة"
 
+#: quotations/models.py:27 quotations/models.py:62
+msgid "Sent"
+msgstr "مُرسل"
+
 #: contracts/templates/contracts/contract_detail.html:61
 msgid "Sent by"
 msgstr "أرسله"
@@ -3102,8 +3227,8 @@ msgstr "أرسله"
 msgid "Sent to ZATCA at"
 msgstr "أُرسلت إلى الهيئة في"
 
-#: customers/templates/customers/customer_detail.html:52
-#: invoicing/models.py:201 jobs/templates/jobs/job_list.html:21
+#: customers/templates/customers/customer_detail.html:66
+#: invoicing/models.py:203 jobs/templates/jobs/job_list.html:21
 #: jobs/templates/jobs/job_list.html:40
 #: payroll/templates/payroll/employee_salary.html:33
 msgid "Service"
@@ -3118,15 +3243,15 @@ msgstr "الخدمة (العمل)"
 msgid "Service contract %(no)s, payment %(position)s: %(title)s"
 msgstr "عقد الخدمة %(no)s، الدفعة %(position)s: %(title)s"
 
-#: customers/templates/customers/customer_detail.html:35
+#: customers/templates/customers/customer_detail.html:49
 #: service_contracts/apps.py:8
 #: service_contracts/templates/service_contracts/contract_list.html:3
 #: service_contracts/templates/service_contracts/contract_list.html:7
-#: templates/base.html:44
+#: templates/base.html:47
 msgid "Service contracts"
 msgstr "عقود الخدمة"
 
-#: invoicing/models.py:199
+#: invoicing/models.py:201
 msgid "Set"
 msgstr "طقم"
 
@@ -3219,7 +3344,7 @@ msgstr "كشف الحساب"
 
 #: contracts/templates/contracts/contract_list.html:19
 #: contracts/templates/contracts/contract_list.html:29 contracts/views.py:50
-#: customers/templates/customers/customer_detail.html:52
+#: customers/templates/customers/customer_detail.html:66
 #: expenses/templates/expenses/expense_list.html:31
 #: expenses/templates/expenses/expense_list.html:49
 #: hr/templates/hr/partials/employee_table.html:11
@@ -3232,6 +3357,8 @@ msgstr "كشف الحساب"
 #: loans/templates/loans/loan_list.html:15
 #: loans/templates/loans/loan_list.html:28
 #: payroll/templates/payroll/run_list.html:31
+#: quotations/templates/quotations/quotation_list.html:15
+#: quotations/templates/quotations/quotation_list.html:24
 #: service_contracts/templates/service_contracts/contract_detail.html:57
 #: service_contracts/templates/service_contracts/contract_detail.html:89
 #: service_contracts/templates/service_contracts/contract_list.html:19
@@ -3258,7 +3385,7 @@ msgstr "تقديم الطلب"
 msgid "Submitted"
 msgstr "مقدّم"
 
-#: invoicing/templates/invoicing/invoice_form.html:47
+#: invoicing/templates/invoicing/_lines_section.html:19
 msgid "Subtotal before VAT"
 msgstr "المجموع قبل الضريبة"
 
@@ -3270,7 +3397,7 @@ msgstr "السودان"
 msgid "Syria"
 msgstr "سوريا"
 
-#: templates/base.html:73
+#: templates/base.html:76
 msgid "System"
 msgstr "النظام"
 
@@ -3369,6 +3496,10 @@ msgstr "لا يمكن أن تنتهي الإجازة قبل بدايتها."
 msgid "The payments add up to %(paid).2f, but the contract total is %(total).2f."
 msgstr "مجموع الدفعات %(paid).2f بينما إجمالي العقد %(total).2f."
 
+#: quotations/services.py:82
+msgid "The quotation must be accepted first."
+msgstr "يجب قبول عرض السعر أولًا."
+
 #: service_contracts/templates/service_contracts/contract_form.html:37
 msgid "Then change any date or amount you need."
 msgstr "ثم غيّر أي تاريخ أو مبلغ تحتاجه."
@@ -3393,7 +3524,7 @@ msgstr "تم تجديد هذا العقد من قبل."
 msgid "This contract is already renewed: extend the new one instead."
 msgstr "تم تجديد هذا العقد من قبل: مدّد العقد الجديد بدلًا منه."
 
-#: service_contracts/services.py:25 service_contracts/views.py:110
+#: service_contracts/services.py:25 service_contracts/views.py:113
 msgid "This contract is cancelled."
 msgstr "هذا العقد ملغى."
 
@@ -3409,6 +3540,10 @@ msgstr "هذه الفاتورة صادرة بالفعل."
 msgid "This invoice was signed by a unit that is not onboarded with ZATCA (demo), so it cannot be sent."
 msgstr "وُقّعت هذه الفاتورة بوحدة غير مسجلة لدى الهيئة (تجريبية)، لذا لا يمكن إرسالها."
 
+#: quotations/models.py:106
+msgid "This is before the date of the quotation."
+msgstr "هذا التاريخ قبل تاريخ عرض السعر."
+
 #: dataimport/reading.py:36
 msgid "This is not a readable Excel (.xlsx) file."
 msgstr "هذا ليس ملف Excel ‏(.xlsx) قابلًا للقراءة."
@@ -3417,6 +3552,11 @@ msgstr "هذا ليس ملف Excel ‏(.xlsx) قابلًا للقراءة."
 #, python-format
 msgid "This is not possible for a contract with status “%(status)s”."
 msgstr "هذا غير ممكن لعقد حالته «%(status)s»."
+
+#: quotations/services.py:23
+#, python-format
+msgid "This is not possible for a quotation that is %(status)s."
+msgstr "هذا غير ممكن لعرض سعر حالته: %(status)s."
 
 #: invoicing/services.py:115
 msgid "This job already has an invoice."
@@ -3438,6 +3578,15 @@ msgstr "لهذه الدفعة فاتورة من قبل."
 #, python-format
 msgid "This person already has contract %(no)s in the same period."
 msgstr "لدى هذا الشخص العقد %(no)s في الفترة نفسها."
+
+#: quotations/services.py:30
+msgid "This quotation has expired: give it a new date first."
+msgstr "انتهت صلاحية عرض السعر: حدد تاريخًا جديدًا أولًا."
+
+#: quotations/services.py:67
+#, python-format
+msgid "This quotation is already used for %(what)s."
+msgstr "تم استخدام عرض السعر هذا من قبل: %(what)s."
 
 #: loans/services.py:30
 msgid "This request has already been decided."
@@ -3516,7 +3665,7 @@ msgstr "الإجمالي (شامل الضريبة)"
 msgid "Total before VAT"
 msgstr "الإجمالي قبل الضريبة"
 
-#: invoicing/templates/invoicing/invoice_form.html:45
+#: invoicing/templates/invoicing/_lines_section.html:17
 msgid "Total before discount"
 msgstr "الإجمالي قبل الخصم"
 
@@ -3529,7 +3678,8 @@ msgstr "إجمالي التكلفة"
 msgid "Total deductions"
 msgstr "إجمالي الاستقطاعات"
 
-#: invoicing/templates/invoicing/invoice_form.html:35
+#: invoicing/templates/invoicing/_lines_section.html:7
+#: quotations/templates/quotations/quotation_list.html:24
 #: service_contracts/templates/service_contracts/contract_detail.html:43
 msgid "Total incl. VAT"
 msgstr "الإجمالي شامل الضريبة"
@@ -3579,7 +3729,7 @@ msgstr "تراجع"
 msgid "Unified national number"
 msgstr "الرقم الوطني الموحد"
 
-#: invoicing/templates/invoicing/invoice_form.html:35
+#: invoicing/templates/invoicing/_lines_section.html:7
 #: jobs/templates/jobs/job_detail.html:114 zatca/templates/zatca/panel.html:14
 msgid "Unit"
 msgstr "سعر الوحدة"
@@ -3593,7 +3743,7 @@ msgstr "الوحدة %(id)s غير مسجلة لدى هيئة الزكاة بع�
 msgid "Unit cost"
 msgstr "تكلفة الوحدة"
 
-#: invoicing/templates/invoicing/invoice_form.html:35
+#: invoicing/templates/invoicing/_lines_section.html:7
 msgid "Unit price (excl. VAT)"
 msgstr "سعر الوحدة (غير شامل الضريبة)"
 
@@ -3606,7 +3756,7 @@ msgstr "حالة غير معروفة."
 msgid "Unknown value “%(value)s”."
 msgstr "قيمة غير معروفة «%(value)s»."
 
-#: invoicing/templates/invoicing/invoice_detail.html:132
+#: invoicing/templates/invoicing/invoice_detail.html:93
 #: leave/templates/leave/leave_list.html:37
 msgid "Unpaid"
 msgstr "غير مدفوع"
@@ -3640,11 +3790,15 @@ msgstr "عاجل"
 msgid "Use at least 10 characters with letters and numbers."
 msgstr "استخدم 10 أحرف على الأقل تتضمن حروفًا وأرقامًا."
 
+#: quotations/templates/quotations/quotation_detail.html:10
+msgid "Used for"
+msgstr "استُخدم في"
+
 #: expenses/models.py:105 expenses/templates/expenses/expense_detail.html:43
 #: expenses/templates/expenses/expense_list.html:47 invoicing/models.py:79
-#: invoicing/models.py:219 invoicing/templates/invoicing/invoice_form.html:35
-#: invoicing/templates/invoicing/invoice_form.html:48
-#: invoicing/templates/invoicing/vat_return.html:66
+#: invoicing/models.py:220 invoicing/templates/invoicing/_lines_section.html:7
+#: invoicing/templates/invoicing/_lines_section.html:20
+#: invoicing/templates/invoicing/vat_return.html:66 quotations/models.py:80
 #: service_contracts/templates/service_contracts/contract_detail.html:42
 #: service_contracts/templates/service_contracts/contract_form.html:52
 msgid "VAT"
@@ -3654,7 +3808,7 @@ msgstr "ضريبة القيمة المضافة"
 msgid "VAT (input)"
 msgstr "ضريبة المدخلات"
 
-#: invoicing/models.py:222
+#: invoicing/models.py:223
 msgid "VAT amount"
 msgstr "مبلغ الضريبة"
 
@@ -3681,9 +3835,13 @@ msgid "VAT refundable"
 msgstr "الضريبة القابلة للاسترداد"
 
 #: invoicing/templates/invoicing/vat_return.html:3
-#: invoicing/templates/invoicing/vat_return.html:7 templates/base.html:63
+#: invoicing/templates/invoicing/vat_return.html:7 templates/base.html:66
 msgid "VAT return"
 msgstr "إقرار ضريبة القيمة المضافة"
+
+#: quotations/templates/quotations/quotation_list.html:24
+msgid "Valid until"
+msgstr "صالح حتى"
 
 #: service_contracts/templates/service_contracts/contract_detail.html:39
 msgid "Value"
@@ -3704,7 +3862,7 @@ msgstr "عرض الكل"
 msgid "Visit %(position)s of service contract %(no)s."
 msgstr "الزيارة %(position)s من عقد الخدمة %(no)s."
 
-#: service_contracts/views.py:191
+#: service_contracts/views.py:194
 msgid "Visit completed."
 msgstr "تم إكمال الزيارة."
 
@@ -3871,7 +4029,7 @@ msgstr "شروط إضافية (إنجليزي)"
 msgid "address"
 msgstr "العنوان"
 
-#: invoicing/models.py:221 invoicing/models.py:269 loans/models.py:45
+#: invoicing/models.py:222 invoicing/models.py:281 loans/models.py:45
 #: loans/models.py:110
 msgid "amount"
 msgstr "المبلغ"
@@ -3993,7 +4151,7 @@ msgid "created by"
 msgstr "أنشأه"
 
 #: customers/models.py:91 invoicing/models.py:63 jobs/models.py:68
-#: service_contracts/models.py:66
+#: quotations/models.py:69 service_contracts/models.py:66
 msgid "customer"
 msgstr "العميل"
 
@@ -4001,7 +4159,8 @@ msgstr "العميل"
 msgid "customers"
 msgstr "العملاء"
 
-#: expenses/models.py:87 invoicing/models.py:267 jobs/models.py:174
+#: expenses/models.py:87 invoicing/models.py:279 jobs/models.py:174
+#: quotations/models.py:72
 msgid "date"
 msgstr "التاريخ"
 
@@ -4033,12 +4192,12 @@ msgstr "القسم"
 msgid "departments"
 msgstr "الأقسام"
 
-#: expenses/models.py:91 invoicing/models.py:204 jobs/models.py:72
+#: expenses/models.py:91 invoicing/models.py:205 jobs/models.py:72
 #: jobs/models.py:140
 msgid "description"
 msgstr "الوصف"
 
-#: invoicing/models.py:215
+#: invoicing/models.py:216
 msgid "discount (SAR)"
 msgstr "الخصم (ريال)"
 
@@ -4179,7 +4338,7 @@ msgstr "قيد الاستخدام"
 msgid "internal remarks"
 msgstr "ملاحظات داخلية"
 
-#: invoicing/models.py:111 invoicing/models.py:265
+#: invoicing/models.py:111 invoicing/models.py:277 quotations/models.py:85
 #: service_contracts/models.py:238
 msgid "invoice"
 msgstr "فاتورة"
@@ -4192,11 +4351,11 @@ msgstr "عداد الفاتورة (ICV)"
 msgid "invoice hash"
 msgstr "بصمة الفاتورة"
 
-#: invoicing/models.py:227
+#: invoicing/models.py:255
 msgid "invoice line"
 msgstr "بند الفاتورة"
 
-#: invoicing/models.py:228
+#: invoicing/models.py:256
 msgid "invoice lines"
 msgstr "بنود الفاتورة"
 
@@ -4217,7 +4376,8 @@ msgid "issued on"
 msgstr "تاريخ الإصدار"
 
 #: expenses/models.py:114 invoicing/models.py:66 jobs/models.py:102
-#: jobs/models.py:139 jobs/models.py:170 service_contracts/models.py:184
+#: jobs/models.py:139 jobs/models.py:170 quotations/models.py:83
+#: service_contracts/models.py:184
 msgid "job"
 msgstr "أمر العمل"
 
@@ -4321,7 +4481,7 @@ msgstr "هامش الربح"
 msgid "max days per request"
 msgstr "الحد الأقصى للأيام لكل طلب"
 
-#: invoicing/models.py:271
+#: invoicing/models.py:283
 msgid "method"
 msgstr "طريقة الدفع"
 
@@ -4375,7 +4535,7 @@ msgstr "بدون إيصال"
 msgid "not employed"
 msgstr "خارج فترة التوظيف"
 
-#: invoicing/models.py:273 jobs/models.py:181 payroll/models.py:215
+#: invoicing/models.py:285 jobs/models.py:181 payroll/models.py:215
 #: service_contracts/models.py:181
 msgid "note"
 msgstr "ملاحظة"
@@ -4440,11 +4600,11 @@ msgstr "انتهاء جواز السفر"
 msgid "passport no."
 msgstr "رقم جواز السفر"
 
-#: invoicing/models.py:283
+#: invoicing/models.py:295
 msgid "payment"
 msgstr "دفعة"
 
-#: invoicing/models.py:284
+#: invoicing/models.py:296
 msgid "payments"
 msgstr "المدفوعات"
 
@@ -4496,13 +4656,33 @@ msgstr "الأولوية"
 msgid "probation (days)"
 msgstr "فترة التجربة (أيام)"
 
-#: invoicing/models.py:207
+#: invoicing/models.py:208
 msgid "qty"
 msgstr "الكمية"
 
 #: jobs/models.py:142
 msgid "quantity"
 msgstr "الكمية"
+
+#: quotations/models.py:95
+msgid "quotation"
+msgstr "عرض سعر"
+
+#: quotations/models.py:143
+msgid "quotation line"
+msgstr "بند عرض سعر"
+
+#: quotations/models.py:144
+msgid "quotation lines"
+msgstr "بنود عروض الأسعار"
+
+#: quotations/models.py:66
+msgid "quotation no."
+msgstr "رقم العرض"
+
+#: quotations/models.py:96
+msgid "quotations"
+msgstr "عروض الأسعار"
 
 #: jobs/templates/jobs/job_detail.html:98
 msgid "quote"
@@ -4520,9 +4700,13 @@ msgstr "السبب"
 msgid "receipt"
 msgstr "الإيصال"
 
-#: invoicing/models.py:272
+#: invoicing/models.py:284
 msgid "reference"
 msgstr "المرجع"
+
+#: quotations/models.py:77
+msgid "reject reason"
+msgstr "سبب الرفض"
 
 #: zatca/models.py:173
 msgid "rejected ZATCA attempt"
@@ -4568,11 +4752,11 @@ msgstr "القسم"
 msgid "sent to ZATCA at"
 msgstr "تاريخ الإرسال إلى الهيئة"
 
-#: jobs/models.py:70 service_contracts/models.py:68
+#: jobs/models.py:70 quotations/models.py:71 service_contracts/models.py:68
 msgid "service"
 msgstr "الخدمة"
 
-#: service_contracts/models.py:92
+#: quotations/models.py:84 service_contracts/models.py:92
 msgid "service contract"
 msgstr "عقد خدمة"
 
@@ -4580,7 +4764,7 @@ msgstr "عقد خدمة"
 msgid "service contracts"
 msgstr "عقود الخدمة"
 
-#: jobs/models.py:74 service_contracts/models.py:70
+#: jobs/models.py:74 quotations/models.py:75 service_contracts/models.py:70
 msgid "site address"
 msgstr "عنوان الموقع"
 
@@ -4590,7 +4774,8 @@ msgstr "تاريخ البداية"
 
 #: contracts/models.py:117 expenses/models.py:120 hr/models.py:116
 #: invoicing/models.py:59 jobs/models.py:78 leave/models.py:69
-#: loans/models.py:51 payroll/models.py:134 zatca/models.py:118
+#: loans/models.py:51 payroll/models.py:134 quotations/models.py:67
+#: zatca/models.py:118
 msgid "status"
 msgstr "الحالة"
 
@@ -4598,7 +4783,7 @@ msgstr "الحالة"
 msgid "street"
 msgstr "الشارع"
 
-#: invoicing/models.py:78
+#: invoicing/models.py:78 quotations/models.py:79
 msgid "subtotal (excl. VAT)"
 msgstr "المجموع الفرعي (غير شامل الضريبة)"
 
@@ -4618,6 +4803,10 @@ msgstr "الفنيون"
 msgid "termination date"
 msgstr "تاريخ انتهاء الخدمة"
 
+#: quotations/models.py:76
+msgid "terms and notes"
+msgstr "الشروط والملاحظات"
+
 #: contracts/models.py:44
 msgid "text (Arabic)"
 msgstr "النص (عربي)"
@@ -4630,7 +4819,7 @@ msgstr "النص (إنجليزي)"
 msgid "time"
 msgstr "الوقت"
 
-#: jobs/models.py:71 service_contracts/models.py:67
+#: jobs/models.py:71 quotations/models.py:70 service_contracts/models.py:67
 msgid "title"
 msgstr "العنوان"
 
@@ -4638,11 +4827,11 @@ msgstr "العنوان"
 msgid "to"
 msgstr "إلى"
 
-#: invoicing/models.py:223 jobs/models.py:147
+#: invoicing/models.py:224 jobs/models.py:147
 msgid "total"
 msgstr "الإجمالي"
 
-#: invoicing/models.py:80
+#: invoicing/models.py:80 quotations/models.py:81
 msgid "total (incl. VAT)"
 msgstr "الإجمالي (شامل الضريبة)"
 
@@ -4670,7 +4859,7 @@ msgstr "النوع"
 msgid "unified national number"
 msgstr "الرقم الوطني الموحد"
 
-#: invoicing/models.py:205
+#: invoicing/models.py:206
 msgid "unit"
 msgstr "الوحدة"
 
@@ -4678,7 +4867,7 @@ msgstr "الوحدة"
 msgid "unit cost"
 msgstr "تكلفة الوحدة"
 
-#: invoicing/models.py:211
+#: invoicing/models.py:212
 msgid "unit price (excl. VAT)"
 msgstr "سعر الوحدة (غير شامل الضريبة)"
 
@@ -4693,6 +4882,10 @@ msgstr "اسم المستخدم"
 #: leave/models.py:18
 msgid "uses annual leave balance"
 msgstr "يُخصم من رصيد الإجازة السنوية"
+
+#: quotations/models.py:73
+msgid "valid until"
+msgstr "صالح حتى"
 
 #: expenses/models.py:92
 msgid "vendor"

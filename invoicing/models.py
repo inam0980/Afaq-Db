@@ -182,7 +182,9 @@ class Invoice(models.Model):
         return super().delete(*args, **kwargs)
 
 
-class InvoiceLine(models.Model):
+class PricedLine(models.Model):
+    """One line of an invoice or a quotation: quantity x price, less a discount, plus VAT."""
+
     class VatRate(models.IntegerChoices):
         STANDARD = 15, _("15%")
         ZERO = 0, _("0%")
@@ -200,7 +202,6 @@ class InvoiceLine(models.Model):
         HR = "HR", _("Hour")
         SRV = "SRV", _("Service")
 
-    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="lines")
     description = models.CharField(_("description"), max_length=200)
     unit = models.CharField(_("unit"), max_length=3, choices=Unit.choices, default=Unit.PCS)
     quantity = models.DecimalField(
@@ -223,9 +224,8 @@ class InvoiceLine(models.Model):
     total = _amount(_("total"))
 
     class Meta:
+        abstract = True
         ordering = ["pk"]
-        verbose_name = _("invoice line")
-        verbose_name_plural = _("invoice lines")
 
     def __str__(self):
         return self.description
@@ -241,10 +241,22 @@ class InvoiceLine(models.Model):
                                    % {"amount": self.gross}})
 
     def save(self, *args, **kwargs):
-        Invoice(pk=self.invoice_id).ensure_draft()
         self.subtotal = self.gross - self.discount
         self.vat = money(self.subtotal * Decimal(self.vat_rate) / 100)
         self.total = self.subtotal + self.vat
+        super().save(*args, **kwargs)
+
+
+class InvoiceLine(PricedLine):
+    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="lines")
+
+    class Meta(PricedLine.Meta):
+        abstract = False
+        verbose_name = _("invoice line")
+        verbose_name_plural = _("invoice lines")
+
+    def save(self, *args, **kwargs):
+        Invoice(pk=self.invoice_id).ensure_draft()
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):

@@ -90,6 +90,7 @@ INSTALLED_APPS = [
     "zatca",
     "contracts",
     "service_contracts",
+    "quotations",
 ]
 
 MIDDLEWARE = [
@@ -163,6 +164,7 @@ LANGUAGES = [
     ("ar", "العربية"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = "config.formats"
 
 TIME_ZONE = "Asia/Riyadh"
 USE_I18N = True

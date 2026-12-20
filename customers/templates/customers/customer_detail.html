@@ -30,6 +30,20 @@
   </div>
 </section>
 
+{% if perms.quotations.view_quotation %}
+<section class="card">
+  <div class="card-head"><h2>{% icon "receipt" %} {% translate "Quotations" %}</h2>
+    {% if perms.quotations.add_quotation %}<a class="btn btn-secondary" href="{% url 'quotations:create' %}?customer={{ customer.pk }}">{% icon "plus" %}{% translate "New quotation" %}</a>{% endif %}</div>
+  <ul class="list">
+    {% for quotation in customer.quotations.all %}
+    <li><div class="list-main"><a href="{{ quotation.get_absolute_url }}">{{ quotation }}</a> · {{ quotation.total }}</div>{% include "quotations/_state.html" %}</li>
+    {% empty %}
+    <li class="muted">{% translate "None." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% if perms.service_contracts.view_servicecontract %}
 <section class="card">
   <div class="card-head"><h2>{% icon "file-text" %} {% translate "Service contracts" %}</h2>

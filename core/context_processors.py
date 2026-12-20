@@ -8,6 +8,7 @@ _SECTIONS = {
     ("leave", None): "leave",
     ("contracts", None): "contracts",
     ("service_contracts", None): "service_contracts",
+    ("quotations", None): "quotations",
     ("payroll", "employee_salary"): "employees",
     ("payroll", None): "payroll",
     ("expenses", None): "expenses",

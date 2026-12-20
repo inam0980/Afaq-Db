@@ -1,6 +1,6 @@
 # Afaq ERP
 
-Afaq ERP is an on-premise ERP for a Saudi building-maintenance company. It covers HR, payroll (GOSI and end of service), leave, loans, expenses, jobs and costing, invoicing with ZATCA e-invoicing (Phase 1 and Phase 2), work contracts for employees, and service contracts for customers (visits and payment schedule). The UI is in English and Arabic.
+Afaq ERP is an on-premise ERP for a Saudi building-maintenance company. It covers HR, payroll (GOSI and end of service), leave, loans, expenses, jobs and costing, invoicing with ZATCA e-invoicing (Phase 1 and Phase 2), work contracts for employees, quotations, and service contracts for customers (visits and payment schedule). The UI is in English and Arabic.
 
 It is built with Django and PostgreSQL. It runs on one office server, either a Windows server (no Docker) or Docker on Linux.
 
@@ -12,7 +12,7 @@ This file is for the next developer, or the next chat, so work can continue with
 
 | Area | State |
 |---|---|
-| All modules below | Built with TDD. About 1,460 tests, ~99% coverage. Every module is mutation-checked ("break check") |
+| All modules below | Built with TDD. About 1,500 tests, ~99% coverage. Every module is mutation-checked ("break check") |
 | ZATCA Phase 2 | Signing, XML, QR, onboarding, reporting and clearance. Sending on issue, B2B clearance hold, correct-and-resend for rejections, go-live checklist. Verified on ZATCA **Simulation**, then onboarded in **production** |
 | ZATCA production | **Live since 17 Dec 2026.** `zatca_unit --check` reports "Ready for ZATCA production". Every issued invoice on the server is sent to ZATCA. The first real invoice is planned for the following Sunday. Steps and operations: [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) |
 | Deployment | Installed on the client's Windows Server 2022 VM with `deploy/windows/install.ps1`. Waitress serves the app on port 8000 and starts at boot. Updated with `update.ps1`, which takes a backup first. Office PCs use it over the LAN |
@@ -47,6 +47,7 @@ This file is for the next developer, or the next chat, so work can continue with
 | `customers` | Customers (B2B with VAT number and national address, or B2C). The **Arabic name is required** (invoices cannot be issued without it); the English name and mobile are optional. CR number, unified national number and secondary number. ZATCA takes one buyer ID: the CR number (`CRN`), else the unified number (`700`) |
 | `jobs` | Maintenance jobs, materials, labour, and job costing and profit |
 | `service_contracts` | Service contracts with customers: period (12 months by default), any number of visits spread over it, and a payment schedule that must add up to the total. A visit becomes a job, a payment becomes a **draft** invoice (a person issues it). Extend, renew, cancel. Not the same as `contracts` |
+| `quotations` | Prices offered before the work: same lines as an invoice, printed in Arabic and English. Draft → sent → accepted / rejected (or expired); Revise reopens it. An accepted quotation becomes **one** job, service contract or draft invoice. Never sent to ZATCA |
 | `invoicing` | Tax invoices and simplified invoices (units, discount per line, add/delete lines with live totals), credit notes, payments, customer statements, aging, VAT return, paginated list with a ZATCA status column |
 | `zatca` | ZATCA Phase 2: UBL XML, hash chain (PIH/ICV), XAdES signing, Phase 2 QR, CSR, onboarding API client, compliance samples, reporting (B2C) and clearance (B2B), "pending to ZATCA" warning |
 | `contracts` | Bilingual (EN/AR) work contracts for employees or candidates. Flow: draft → pending → approved / rejected / cancelled. Clauses are frozen on approval. Includes Hijri dates, Excel export, attachments and a "PREVIEW COPY" watermark until approval |
@@ -78,7 +79,7 @@ venv\Scripts\python.exe manage.py runserver
 ## 5. Tests and the break check
 
 ```powershell
-venv\Scripts\python.exe -m pytest                       # full suite (about 1,200 tests)
+venv\Scripts\python.exe -m pytest                       # full suite (about 1,500 tests)
 venv\Scripts\python.exe -m pytest core/tests -q         # one app
 venv\Scripts\python.exe -u tools\break_check.py core zatca   # mutation check for apps
 ```
@@ -107,10 +108,11 @@ Mutation counts per app (December 2026):
 
 | App | Mutations |
 |---|---|
-| core | 122 |
+| core | 124 |
 | zatca | 206 |
 | invoicing | 144 |
 | service_contracts | 81 |
+| quotations | 62 |
 | contracts | 65 |
 | payroll | 59 |
 | jobs | 58 |
@@ -228,8 +230,7 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 
 **Features:**
 
-- Quotations (asked for by the client, for a later phase).
-- After updating a server to this version: add the Arabic name to existing customers (no new invoice without it), and give the user groups the `service contract` permissions in Admin.
+- After updating a server to this version: add the Arabic name to existing customers (no new invoice without it), and give the user groups the `service contract` and `quotation` permissions in Admin.
 
 **Quality:**
 
@@ -254,7 +255,7 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 ```
 config/            settings.py (all env-driven), urls.py, wsgi.py
 core/ hr/ payroll/ leave/ loans/ expenses/ customers/ jobs/
-invoicing/ zatca/ contracts/ service_contracts/
+invoicing/ quotations/ zatca/ contracts/ service_contracts/
 dataimport/ backups/ security/                                Django apps (each with tests/ and tests/mutations.py)
 templates/ static/ locale/                                    shared templates, CSS/JS/logo, Arabic .po/.mo
 deploy/windows/    install.ps1, start.ps1, update.ps1

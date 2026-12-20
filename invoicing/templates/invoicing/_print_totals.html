@@ -1,0 +1,11 @@
+{% load i18n ui %}<table class="inv-totals">
+      {% if discount %}
+      <tr><td>Total before discount / الإجمالي قبل الخصم</td><td class="num">{{ gross }}</td></tr>
+      <tr><td>Discount / الخصم</td><td class="num">−{{ discount }}</td></tr>
+      {% endif %}
+      <tr><td>Total excl. VAT / الإجمالي غير شامل الضريبة</td><td class="num">{{ doc.subtotal }}</td></tr>
+      {% for rate, vat in vat_rows %}
+      <tr><td>VAT {{ rate|floatformat:0 }}% / ضريبة القيمة المضافة</td><td class="num">{{ vat }}</td></tr>
+      {% endfor %}
+      <tr class="grand"><td>Total incl. VAT / الإجمالي شامل الضريبة</td><td class="num">{{ doc.total }} SAR</td></tr>
+    </table>

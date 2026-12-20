@@ -62,8 +62,9 @@ def contract_detail(request, pk):
         "extend_form": ExtendForm(), "today": timezone.localdate()})
 
 
-def _edit(request, contract, initial=None):
-    """Create and update: the contract, its payments and (once it exists) its visits, saved together."""
+def edit_contract(request, contract, initial=None, on_save=None):
+    """Create and update: the contract, its payments and (once it exists) its visits, saved together.
+    `on_save(contract)` runs in the same transaction (an accepted quotation is linked there)."""
     is_new = contract.pk is None
     data = request.POST or None
     form = ContractForm(data, instance=contract, initial=initial)
@@ -88,6 +89,8 @@ def _edit(request, contract, initial=None):
                     services.plan_visits(contract, form.cleaned_data["visits_count"])
                 else:
                     visits.save()
+                if on_save:
+                    on_save(contract)
             messages.success(request, _("Contract %(no)s saved.") % {"no": contract.number})
             return redirect(contract)
     return render(request, "service_contracts/contract_form.html", {
@@ -98,7 +101,7 @@ def _edit(request, contract, initial=None):
 @login_required
 @permission_required("service_contracts.add_servicecontract", raise_exception=True)
 def contract_create(request):
-    return _edit(request, ServiceContract(), {
+    return edit_contract(request, ServiceContract(), {
         "customer": request.GET.get("customer"), "start_date": timezone.localdate()})
 
 
@@ -109,7 +112,7 @@ def contract_update(request, pk):
     if contract.is_cancelled:
         messages.error(request, _("This contract is cancelled."))
         return redirect(contract)
-    return _edit(request, contract)
+    return edit_contract(request, contract)
 
 
 # --- actions: each is one POST, then back to the contract (or on to what was created) --------------

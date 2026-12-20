@@ -1,0 +1,24 @@
+{% load i18n ui %}<section class="card card-flush form-section">
+    <div class="card-head pad"><h2>{% icon "file-text" %} {% translate "Lines" %}</h2></div>
+    {{ lines.management_form }}
+    {% if lines.non_form_errors %}<div class="alert alert-error" style="margin:0 16px 12px">{{ lines.non_form_errors }}</div>{% endif %}
+    <div class="table-scroll">
+    <table class="table line-table">
+      <thead><tr><th>{% translate "Description" %}</th><th>{% translate "Unit" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Unit price (excl. VAT)" %}</th><th class="num">{% translate "Discount (SAR)" %}</th><th>{% translate "VAT" %}</th><th class="num">{% translate "Total incl. VAT" %}</th><th></th></tr></thead>
+      <tbody data-lines>
+        {% for lf in lines %}{% include "invoicing/_line_row.html" %}{% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <template data-line-template>{% include "invoicing/_line_row.html" with lf=lines.empty_form %}</template>
+    <div class="line-foot">
+      <button type="button" class="btn btn-secondary" data-add-line>{% icon "plus" %}{% translate "Add line" %}</button>
+      <table class="inv-totals" aria-live="polite">
+        <tr><td>{% translate "Total before discount" %}</td><td class="num" data-sum="gross">0.00</td></tr>
+        <tr><td>{% translate "Discount" %}</td><td class="num" data-sum="discount">0.00</td></tr>
+        <tr><td>{% translate "Subtotal before VAT" %}</td><td class="num" data-sum="net">0.00</td></tr>
+        <tr><td>{% translate "VAT" %} 15%</td><td class="num" data-sum="vat">0.00</td></tr>
+        <tr class="grand"><td>{% translate "Grand total (SAR)" %}</td><td class="num" data-sum="total">0.00</td></tr>
+      </table>
+    </div>
+  </section>

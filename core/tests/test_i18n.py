@@ -3,14 +3,17 @@
 The catalogue is built with tools/i18n.py (Babel; no GNU gettext needed).
 """
 
+import datetime as dt
 import re
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from babel.messages.pofile import read_po
 from django.conf import settings
+from django.template import Context, Template
 from django.urls import reverse
-from django.utils import translation
+from django.utils import formats, translation
 
 from tools import i18n
 
@@ -138,3 +141,13 @@ def test_po_matches_the_translation_source(catalog):
         if (tuple(actual) if isinstance(actual, (list, tuple)) else actual) != expected:
             drift.append(key)  # pragma: no cover - only on failure
     assert not drift, f"run `python tools/i18n.py translate`; changed: {drift[:5]}"
+
+
+def test_arabic_pages_write_money_with_a_decimal_point():
+    """Django's Arabic default is "2472,50", which is easily misread on an invoice."""
+    template = Template("{{ amount }} {{ day|date:'SHORT_DATE_FORMAT' }}")
+    with translation.override("ar"):
+        shown = template.render(Context({"amount": Decimal("2472.50"), "day": dt.date(2026, 12, 20)}))
+        assert formats.number_format(Decimal("1234567.5"), 2, use_l10n=True, force_grouping=False) == "1234567.50"
+    assert shown.startswith("2472.50 ")
+    assert shown.endswith("2026")

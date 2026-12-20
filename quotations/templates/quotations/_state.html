@@ -1,0 +1,1 @@
+<span class="badge {% if quotation.state == 'accepted' %}badge-active{% elif quotation.state == 'sent' %}badge-submitted{% elif quotation.state == 'draft' %}badge-draft{% elif quotation.state == 'expired' %}badge-expired{% else %}badge-rejected{% endif %}">{{ quotation.state_label }}</span>

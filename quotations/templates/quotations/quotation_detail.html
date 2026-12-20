@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load i18n static ui %}
+{% block title %}{{ quotation }} · Afaq ERP{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <div>
+    <a class="back-link" href="{% url 'quotations:list' %}">{% icon "arrow-left" 16 %}{% translate "All quotations" %}</a>
+    <h1>{{ quotation.number }} {% include "quotations/_state.html" %}</h1>
+    {% if quotation.reject_reason %}<p class="text-loss">{% translate "Rejected" %}: {{ quotation.reject_reason }}</p>{% endif %}
+    {% if quotation.result %}<p class="muted">{% translate "Used for" %}
+      {% if quotation.job %}{% if perms.jobs.view_job %}<a href="{{ quotation.job.get_absolute_url }}">{{ quotation.job }}</a>{% else %}{{ quotation.job }}{% endif %}
+      {% elif quotation.contract %}{% if perms.service_contracts.view_servicecontract %}<a href="{{ quotation.contract.get_absolute_url }}">{{ quotation.contract }}</a>{% else %}{{ quotation.contract }}{% endif %}
+      {% else %}{% if perms.invoicing.view_invoice %}<a href="{{ quotation.invoice.get_absolute_url }}">{{ quotation.invoice }}</a>{% else %}{{ quotation.invoice }}{% endif %}{% endif %}</p>{% endif %}
+  </div>
+  <div class="actions">
+    {% if perms.quotations.change_quotation %}
+      {% if quotation.state == "draft" %}
+        <a class="btn btn-secondary" href="{% url 'quotations:update' quotation.pk %}">{% icon "pencil" %}{% translate "Edit draft" %}</a>
+        <form method="post" action="{% url 'quotations:send' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn">{% icon "send" %}{% translate "Mark as sent" %}</button></form>
+      {% elif not quotation.result %}
+        <form method="post" action="{% url 'quotations:revise' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "pencil" %}{% translate "Revise" %}</button></form>
+      {% endif %}
+      {% if quotation.state == "sent" %}
+        <form method="post" action="{% url 'quotations:accept' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn">{% icon "check-circle" %}{% translate "Customer accepted" %}</button></form>
+      {% endif %}
+    {% endif %}
+    <button type="button" class="btn btn-secondary" onclick="window.print()">{% icon "printer" %}{% translate "Print / Save as PDF" %}</button>
+  </div>
+</div>
+
+{% if quotation.state == "accepted" and not quotation.result %}
+<section class="card no-print">
+  <h2>{% icon "check-circle" %} {% translate "Accepted: what next?" %}</h2>
+  <p class="muted">{% translate "Choose one. The quotation can be used only once." %}</p>
+  <div class="row-actions" style="justify-content:flex-start">
+    {% if perms.jobs.add_job %}<form method="post" action="{% url 'quotations:job' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "wrench" %}{% translate "Create job" %}</button></form>{% endif %}
+    {% if perms.service_contracts.add_servicecontract %}<a class="btn btn-secondary" href="{% url 'quotations:contract' quotation.pk %}">{% icon "file-text" %}{% translate "Create service contract" %}</a>{% endif %}
+    {% if perms.invoicing.add_invoice %}<form method="post" action="{% url 'quotations:invoice' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "receipt" %}{% translate "Create draft invoice" %}</button></form>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+<article class="card invoice-doc" dir="ltr">
+  {% if quotation.is_draft %}<div class="draft-ribbon">DRAFT · مسودة</div>{% endif %}
+  <header class="inv-head">
+    <div>
+      {% if company.logo %}<img class="doc-logo" src="{% static company.logo %}" alt="{{ company.name }}">{% endif %}
+      <div class="inv-seller">{{ company.name }}</div>
+      <div class="inv-seller-ar" dir="rtl">{{ company.name_ar }}</div>
+      <div class="muted">{{ company.address }}</div>
+      <div class="muted">VAT No. / الرقم الضريبي: <span class="mono">{{ company.vat }}</span>{% if company.cr %} · CR / س.ت: <span class="mono">{{ company.cr }}</span>{% endif %}</div>
+    </div>
+    <div class="inv-title"><div class="inv-title-ar" dir="rtl">عرض سعر</div><div>Quotation</div></div>
+  </header>
+
+  <div class="inv-meta">
+    <dl>
+      <dt>Quotation No. / رقم العرض</dt><dd class="mono">{{ quotation.number }}</dd>
+      <dt>Date / التاريخ</dt><dd>{{ quotation.issue_date|date:"Y-m-d" }}</dd>
+      <dt>Valid until / صالح حتى</dt><dd>{{ quotation.valid_until|date:"Y-m-d" }}</dd>
+      <dt>Subject / الموضوع</dt><dd dir="auto">{{ quotation.title }}</dd>
+      {% if quotation.site_address %}<dt>Site / الموقع</dt><dd dir="auto">{{ quotation.site_address }}</dd>{% endif %}
+    </dl>
+    {% with customer=quotation.customer %}
+    <dl>
+      <dt>Customer / العميل</dt>
+      <dd><strong dir="auto">{{ customer.name_ar|default:customer.name }}</strong>{% if customer.name_ar and customer.name %}<div>{{ customer.name }}</div>{% endif %}</dd>
+      {% if customer.vat_number %}<dt>VAT No. / الرقم الضريبي</dt><dd class="mono">{{ customer.vat_number }}</dd>{% endif %}
+      {% if customer.cr_number %}<dt>CR / س.ت</dt><dd class="mono">{{ customer.cr_number }}</dd>{% endif %}
+      {% if customer.unified_number %}<dt>Unified No. / الرقم الوطني الموحد</dt><dd class="mono">{{ customer.unified_number }}</dd>{% endif %}
+      {% if customer.address_line %}<dt>Address / العنوان</dt><dd dir="auto">{{ customer.address_line }}</dd>{% endif %}
+    </dl>
+    {% endwith %}
+  </div>
+
+  {% include "invoicing/_print_lines.html" %}
+  <div class="inv-foot">
+    <div>{% if quotation.notes %}<strong>Terms / الشروط</strong><p class="muted" dir="auto">{{ quotation.notes|linebreaksbr }}</p>{% endif %}</div>
+    {% include "invoicing/_print_totals.html" with doc=quotation %}
+  </div>
+  <div class="accept-box">
+    <strong>Customer acceptance / موافقة العميل</strong>
+    <span>Name / الاسم: ____________________</span><span>Signature / التوقيع: ____________________</span><span>Date / التاريخ: ______________</span>
+  </div>
+</article>
+
+{% if quotation.state == "sent" and perms.quotations.change_quotation %}
+<section class="card no-print">
+  <h2>{% icon "x-circle" %} {% translate "Customer said no" %}</h2>
+  <form method="post" action="{% url 'quotations:reject' quotation.pk %}" class="inline-form">
+    {% csrf_token %}
+    <input type="text" name="reason" maxlength="300" required placeholder="{% translate 'Reason' %}">
+    <button class="btn btn-secondary">{% translate "Mark as rejected" %}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

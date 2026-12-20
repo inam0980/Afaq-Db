@@ -1,0 +1,30 @@
+{% load i18n ui %}<table class="table inv-lines">
+    <thead>
+      <tr>
+        <th>Description<br><span dir="rtl">الوصف</span></th>
+        <th>Unit<br><span dir="rtl">الوحدة</span></th>
+        <th class="num">Qty<br><span dir="rtl">الكمية</span></th>
+        <th class="num">Unit price<br><span dir="rtl">سعر الوحدة</span></th>
+        {% if discount %}<th class="num">Discount<br><span dir="rtl">الخصم</span></th>{% endif %}
+        <th class="num">VAT %<br><span dir="rtl">نسبة الضريبة</span></th>
+        <th class="num">VAT<br><span dir="rtl">الضريبة</span></th>
+        <th class="num">Total<br><span dir="rtl">المجموع</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td>{{ line.description }}</td>
+        <td>{{ line.get_unit_display }}</td>
+        <td class="num">{{ line.quantity }}</td>
+        <td class="num">{{ line.unit_price }}</td>
+        {% if discount %}<td class="num">{{ line.discount }}</td>{% endif %}
+        <td class="num">{{ line.vat_rate|floatformat:0 }}%</td>
+        <td class="num">{{ line.vat }}</td>
+        <td class="num">{{ line.total }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="muted">{% translate "No lines yet." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
