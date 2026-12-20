@@ -8,7 +8,7 @@ from jobs.models import Job
 class JobAdmin(SimpleHistoryAdmin):
     list_display = ["number", "title", "customer", "service_type", "priority", "status", "scheduled_date"]
     list_filter = ["status", "service_type", "priority"]
-    search_fields = ["number", "title", "customer__name"]
+    search_fields = ["number", "title", "customer__name", "customer__name_ar"]
     list_select_related = ["customer"]
     autocomplete_fields = ["customer"]
     filter_horizontal = ["technicians"]

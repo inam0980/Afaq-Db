@@ -1,0 +1,4 @@
+{% load ui %}{# Shows the chosen customer's saved details under the form's customer field. #}
+{{ customer_details|json_script:"customer-details" }}
+<dl class="customer-details" data-customer-details hidden></dl>
+<script src="{% asset 'js/customer-details.js' %}"></script>

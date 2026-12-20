@@ -20,12 +20,12 @@ class InvoiceLineInline(admin.TabularInline):
 class InvoiceAdmin(SimpleHistoryAdmin):
     list_display = ["__str__", "customer", "issue_date", "due_date", "total", "status", "invoice_type"]
     list_filter = ["status", "invoice_type"]
-    search_fields = ["number", "customer__name", "buyer_name"]
+    search_fields = ["number", "customer__name", "customer__name_ar", "buyer_name", "buyer_name_en"]
     list_select_related = ["customer"]
     inlines = [InvoiceLineInline]
     readonly_fields = [
         "number", "status", "invoice_type", "subtotal", "vat_amount", "total",
-        "buyer_name", "buyer_vat_number", "buyer_address", "created_by", "issued_by", "issued_at",
+        *Invoice.BUYER_FIELDS, "created_by", "issued_by", "issued_at",
     ]
 
     def get_actions(self, request, action_location=ActionLocation.CHANGE_LIST):

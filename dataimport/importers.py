@@ -226,20 +226,19 @@ class CustomerImporter(Importer):
     success_url = "customers:list"
     model = Customer
     unique_in_file = (("mobile",), ("vat_number",))
-    columns = ("name", "name_ar", "kind", "mobile", "email", "vat_number",
-               "building_number", "street", "district", "city", "postal_code")
-    required = ("name", "mobile")
+    columns = ("name", "name_ar", "kind", "mobile", "email", "vat_number", "cr_number", "unified_number",
+               "building_number", "street", "district", "city", "postal_code", "secondary_number")
+    required = ("name_ar",)
     example = {
         "name": "Riyadh Towers Co.", "name_ar": "شركة أبراج الرياض", "kind": "business",
         "mobile": "0551000001", "email": "facilities@example.com", "vat_number": "300000000000003",
+        "cr_number": "1010101010", "unified_number": "7010101010",
         "building_number": "1234", "street": "King Fahd Road", "district": "Olaya", "city": "Riyadh",
-        "postal_code": "12211",
+        "postal_code": "12211", "secondary_number": "5678",
     }
 
     def build(self, row, out, problems):
-        values = {c: self.text(row, out, problems, c)
-                  for c in ("name", "name_ar", "email", "vat_number", "building_number", "street",
-                            "district", "city", "postal_code")}
+        values = {c: self.text(row, out, problems, c) for c in self.columns if c not in ("mobile", "kind")}
         values["mobile"] = self.text(row, out, problems, "mobile", mobile=True)
         values["kind"] = self.choice(row, out, problems, "kind", Customer.Kind.choices,
                                      default=Customer.Kind.INDIVIDUAL)

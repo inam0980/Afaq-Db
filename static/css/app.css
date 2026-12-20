@@ -446,6 +446,16 @@ td.expired { color: var(--red); font-weight: 600; }
 .inv-totals .grand td { font-weight: 700; font-size: 16px; background: var(--brand-50); border-block-end: 0; }
 .line-table input, .line-table select { height: 36px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 6px; font: inherit; width: 100%; }
 .line-table td.num input { text-align: end; }
+.line-table [data-line-total] { white-space: nowrap; font-weight: 600; }
+.line-table tr[hidden] { display: none; }
+.line-table td:nth-child(1) { min-width: 220px; }
+.line-table td:nth-child(n+2):nth-child(-n+6) { min-width: 96px; }
+.line-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; padding: 14px 16px 18px; }
+.customer-details { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 14px 0 0; padding: 12px 16px; background: var(--surface-2); border-radius: var(--radius-sm); }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.row-actions input[type=date] { height: 36px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 6px; font: inherit; }
+.customer-details[hidden] { display: none; }
+.customer-details dd { margin: 0; }
 @media print { .invoice-doc { padding: 0; } .draft-ribbon { display: block; } }
 
 /* ---------- Receivables ---------- */

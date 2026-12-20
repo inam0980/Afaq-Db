@@ -22,5 +22,6 @@ urlpatterns = [
     path("loans/", include("loans.urls")),
     path("zatca/", include("zatca.urls")),
     path("contracts/", include("contracts.urls")),
+    path("service-contracts/", include("service_contracts.urls")),
     path("", include("core.urls")),
 ]

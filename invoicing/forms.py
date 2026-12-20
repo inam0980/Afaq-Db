@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django import forms
 from django.forms import inlineformset_factory
 
@@ -37,15 +39,24 @@ class InvoiceForm(forms.ModelForm):
 class LineForm(forms.ModelForm):
     class Meta:
         model = InvoiceLine
-        fields = ["description", "quantity", "unit_price", "vat_rate"]
+        fields = ["description", "unit", "quantity", "unit_price", "discount", "vat_rate"]
         widgets = {
             "quantity": forms.NumberInput(attrs={"step": "0.01", "min": "0.01", "class": "num"}),
             "unit_price": forms.NumberInput(attrs={"step": "0.01", "min": "0", "class": "num"}),
+            "discount": forms.NumberInput(attrs={"step": "0.01", "min": "0", "class": "num"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:            # "0.00" matches no option ("0"): a saved 0% line turned into 15%
+            self.initial["vat_rate"] = int(self.instance.vat_rate)
+
+    def clean_discount(self):
+        return self.cleaned_data["discount"] or Decimal("0")
 
 
 LineFormSet = inlineformset_factory(
-    Invoice, InvoiceLine, form=LineForm, extra=1, can_delete=True, min_num=1, validate_min=True
+    Invoice, InvoiceLine, form=LineForm, extra=0, can_delete=True, min_num=1, validate_min=True
 )
 
 

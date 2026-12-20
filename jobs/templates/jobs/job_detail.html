@@ -15,6 +15,7 @@
       <span>{{ job.number }}</span>
       <span>{% icon "briefcase" 16 %}{{ job.get_service_type_display }}</span>
       <span>{% icon "contact" 16 %}<a href="{{ job.customer.get_absolute_url }}">{{ job.customer }}</a></span>
+      {% if job.contract_visit and perms.service_contracts.view_servicecontract %}<span>{% icon "file-text" 16 %}<a href="{{ job.contract_visit.contract.get_absolute_url }}">{{ job.contract_visit.contract.number }}</a></span>{% endif %}
       {% if job.scheduled_date %}<span>{% icon "calendar" 16 %}{{ job.scheduled_date }}</span>{% endif %}
     </div>
   </div>

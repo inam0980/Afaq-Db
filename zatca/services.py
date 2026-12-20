@@ -312,12 +312,9 @@ def _sign_again(doc: ZatcaDocument) -> ZatcaDocument:
         raise ValidationError(_("No ZATCA e-invoicing unit is in use: nothing can be signed or sent."))
     inv = (Invoice.objects.select_for_update(of=("self",)).select_related("customer", "original")
            .get(pk=doc.invoice_id))
-    customer = inv.customer
-    customer.full_clean()                 # the usual cause of a rejection: the buyer's address or VAT number
-    inv.buyer_name, inv.buyer_vat_number, inv.buyer_address = (customer.name, customer.vat_number,
-                                                               customer.address_line)
-    inv.buyer_cr_number = customer.cr_number
-    bulk_update_with_history([inv], Invoice, ["buyer_name", "buyer_vat_number", "buyer_cr_number", "buyer_address"],
+    inv.customer.full_clean()                 # the usual cause of a rejection: the buyer's address or VAT number
+    inv.take_buyer_details()
+    bulk_update_with_history([inv], Invoice, Invoice.BUYER_FIELDS,
                              default_change_reason="Buyer details corrected after a ZATCA rejection")
     ZatcaRejection.objects.create(
         document=doc, egs=doc.egs, uuid=doc.uuid, icv=doc.icv, previous_hash=doc.previous_hash,

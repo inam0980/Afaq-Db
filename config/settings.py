@@ -89,6 +89,7 @@ INSTALLED_APPS = [
     "loans",
     "zatca",
     "contracts",
+    "service_contracts",
 ]
 
 MIDDLEWARE = [

@@ -173,14 +173,14 @@ def test_b2b_customer_with_incomplete_address_cannot_be_invoiced(user):
 
 
 def test_buyer_details_are_frozen_at_issue(user):
-    customer = BusinessCustomerFactory(name="Old Name LLC")
+    customer = BusinessCustomerFactory(name="Old Name LLC", name_ar="الاسم القديم")
     inv = invoice_with_lines(customer=customer)
     issue(inv, user)
-    customer.name = "New Name LLC"
+    customer.name, customer.name_ar = "New Name LLC", "الاسم الجديد"
     customer.save()
     inv.refresh_from_db()
 
-    assert inv.buyer_name == "Old Name LLC"
+    assert (inv.buyer_name, inv.buyer_name_en) == ("الاسم القديم", "Old Name LLC")
     assert inv.buyer_vat_number == customer.vat_number
     assert inv.buyer_address == customer.address_line
     assert inv.issued_by == user and inv.issued_at is not None

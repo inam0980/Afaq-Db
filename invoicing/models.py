@@ -33,7 +33,9 @@ class InvoiceQuerySet(models.QuerySet):
             qs = qs.filter(
                 Q(number__icontains=term)
                 | Q(customer__name__icontains=term)
+                | Q(customer__name_ar__icontains=term)
                 | Q(buyer_name__icontains=term)
+                | Q(buyer_name_en__icontains=term)
                 | Q(job__number__icontains=term)
             )
         return qs
@@ -78,10 +80,14 @@ class Invoice(models.Model):
     total = _amount(_("total (incl. VAT)"))
 
     # Frozen at issue so later customer edits never change a legal document.
-    buyer_name = models.CharField(max_length=150, blank=True, editable=False)
+    buyer_name = models.CharField(max_length=150, blank=True, editable=False)        # Arabic; sent to ZATCA
+    buyer_name_en = models.CharField(max_length=150, blank=True, editable=False)
     buyer_vat_number = models.CharField(max_length=15, blank=True, editable=False)
     buyer_cr_number = models.CharField(max_length=10, blank=True, editable=False)
-    buyer_address = models.CharField(max_length=300, blank=True, editable=False)
+    buyer_unified_number = models.CharField(max_length=10, blank=True, editable=False)
+    buyer_address = models.CharField(max_length=350, blank=True, editable=False)
+    BUYER_FIELDS = ("buyer_name", "buyer_name_en", "buyer_vat_number", "buyer_cr_number", "buyer_unified_number",
+                    "buyer_address")
 
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -148,6 +154,16 @@ class Invoice(models.Model):
     def is_draft(self) -> bool:
         return self.status == self.Status.DRAFT
 
+    def take_buyer_details(self):
+        """Copy the customer's current details (not saved here)."""
+        customer = self.customer
+        self.buyer_name = customer.name_ar or customer.name
+        self.buyer_name_en = customer.name if customer.name_ar else ""
+        self.buyer_vat_number = customer.vat_number
+        self.buyer_cr_number = customer.cr_number
+        self.buyer_unified_number = customer.unified_number
+        self.buyer_address = customer.address_line
+
     def clean(self):
         if self.issue_date and self.due_date and self.due_date < self.issue_date:
             raise ValidationError({"due_date": _("Due date cannot be before the issue date.")})
@@ -171,14 +187,32 @@ class InvoiceLine(models.Model):
         STANDARD = 15, _("15%")
         ZERO = 0, _("0%")
 
+    class Unit(models.TextChoices):                 # ZATCA codes: zatca.constants.UNIT_CODES
+        PCS = "PCS", "PCS"
+        KG = "KG", "KG"
+        LM = "LM", "LM"
+        ML = "ML", "ML"
+        PKT = "PKT", "PKT"
+        PLT = "PLT", "PLT"
+        BOX = "BOX", "BOX"
+        M2 = "M2", "M²"
+        SET = "SET", _("Set")
+        HR = "HR", _("Hour")
+        SRV = "SRV", _("Service")
+
     invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="lines")
     description = models.CharField(_("description"), max_length=200)
+    unit = models.CharField(_("unit"), max_length=3, choices=Unit.choices, default=Unit.PCS)
     quantity = models.DecimalField(
         _("qty"), max_digits=10, decimal_places=2, default=Decimal("1"),
         validators=[MinValueValidator(Decimal("0.01"))],
     )
     unit_price = models.DecimalField(
         _("unit price (excl. VAT)"), max_digits=12, decimal_places=2,
+        validators=[MinValueValidator(ZERO)],
+    )
+    discount = models.DecimalField(
+        _("discount (SAR)"), max_digits=12, decimal_places=2, default=ZERO, blank=True,
         validators=[MinValueValidator(ZERO)],
     )
     vat_rate = models.DecimalField(
@@ -196,9 +230,19 @@ class InvoiceLine(models.Model):
     def __str__(self):
         return self.description
 
+    @property
+    def gross(self) -> Decimal:
+        """Quantity x price, before the discount and VAT."""
+        return money(self.quantity * self.unit_price)
+
+    def clean(self):
+        if None not in (self.quantity, self.unit_price, self.discount) and self.discount > self.gross:
+            raise ValidationError({"discount": _("The discount is more than the line amount (%(amount)s).")
+                                   % {"amount": self.gross}})
+
     def save(self, *args, **kwargs):
         Invoice(pk=self.invoice_id).ensure_draft()
-        self.subtotal = money(self.quantity * self.unit_price)
+        self.subtotal = self.gross - self.discount
         self.vat = money(self.subtotal * Decimal(self.vat_rate) / 100)
         self.total = self.subtotal + self.vat
         super().save(*args, **kwargs)

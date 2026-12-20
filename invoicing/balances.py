@@ -159,7 +159,7 @@ def aging(as_of: dt.date | None = None) -> AgingReport:
         if bucket != "current":
             row.overdue = money(row.overdue + inv.balance)
 
-    ordered = sorted(rows.values(), key=lambda r: (-r.overdue, -r.total, r.customer.name))
+    ordered = sorted(rows.values(), key=lambda r: (-r.overdue, -r.total, str(r.customer)))
     totals = {b: money(sum((r.buckets[b] for r in ordered), ZERO)) for b in BUCKETS}
     totals["total"] = money(sum((r.total for r in ordered), ZERO))
     totals["overdue"] = money(sum((r.overdue for r in ordered), ZERO))

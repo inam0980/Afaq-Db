@@ -130,7 +130,7 @@ def test_file_over_size_limit(hr, settings):
 
 def test_customers_flow_redirects_to_customer_list(client_with_perms):
     c = client_with_perms("view_customer", "add_customer")
-    rows = [["name", "mobile"], ["Khalid", "0551000002"]]
+    rows = [["name_ar", "mobile"], ["خالد", "0551000002"]]
     preview = c.post(upload_url("customers"), {"file": csv_file(rows)})
     assert preview.context["report"].ok
     response = c.post(reverse("dataimport:confirm", args=["customers"]), follow=True)

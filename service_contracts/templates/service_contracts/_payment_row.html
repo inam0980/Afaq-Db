@@ -1,0 +1,5 @@
+{% load i18n ui %}<tr data-row>
+  <td>{{ f.id }}{{ f.due_date }}{% for e in f.due_date.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
+  <td class="num">{{ f.amount }}{% for e in f.amount.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
+  <td>{% include "service_contracts/_row_end.html" with taken=f.instance.is_locked taken_text=_("Invoiced") %}</td>
+</tr>

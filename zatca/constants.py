@@ -60,3 +60,9 @@ ZERO_RATE_REASONS = {
     "VATEX-SA-HEA": "Private healthcare to citizen",
     "VATEX-SA-MLTRY": "supply of qualified military goods",
 }
+
+# InvoiceLine.Unit -> UN/ECE Recommendation 20 / 21 unit codes.
+UNIT_CODES = {
+    "PCS": "PCE", "KG": "KGM", "LM": "LM", "ML": "MLT", "PKT": "XPA", "PLT": "XPX", "BOX": "XBX",
+    "M2": "MTK", "SET": "SET", "HR": "HUR", "SRV": "E48",
+}

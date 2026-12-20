@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Service contracts" %} · Afaq ERP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Service contracts" %}</h1>
+    <p class="muted">{% translate "Agreements with customers: period, visits and payments." %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{% url 'service_contracts:visits' %}">{% icon "calendar" %}{% translate "Visits" %}</a>
+    {% if perms.service_contracts.add_servicecontract %}<a class="btn" href="{% url 'service_contracts:create' %}">{% icon "plus" %}{% translate "New contract" %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="card card-flush">
+  <form method="get" class="toolbar filters">
+    <label class="search">{% icon "search" 16 %}<input type="search" name="q" value="{{ f.q }}" placeholder="{% translate 'Search contract no., title or customer' %}"></label>
+    <select name="state" class="filter-input" aria-label="{% translate 'Status' %}" onchange="this.form.submit()">
+      <option value="">{% translate "All contracts" %}</option>
+      {% for value, label in states %}<option value="{{ value }}" {% if f.state == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-secondary" type="submit">{% translate "Search" %}</button>
+  </form>
+  {% if contracts %}
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr><th>{% translate "Contract" %}</th><th>{% translate "Customer" %}</th><th>{% translate "Period" %}</th><th>{% translate "Visits done" %}</th><th class="num">{% translate "Total before VAT" %}</th><th>{% translate "Status" %}</th></tr></thead>
+    <tbody>
+      {% for contract in contracts %}
+      <tr>
+        <td><a class="person-name" href="{{ contract.get_absolute_url }}">{{ contract.title }}</a><div class="muted">{{ contract.number }}</div></td>
+        <td>{{ contract.customer }}</td>
+        <td>{{ contract.start_date|date:"Y-m-d" }} → {{ contract.end_date|date:"Y-m-d" }}</td>
+        <td>{% with counts=contract.visit_counts %}{{ counts.completed }} / {{ counts.total }}{% endwith %}</td>
+        <td class="num">{{ contract.total }}</td>
+        <td>{% include "service_contracts/_state.html" %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% include "service_contracts/_pager.html" with page=contracts %}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">{% icon "file-text" 28 %}</div>
+    <h2>{% translate "No contracts found" %}</h2>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

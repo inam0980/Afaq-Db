@@ -26,6 +26,7 @@ class JobQuerySet(models.QuerySet):
                 Q(number__icontains=term)
                 | Q(title__icontains=term)
                 | Q(customer__name__icontains=term)
+                | Q(customer__name_ar__icontains=term)
                 | Q(site_address__icontains=term)
             )
         return qs

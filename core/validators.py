@@ -12,6 +12,7 @@ _POSTAL_CODE_RE = re.compile(r"^\d{5}$")
 _BUILDING_NUMBER_RE = re.compile(r"^\d{4}$")
 # Commercial registration (CR / unified number): 10 digits.
 _CR_NUMBER_RE = re.compile(r"^\d{10}$")
+_ARABIC_LETTER_RE = re.compile("[\u0621-\u064a]")
 
 
 def validate_saudi_vat_number(value: str) -> None:
@@ -30,6 +31,21 @@ def validate_postal_code(value: str) -> None:
 def validate_building_number(value: str) -> None:
     if not _BUILDING_NUMBER_RE.match(value or ""):
         raise ValidationError(_("Building number must be 4 digits."), code="invalid_building_number")
+
+
+def validate_secondary_number(value: str) -> None:
+    if not _BUILDING_NUMBER_RE.match(value or ""):
+        raise ValidationError(_("Secondary number must be 4 digits."), code="invalid_secondary_number")
+
+
+def validate_unified_number(value: str) -> None:
+    if not _CR_NUMBER_RE.match(value or ""):
+        raise ValidationError(_("A unified national number has 10 digits."), code="invalid_unified_number")
+
+
+def validate_arabic_name(value: str) -> None:
+    if not _ARABIC_LETTER_RE.search(value or ""):
+        raise ValidationError(_("Write the Arabic name in Arabic letters."), code="not_arabic")
 
 
 def validate_cr_number(value: str) -> None:

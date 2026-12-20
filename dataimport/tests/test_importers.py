@@ -111,18 +111,40 @@ CUSTOMER_HEADERS = ["name", "name_ar", "kind", "mobile", "email", "vat_number",
 
 def test_customers_import():
     report = check("customers", CUSTOMER_HEADERS, [
-        ["Riyadh Towers", "", "business", "0551000001", "", "300000000000003", "1234", "King Fahd Rd",
+        ["Riyadh Towers", "عميل", "business", "0551000001", "", "300000000000003", "1234", "King Fahd Rd",
          "Olaya", "Riyadh", "12211"],
-        ["Khalid", "", "individual", 551000002, "", "", "", "", "", "Riyadh", ""],
+        ["Khalid", "عميل", "individual", 551000002, "", "", "", "", "", "Riyadh", ""],
     ])
     assert report.ok, report.errors
     assert IMPORTERS["customers"].save(report) == 2
     assert Customer.objects.get(name="Khalid").mobile == "0551000002"
 
 
+def test_customer_identity_columns_are_imported():
+    example = IMPORTERS["customers"].example
+    report = check("customers", list(example), [list(example.values())])
+    assert report.ok, report.errors
+    IMPORTERS["customers"].save(report)
+    saved = Customer.objects.get()
+    assert {c: getattr(saved, c) for c in example} == example
+    assert (saved.cr_number, saved.unified_number, saved.secondary_number) == ("1010101010", "7010101010", "5678")
+
+
+def test_customers_need_only_an_arabic_name():
+    report = check("customers", ["name_ar"], [["أبراج الرياض"], ["أبراج جدة"]])
+    assert report.ok, report.errors
+    missing = check("customers", CUSTOMER_HEADERS, [["Khalid"] + [""] * 10])
+    assert any("name_ar" in e for e in missing.errors)
+
+
+def test_old_customer_file_without_the_arabic_column_gets_one_clear_message():
+    report = check("customers", ["name", "mobile"], [["Khalid", "0551000002"], ["Sara", "0551000003"]])
+    assert len(report.errors) == 1 and "name_ar" in report.errors[0]
+
+
 def test_business_with_vat_needs_address():
     report = check("customers", CUSTOMER_HEADERS, [
-        ["Riyadh Towers", "", "business", "0551000001", "", "300000000000003", "", "", "", "Riyadh", ""],
+        ["Riyadh Towers", "عميل", "business", "0551000001", "", "300000000000003", "", "", "", "Riyadh", ""],
     ])
     assert not report.ok and any("street" in e for e in report.errors)
 
@@ -130,13 +152,13 @@ def test_business_with_vat_needs_address():
 def test_customer_with_existing_mobile_rejected():
     CustomerFactory(mobile="0551000001")
     report = check("customers", CUSTOMER_HEADERS, [
-        ["Dup", "", "individual", "0551000001", "", "", "", "", "", "", ""],
+        ["Dup", "عميل", "individual", "0551000001", "", "", "", "", "", "", ""],
     ])
     assert any("already exists" in e for e in report.errors)
 
 
 def test_unknown_customer_kind():
-    report = check("customers", CUSTOMER_HEADERS, [["X", "", "company?", "0551000009", "", "", "", "", "", "", ""]])
+    report = check("customers", CUSTOMER_HEADERS, [["X", "عميل", "company?", "0551000009", "", "", "", "", "", "", ""]])
     assert any("kind" in e for e in report.errors)
 
 
@@ -183,9 +205,9 @@ def test_preview_rows_are_json_friendly():
 
 def test_customer_kind_defaults_to_individual_and_accepts_labels():
     report = check("customers", CUSTOMER_HEADERS, [
-        ["Khalid", "", "", "0551000002", "", "", "", "", "", "", ""],
-        ["Riyadh Towers", "", "Business", "0551000003", "", "", "", "", "", "", ""],
-        ["Arabic", "", "فرد", "0551000004", "", "", "", "", "", "", ""],
+        ["Khalid", "عميل", "", "0551000002", "", "", "", "", "", "", ""],
+        ["Riyadh Towers", "عميل", "Business", "0551000003", "", "", "", "", "", "", ""],
+        ["Arabic", "عميل", "فرد", "0551000004", "", "", "", "", "", "", ""],
     ])
     assert report.ok, report.errors
     assert [o.kind for o in report.objects] == ["individual", "business", "individual"]
@@ -193,8 +215,8 @@ def test_customer_kind_defaults_to_individual_and_accepts_labels():
 
 def test_duplicate_mobile_inside_customer_file():
     report = check("customers", CUSTOMER_HEADERS, [
-        ["A", "", "individual", "0551000002", "", "", "", "", "", "", ""],
-        ["B", "", "individual", "551000002", "", "", "", "", "", "", ""],
+        ["A", "عميل", "individual", "0551000002", "", "", "", "", "", "", ""],
+        ["B", "عميل", "individual", "551000002", "", "", "", "", "", "", ""],
     ])
     assert "Row 3: mobile — Same as row 2 in this file." in report.errors
 

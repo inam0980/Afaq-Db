@@ -14,7 +14,7 @@ from lxml import etree
 
 from zatca.constants import (
     CURRENCY, NS, PROFILE_ID, SIGNATURE_ID, SIGNATURE_METHOD, TRANSACTION_SIMPLIFIED, TRANSACTION_STANDARD,
-    TYPE_CODE_CREDIT_NOTE, TYPE_CODE_DEBIT_NOTE, TYPE_CODE_INVOICE, ZERO_RATE_REASONS,
+    TYPE_CODE_CREDIT_NOTE, TYPE_CODE_DEBIT_NOTE, TYPE_CODE_INVOICE, UNIT_CODES, ZERO_RATE_REASONS,
 )
 
 NSMAP = {None: NS["inv"], "cac": NS["cac"], "cbc": NS["cbc"], "ext": NS["ext"]}
@@ -39,10 +39,11 @@ def amount(parent, name, value):
     return sub(parent, name, f"{Decimal(value):.2f}", currencyID=CURRENCY)
 
 
-def _address(party, street, building, district, city, postal_code):
+def _address(party, street, building, district, city, postal_code, secondary=""):
     address = sub(party, "cac:PostalAddress")
     sub(address, "cbc:StreetName", street)
     sub(address, "cbc:BuildingNumber", building)
+    sub(address, "cbc:PlotIdentification", secondary)
     sub(address, "cbc:CitySubdivisionName", district)
     sub(address, "cbc:CityName", city)
     sub(address, "cbc:PostalZone", postal_code)
@@ -77,10 +78,14 @@ def _seller(root):
 def _buyer(root, invoice):
     customer = invoice.customer
     party = sub(sub(root, "cac:AccountingCustomerParty"), "cac:Party")
-    if invoice.buyer_cr_number:                           # other buyer ID (BT-46), before the address in UBL
-        sub(sub(party, "cac:PartyIdentification"), "cbc:ID", invoice.buyer_cr_number, schemeID="CRN")
+    # Other buyer ID (BT-46), before the address in UBL. ZATCA takes one only: the CR number, else the unified
+    # national number (scheme 700).
+    for buyer_id, scheme in ((invoice.buyer_cr_number, "CRN"), (invoice.buyer_unified_number, "700")):
+        if buyer_id:
+            sub(sub(party, "cac:PartyIdentification"), "cbc:ID", buyer_id, schemeID=scheme)
+            break
     _address(party, customer.street, customer.building_number, customer.district, customer.city,
-             customer.postal_code)
+             customer.postal_code, customer.secondary_number)
     if invoice.buyer_vat_number:
         tax = sub(party, "cac:PartyTaxScheme")
         sub(tax, "cbc:CompanyID", invoice.buyer_vat_number)
@@ -123,8 +128,14 @@ def _tax_totals(root, invoice, lines):
 def _line(root, number, line):
     element = sub(root, "cac:InvoiceLine")
     sub(element, "cbc:ID", number)
-    sub(element, "cbc:InvoicedQuantity", f"{line.quantity:.2f}", unitCode="PCE")
+    sub(element, "cbc:InvoicedQuantity", f"{line.quantity:.2f}", unitCode=UNIT_CODES[line.unit])
     amount(element, "cbc:LineExtensionAmount", line.subtotal)
+    if line.discount:
+        allowance = sub(element, "cac:AllowanceCharge")
+        sub(allowance, "cbc:ChargeIndicator", "false")
+        sub(allowance, "cbc:AllowanceChargeReasonCode", "95")    # UNTDID 5189: discount
+        sub(allowance, "cbc:AllowanceChargeReason", "Discount")
+        amount(allowance, "cbc:Amount", line.discount)
     tax = sub(element, "cac:TaxTotal")
     amount(tax, "cbc:TaxAmount", line.vat)                       # KSA-11
     amount(tax, "cbc:RoundingAmount", line.total)                # KSA-12

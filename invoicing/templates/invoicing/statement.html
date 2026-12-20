@@ -24,7 +24,7 @@
 
   <div class="inv-meta">
     <dl>
-      <dt>Customer / العميل</dt><dd><strong>{{ customer.name }}</strong></dd>
+      <dt>Customer / العميل</dt><dd><strong>{{ customer.name_ar|default:customer.name }}</strong>{% if customer.name_ar and customer.name %}<div>{{ customer.name }}</div>{% endif %}</dd>
       {% if customer.vat_number %}<dt>VAT No.</dt><dd class="mono">{{ customer.vat_number }}</dd>{% endif %}
       {% if customer.address_line %}<dt>Address</dt><dd>{{ customer.address_line }}</dd>{% endif %}
     </dl>

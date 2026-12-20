@@ -34,11 +34,14 @@
       <a href="{% url 'loans:list' %}" {% if nav_section == "loans" %}aria-current="page"{% endif %}>{% icon "banknote" %}<span>{% translate "Loans & advances" %}</span></a>
       {% endif %}
 
-      {% if perms.jobs.view_job or perms.customers.view_customer or perms.jobs.view_job_costing %}
+      {% if perms.jobs.view_job or perms.customers.view_customer or perms.jobs.view_job_costing or perms.service_contracts.view_servicecontract %}
       <div class="nav-label">{% translate "Operations" %}</div>
       {% endif %}
       {% if perms.jobs.view_job %}
       <a href="{% url 'jobs:list' %}" {% if nav_section == "jobs" %}aria-current="page"{% endif %}>{% icon "wrench" %}<span>{% translate "Jobs" %}</span></a>
+      {% endif %}
+      {% if perms.service_contracts.view_servicecontract %}
+      <a href="{% url 'service_contracts:list' %}" {% if nav_section == "service_contracts" %}aria-current="page"{% endif %}>{% icon "file-text" %}<span>{% translate "Service contracts" %}</span></a>
       {% endif %}
       {% if perms.jobs.view_job_costing %}
       <a href="{% url 'jobs:profitability' %}" {% if nav_section == "profitability" %}aria-current="page"{% endif %}>{% icon "banknote" %}<span>{% translate "Job profitability" %}</span></a>

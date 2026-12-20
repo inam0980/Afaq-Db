@@ -1,0 +1,1 @@
+{% load i18n ui %}<span hidden>{{ f.DELETE }}</span>{% if taken %}<span class="badge badge-approved">{{ taken_text }}</span>{% else %}<button type="button" class="icon-btn" data-remove title="{% translate 'Delete line' %}" aria-label="{% translate 'Delete line' %}">{% icon "x-circle" 16 %}</button>{% endif %}

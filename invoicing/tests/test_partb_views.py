@@ -129,8 +129,8 @@ def test_credit_note_edit_saves_lines(accountant):
         "issue_date": new_date, "reason": "Discount", "notes": "",
         "lines-TOTAL_FORMS": "2", "lines-INITIAL_FORMS": "1", "lines-MIN_NUM_FORMS": "0", "lines-MAX_NUM_FORMS": "1000",
         "lines-0-id": str(line.pk), "lines-0-invoice": str(cn.pk), "lines-0-description": "Discount",
-        "lines-0-quantity": "1", "lines-0-unit_price": "100", "lines-0-vat_rate": "15",
-        "lines-1-description": "", "lines-1-quantity": "1", "lines-1-unit_price": "", "lines-1-vat_rate": "15",
+        "lines-0-unit": "PCS", "lines-0-quantity": "1", "lines-0-unit_price": "100", "lines-0-vat_rate": "15",
+        "lines-1-description": "", "lines-1-unit": "PCS", "lines-1-discount": "0", "lines-1-quantity": "1", "lines-1-unit_price": "", "lines-1-vat_rate": "15",
     }
     response = accountant.post(url("update", cn), data)
     cn.refresh_from_db()

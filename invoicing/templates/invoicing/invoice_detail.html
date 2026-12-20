@@ -60,16 +60,11 @@
     </dl>
     <dl>
       <dt>Customer / العميل</dt>
-      <dd><strong>{% if invoice.is_draft %}{{ invoice.customer.name }}{% else %}{{ invoice.buyer_name }}{% endif %}</strong></dd>
-      {% if invoice.is_draft %}
-        {% if invoice.customer.vat_number %}<dt>VAT No. / الرقم الضريبي</dt><dd class="mono">{{ invoice.customer.vat_number }}</dd>{% endif %}
-        {% if invoice.customer.cr_number %}<dt>CR / س.ت</dt><dd class="mono">{{ invoice.customer.cr_number }}</dd>{% endif %}
-        {% if invoice.customer.address_line %}<dt>Address / العنوان</dt><dd>{{ invoice.customer.address_line }}</dd>{% endif %}
-      {% else %}
-        {% if invoice.buyer_vat_number %}<dt>VAT No. / الرقم الضريبي</dt><dd class="mono">{{ invoice.buyer_vat_number }}</dd>{% endif %}
-        {% if invoice.buyer_cr_number %}<dt>CR / س.ت</dt><dd class="mono">{{ invoice.buyer_cr_number }}</dd>{% endif %}
-        {% if invoice.buyer_address %}<dt>Address / العنوان</dt><dd>{{ invoice.buyer_address }}</dd>{% endif %}
-      {% endif %}
+      <dd><strong dir="auto">{{ invoice.buyer_name }}</strong>{% if invoice.buyer_name_en %}<div>{{ invoice.buyer_name_en }}</div>{% endif %}</dd>
+      {% if invoice.buyer_vat_number %}<dt>VAT No. / الرقم الضريبي</dt><dd class="mono">{{ invoice.buyer_vat_number }}</dd>{% endif %}
+      {% if invoice.buyer_cr_number %}<dt>CR / س.ت</dt><dd class="mono">{{ invoice.buyer_cr_number }}</dd>{% endif %}
+      {% if invoice.buyer_unified_number %}<dt>Unified No. / الرقم الوطني الموحد</dt><dd class="mono">{{ invoice.buyer_unified_number }}</dd>{% endif %}
+      {% if invoice.buyer_address %}<dt>Address / العنوان</dt><dd dir="auto">{{ invoice.buyer_address }}</dd>{% endif %}
     </dl>
   </div>
 
@@ -77,8 +72,10 @@
     <thead>
       <tr>
         <th>Description<br><span dir="rtl">الوصف</span></th>
+        <th>Unit<br><span dir="rtl">الوحدة</span></th>
         <th class="num">Qty<br><span dir="rtl">الكمية</span></th>
         <th class="num">Unit price<br><span dir="rtl">سعر الوحدة</span></th>
+        {% if discount %}<th class="num">Discount<br><span dir="rtl">الخصم</span></th>{% endif %}
         <th class="num">VAT %<br><span dir="rtl">نسبة الضريبة</span></th>
         <th class="num">VAT<br><span dir="rtl">الضريبة</span></th>
         <th class="num">Total<br><span dir="rtl">المجموع</span></th>
@@ -88,14 +85,16 @@
       {% for line in lines %}
       <tr>
         <td>{{ line.description }}</td>
+        <td>{{ line.get_unit_display }}</td>
         <td class="num">{{ line.quantity }}</td>
         <td class="num">{{ line.unit_price }}</td>
+        {% if discount %}<td class="num">{{ line.discount }}</td>{% endif %}
         <td class="num">{{ line.vat_rate|floatformat:0 }}%</td>
         <td class="num">{{ line.vat }}</td>
         <td class="num">{{ line.total }}</td>
       </tr>
       {% empty %}
-      <tr><td colspan="6" class="muted">{% translate "No lines yet." %}</td></tr>
+      <tr><td colspan="8" class="muted">{% translate "No lines yet." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -105,8 +104,14 @@
       {% if qr and not on_hold %}<div class="zatca-qr" aria-label="ZATCA QR code">{{ qr|safe }}</div>{% endif %}
     </div>
     <table class="inv-totals">
+      {% if discount %}
+      <tr><td>Total before discount / الإجمالي قبل الخصم</td><td class="num">{{ gross }}</td></tr>
+      <tr><td>Discount / الخصم</td><td class="num">−{{ discount }}</td></tr>
+      {% endif %}
       <tr><td>Total excl. VAT / الإجمالي غير شامل الضريبة</td><td class="num">{{ invoice.subtotal }}</td></tr>
-      <tr><td>VAT / ضريبة القيمة المضافة</td><td class="num">{{ invoice.vat_amount }}</td></tr>
+      {% for rate, vat in vat_rows %}
+      <tr><td>VAT {{ rate|floatformat:0 }}% / ضريبة القيمة المضافة</td><td class="num">{{ vat }}</td></tr>
+      {% endfor %}
       <tr class="grand"><td>Total incl. VAT / الإجمالي شامل الضريبة</td><td class="num">{{ invoice.total }} SAR</td></tr>
     </table>
   </div>

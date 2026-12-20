@@ -37,6 +37,17 @@ def recalculate(invoice: Invoice) -> Invoice:
     return invoice
 
 
+def printed_totals(lines) -> dict:
+    """The extra rows above the grand total: before discount, discount, and VAT for each rate (highest first)."""
+    vat = {}
+    for line in lines:
+        rate = Decimal(line.vat_rate)
+        vat[rate] = vat.get(rate, Decimal("0.00")) + line.vat
+    return {"gross": sum((line.gross for line in lines), Decimal("0.00")),
+            "discount": sum((line.discount for line in lines), Decimal("0.00")),
+            "vat_rows": sorted(vat.items(), reverse=True)}
+
+
 def _next_number(credit_note: bool = False) -> str:
     sequence, prefix = (CREDIT_NOTE_NO_SEQUENCE, "CN") if credit_note else (INVOICE_NO_SEQUENCE, "INV")
     with connection.cursor() as cursor:
@@ -64,6 +75,8 @@ def issue(invoice: Invoice, user) -> Invoice:
     if inv.issue_date > timezone.localdate():
         raise ValidationError(_("An invoice cannot be issued with a future date."))
     inv.full_clean(exclude=["created_by"])
+    for line in inv.lines.all():
+        line.full_clean(exclude=["invoice"])
 
     customer = inv.customer
     customer.full_clean()          # e.g. VAT-registered business must have a full address
@@ -81,10 +94,7 @@ def issue(invoice: Invoice, user) -> Invoice:
         inv.due_date = inv.issue_date
     else:
         inv.invoice_type = Invoice.Type.STANDARD if customer.vat_number else Invoice.Type.SIMPLIFIED
-    inv.buyer_name = customer.name
-    inv.buyer_vat_number = customer.vat_number
-    inv.buyer_cr_number = customer.cr_number
-    inv.buyer_address = customer.address_line
+    inv.take_buyer_details()
 
     inv.number = _next_number(credit_note=inv.is_credit_note)
     inv.status = Invoice.Status.ISSUED
@@ -115,6 +125,7 @@ def create_from_job(job: Job, user) -> Invoice:
     InvoiceLine.objects.create(
         invoice=invoice,
         description=f"{job.get_service_type_display()}: {job.title} ({job.number})",
+        unit=InvoiceLine.Unit.SRV,
         quantity=Decimal("1"),
         unit_price=job.quoted_amount,
         vat_rate=Decimal("15"),
@@ -161,8 +172,8 @@ def create_credit_note(original: Invoice, user, reason: str) -> Invoice:
     )
     for line in original.lines.all():
         InvoiceLine.objects.create(
-            invoice=note, description=line.description, quantity=line.quantity,
-            unit_price=line.unit_price, vat_rate=line.vat_rate,
+            invoice=note, description=line.description, unit=line.unit, quantity=line.quantity,
+            unit_price=line.unit_price, discount=line.discount, vat_rate=line.vat_rate,
         )
     return recalculate(note)
 

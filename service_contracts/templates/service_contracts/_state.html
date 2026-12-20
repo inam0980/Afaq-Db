@@ -1,0 +1,1 @@
+<span class="badge {% if contract.state == 'active' %}badge-active{% elif contract.state == 'ending' %}badge-soon{% elif contract.state == 'upcoming' %}badge-approved{% elif contract.state == 'expired' %}badge-expired{% else %}badge-cancelled{% endif %}">{{ contract.state_label }}</span>

@@ -47,13 +47,13 @@ def form_data(customer, lines, **overrides):
     }
     for i, (desc, qty, price, vat) in enumerate(lines):
         data.update({
-            f"lines-{i}-description": desc, f"lines-{i}-quantity": qty,
+            f"lines-{i}-description": desc, f"lines-{i}-unit": "PCS", f"lines-{i}-quantity": qty,
             f"lines-{i}-unit_price": price, f"lines-{i}-vat_rate": vat,
         })
     # The extra blank row, as a browser submits it (defaults pre-filled, untouched).
     blank = len(lines)
     data.update({
-        f"lines-{blank}-description": "", f"lines-{blank}-quantity": "1",
+        f"lines-{blank}-description": "", f"lines-{blank}-unit": "PCS", f"lines-{blank}-discount": "0", f"lines-{blank}-quantity": "1",
         f"lines-{blank}-unit_price": "", f"lines-{blank}-vat_rate": "15",
     })
     data.update(overrides)
@@ -102,7 +102,7 @@ def test_edit_draft_replaces_lines(clerk):
     data = form_data(inv.customer, [], **{
         "lines-TOTAL_FORMS": "1", "lines-INITIAL_FORMS": "1",
         "lines-0-id": str(line.pk), "lines-0-invoice": str(inv.pk),
-        "lines-0-description": "Changed", "lines-0-quantity": "1",
+        "lines-0-description": "Changed", "lines-0-unit": "PCS", "lines-0-quantity": "1",
         "lines-0-unit_price": "500", "lines-0-vat_rate": "15",
     })
     response = clerk.post(url("update", inv), data)

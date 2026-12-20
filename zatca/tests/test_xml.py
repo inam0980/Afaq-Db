@@ -8,9 +8,11 @@ from django.utils import timezone
 from lxml import etree
 
 from customers.tests.factories import BusinessCustomerFactory, CustomerFactory
+from invoicing.models import InvoiceLine
+from invoicing.services import issue
 from invoicing.tests.factories import InvoiceLineFactory, invoice_with_lines, issued_invoice
 from zatca.constants import FIRST_PIH, NS
-from zatca.xml_builder import build_invoice
+from zatca.xml_builder import UNIT_CODES, build_invoice
 
 pytestmark = pytest.mark.django_db
 
@@ -68,7 +70,7 @@ def test_b2b_buyer_and_supply_date():
     root = build(inv)
     party = "cac:AccountingCustomerParty/cac:Party/"
     assert text(root, party + "cac:PartyTaxScheme/cbc:CompanyID") == "300000000000003"
-    assert text(root, party + "cac:PartyLegalEntity/cbc:RegistrationName") == "Riyadh Towers"
+    assert text(root, party + "cac:PartyLegalEntity/cbc:RegistrationName") == inv.customer.name_ar
     assert text(root, party + "cac:PostalAddress/cbc:StreetName") == "King Fahd Road"
     assert text(root, party + "cac:PostalAddress/cbc:BuildingNumber") == "1234"
     assert text(root, "cac:Delivery/cbc:ActualDeliveryDate") == inv.issue_date.isoformat()
@@ -184,3 +186,68 @@ def test_b2b_buyer_cr_number_is_its_identification():
 def test_buyer_without_cr_number_has_no_identification():
     root = build(b2b())
     assert not root.xpath("cac:AccountingCustomerParty/cac:Party/cac:PartyIdentification", namespaces=NS)
+
+
+# --- units, discounts and the buyer's extra details ---------------------------------------------
+
+@pytest.mark.parametrize("unit,code", [
+    ("PCS", "PCE"), ("KG", "KGM"), ("LM", "LM"), ("ML", "MLT"), ("PKT", "XPA"), ("PLT", "XPX"), ("BOX", "XBX"),
+    ("M2", "MTK"), ("SET", "SET"), ("HR", "HUR"), ("SRV", "E48"),
+])
+def test_unit_codes(unit, code):
+    inv = invoice_with_lines(customer=BusinessCustomerFactory())
+    inv.lines.update(unit=unit)
+    issue(inv, inv.created_by)
+    inv.refresh_from_db()
+    assert text(build(inv), "cac:InvoiceLine/cbc:InvoicedQuantity/@unitCode") == code
+
+
+def test_every_unit_has_a_code():
+    assert set(UNIT_CODES) == set(InvoiceLine.Unit.values)
+
+
+def test_line_discount_is_an_allowance():
+    inv = invoice_with_lines(customer=BusinessCustomerFactory())
+    item = inv.lines.get()
+    item.discount = D("100")
+    item.save()
+    issue(inv, inv.created_by)
+    inv.refresh_from_db()
+    root = build(inv)
+    row = "cac:InvoiceLine/"
+    assert text(root, row + "cac:AllowanceCharge/cbc:ChargeIndicator") == "false"
+    assert text(root, row + "cac:AllowanceCharge/cbc:Amount") == "100.00"
+    assert text(root, row + "cac:Price/cbc:PriceAmount") == "1000.00"
+    assert text(root, row + "cbc:LineExtensionAmount") == "900.00"
+    assert text(root, "cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount") == "900.00"
+    assert text(root, "cac:LegalMonetaryTotal/cbc:PayableAmount") == "1035.00"
+    names = [etree.QName(c).localname for c in root.xpath("cac:InvoiceLine", namespaces=NS)[0]]
+    assert names.index("LineExtensionAmount") < names.index("AllowanceCharge") < names.index("TaxTotal")
+
+
+def test_no_allowance_without_a_discount():
+    assert not build(b2b()).xpath("//cac:AllowanceCharge", namespaces=NS)
+
+
+def test_buyer_secondary_number_is_the_plot_identification():
+    root = build(issued_invoice(customer=BusinessCustomerFactory(secondary_number="5678")))
+    address = root.xpath("cac:AccountingCustomerParty/cac:Party/cac:PostalAddress", namespaces=NS)[0]
+    names = [etree.QName(c).localname for c in address]
+    assert address.findtext(f"{{{NS['cbc']}}}PlotIdentification") == "5678"
+    assert names.index("BuildingNumber") < names.index("PlotIdentification") < names.index("CitySubdivisionName")
+
+
+@pytest.mark.parametrize("cr,unified,expected", [
+    ("", "7010101010", [("7010101010", "700")]),
+    ("1010101010", "7010101010", [("1010101010", "CRN")]),         # ZATCA takes one buyer ID only
+])
+def test_buyer_identification(cr, unified, expected):
+    root = build(issued_invoice(customer=BusinessCustomerFactory(cr_number=cr, unified_number=unified)))
+    ident = root.xpath("cac:AccountingCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID", namespaces=NS)
+    assert [(e.text, e.get("schemeID")) for e in ident] == expected
+
+
+def test_buyer_is_named_in_arabic():
+    root = build(issued_invoice(customer=BusinessCustomerFactory(name="Riyadh Towers", name_ar="أبراج الرياض")))
+    assert text(root, "cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName") == "أبراج الرياض"
+

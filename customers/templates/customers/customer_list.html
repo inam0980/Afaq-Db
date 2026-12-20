@@ -25,9 +25,9 @@
     <tbody>
       {% for c in customers %}
       <tr>
-        <td><a class="person" href="{{ c.get_absolute_url }}"><span class="avatar">{{ c.name|initials }}</span><span><span class="person-name">{{ c.name }}</span>{% if c.name_ar %}<span class="muted" dir="rtl">{{ c.name_ar }}</span>{% endif %}</span></a></td>
+        <td><a class="person" href="{{ c.get_absolute_url }}"><span class="avatar">{{ c|stringformat:"s"|initials }}</span><span><span class="person-name">{{ c }}</span>{% if c.name and c.name_ar %}<span class="muted" dir="rtl">{{ c.name_ar }}</span>{% endif %}</span></a></td>
         <td><span class="badge {% if c.kind == 'business' %}badge-approved{% else %}badge-terminated{% endif %}">{{ c.get_kind_display }}</span>{% if not c.is_active %} <span class="badge badge-terminated">{% translate "Inactive" %}</span>{% endif %}</td>
-        <td>{{ c.mobile }}</td>
+        <td>{{ c.mobile|default:"—" }}</td>
         <td class="mono">{{ c.vat_number|default:"—" }}</td>
         <td>{{ c.city|default:"—" }}</td>
       </tr>

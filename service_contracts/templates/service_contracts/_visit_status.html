@@ -1,0 +1,1 @@
+{% load i18n %}{% if visit.is_overdue %}<span class="badge badge-expired">{% translate "Late" %}</span>{% else %}<span class="badge badge-{{ visit.status }}">{{ visit.status_label }}</span>{% endif %}{% if visit.done_on %} <span class="muted">{{ visit.done_on|date:"Y-m-d" }}</span>{% endif %}

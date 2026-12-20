@@ -89,4 +89,8 @@ MUTATIONS = [
     ("Sidebar link for everyone", B,
      "      {% if perms.hr.add_employee or perms.customers.add_customer or perms.payroll.add_salarystructure %}\n      <a href=\"{% url 'dataimport:index' %}\"",
      "      {% if True %}\n      <a href=\"{% url 'dataimport:index' %}\""),
+    ("Customer without an Arabic name imported", I, '    required = ("name_ar",)', "    required = ()"),
+    ("Customer identity columns not imported", I,
+     'for c in self.columns if c not in ("mobile", "kind")}',
+     'for c in self.columns if c not in ("mobile", "kind", "cr_number", "unified_number", "secondary_number")}'),
 ]

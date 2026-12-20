@@ -5,7 +5,7 @@
 <div class="page-head">
   <div>
     <a class="back-link" href="{% if customer %}{{ customer.get_absolute_url }}{% else %}{% url 'customers:list' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Back" %}</a>
-    <h1>{% if customer %}{% translate "Edit" %} {{ customer.name }}{% else %}{% translate "Add customer" %}{% endif %}</h1>
+    <h1>{% if customer %}{% translate "Edit" %} {{ customer }}{% else %}{% translate "Add customer" %}{% endif %}</h1>
   </div>
 </div>
 <form method="post" novalidate>

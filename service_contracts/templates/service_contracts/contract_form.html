@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% if contract %}{% translate "Edit contract" %}{% else %}{% translate "New service contract" %}{% endif %} · Afaq ERP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{% if contract %}{{ contract.get_absolute_url }}{% else %}{% url 'service_contracts:list' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Back" %}</a>
+    <h1>{% if contract %}{% translate "Edit" %} {{ contract.number }}{% else %}{% translate "New service contract" %}{% endif %}</h1>
+  </div>
+</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+  <section class="card form-section">
+    <h2>{% icon "file-text" %} {% translate "Contract" %}</h2>
+    <div class="form-grid">
+      {% for field in form %}
+        <label class="field{% if field.errors %} has-error{% endif %}{% if field.name == 'notes' %} field-wide{% endif %}">
+          <span>{{ field.label }}{% if field.field.required %} <em class="req">*</em>{% endif %}</span>
+          {{ field }}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+        </label>
+      {% endfor %}
+    </div>
+    {% include "customers/_details_box.html" %}
+  </section>
+
+  <section class="card card-flush form-section" data-formset="payments">
+    <div class="card-head pad"><h2>{% icon "banknote" %} {% translate "Payment schedule" %}</h2></div>
+    {{ payments.management_form }}
+    {% if payments.non_form_errors %}<div class="alert alert-error" style="margin:0 16px 12px">{{ payments.non_form_errors }}</div>{% endif %}
+    {% if not contract %}
+    <div class="toolbar">
+      <label class="select-inline">{% translate "Number of payments" %} <input type="number" class="filter-input" style="width:80px" min="1" max="120" value="1" data-split-count></label>
+      <button type="button" class="btn btn-secondary" data-split>{% translate "Split equally" %}</button>
+      <span class="muted">{% translate "Then change any date or amount you need." %}</span>
+    </div>
+    {% endif %}
+    <div class="table-scroll">
+    <table class="table line-table">
+      <thead><tr><th>{% translate "Due date" %}</th><th class="num">{% translate "Amount (before VAT)" %}</th><th></th></tr></thead>
+      <tbody data-rows>{% for f in payments %}{% include "service_contracts/_payment_row.html" %}{% endfor %}</tbody>
+    </table>
+    </div>
+    <template>{% include "service_contracts/_payment_row.html" with f=payments.empty_form %}</template>
+    <div class="line-foot">
+      <button type="button" class="btn btn-secondary" data-add>{% icon "plus" %}{% translate "Add payment" %}</button>
+      <table class="inv-totals" aria-live="polite">
+        <tr><td>{% translate "Payments so far" %}</td><td class="num" data-sum="planned">0.00</td></tr>
+        <tr><td>{% translate "Still to plan" %}</td><td class="num" data-sum="left">0.00</td></tr>
+        <tr><td>{% translate "VAT" %} 15%</td><td class="num" data-sum="vat">0.00</td></tr>
+        <tr class="grand"><td>{% translate "Contract total incl. VAT (SAR)" %}</td><td class="num" data-sum="total">0.00</td></tr>
+      </table>
+    </div>
+  </section>
+
+  {% if visits is not None %}
+  <section class="card card-flush form-section" data-formset="visits">
+    <div class="card-head pad"><h2>{% icon "calendar" %} {% translate "Visits" %} (<span data-sum="visits">{{ visits.initial_form_count }}</span>)</h2></div>
+    {{ visits.management_form }}
+    <div class="table-scroll">
+    <table class="table line-table">
+      <thead><tr><th>{% translate "Planned date" %}</th><th>{% translate "Note" %}</th><th></th></tr></thead>
+      <tbody data-rows>{% for f in visits %}{% include "service_contracts/_visit_row.html" %}{% endfor %}</tbody>
+    </table>
+    </div>
+    <template>{% include "service_contracts/_visit_row.html" with f=visits.empty_form %}</template>
+    <div class="line-foot"><button type="button" class="btn btn-secondary" data-add>{% icon "plus" %}{% translate "Add visit" %}</button></div>
+  </section>
+  {% endif %}
+
+  <div class="form-actions">
+    <a href="{% if contract %}{{ contract.get_absolute_url }}{% else %}{% url 'service_contracts:list' %}{% endif %}" class="btn btn-ghost">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn">{% icon "check-circle" %}{% translate "Save contract" %}</button>
+  </div>
+</form>
+<script src="{% asset 'js/contract-form.js' %}"></script>
+{% endblock %}

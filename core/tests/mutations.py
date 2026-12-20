@@ -118,8 +118,7 @@ MUTATIONS += [
 
 MUTATIONS += [
     ("seed_demo: coordinator can see expenses", SEED,
-     '    "view_customer", "add_customer", "change_customer",\n    "view_employee",\n]',
-     '    "view_customer", "add_customer", "change_customer",\n    "view_employee", "view_expense",\n]'),
+     '"change_servicecontract",\n    "view_employee",\n]', '"change_servicecontract",\n    "view_employee", "view_expense",\n]'),
     ("seed_demo: completed jobs left in progress", SEED,
      "                    change_status(job, S.COMPLETED)\n", "                    pass\n"),
     ("seed_demo: duplicates jobs on rerun", SEED,
@@ -148,7 +147,7 @@ MUTATIONS += [
 
 MUTATIONS += [
     ("seed_demo: accountant cannot see VAT return", SEED,
-     '    "add_payment", "view_payment", "view_vat_return",\n', '    "add_payment", "view_payment",\n'),
+     '"view_payment", "view_vat_return", "view_servicecontract",\n', '"view_payment", "view_servicecontract",\n'),
     ("seed_demo: invoices duplicated on rerun", SEED,
      "            if Invoice.objects.filter(notes=marker).exists():\n                continue\n", ""),
     ("seed_demo: no credit note", SEED, "            if credit:", "            if False:"),

@@ -18,7 +18,8 @@ from invoicing.models import Invoice
 CENT = Decimal("0.01")
 REASON = "Price adjustment agreed with the customer | تعديل السعر المتفق عليه مع العميل"
 BUYER_ADDRESS = SimpleNamespace(street="Prince Sultan | الامير سلطان", building_number="2322",
-                                district="Al-Murabba | المربع", city="Riyadh | الرياض", postal_code="23333")
+                                district="Al-Murabba | المربع", city="Riyadh | الرياض", postal_code="23333",
+                                secondary_number="")
 
 
 class _Lines(list):
@@ -32,6 +33,8 @@ class SampleLine:
     quantity: Decimal
     unit_price: Decimal
     vat_rate: Decimal = Decimal("15")
+    unit: str = "PCS"
+    discount: Decimal = Decimal("0")
 
     @property
     def subtotal(self) -> Decimal:
@@ -60,6 +63,7 @@ class SampleInvoice:
     customer: object = field(default_factory=lambda: BUYER_ADDRESS)
     is_draft: bool = False
     buyer_cr_number: str = ""                  # samples identify the buyer by VAT number only
+    buyer_unified_number: str = ""
     Type = Invoice.Type
 
     @property

@@ -88,7 +88,9 @@ def _edit(request, invoice, template_ctx):
             services.recalculate(invoice)
         messages.success(request, _("Draft saved."))
         return redirect(invoice)
-    return render(request, "invoicing/invoice_form.html", {"form": form, "lines": lines, **template_ctx})
+    customers = form.fields["customer"].queryset if "customer" in form.fields else []
+    return render(request, "invoicing/invoice_form.html", {
+        "form": form, "lines": lines, "customer_details": {c.pk: c.details() for c in customers}, **template_ctx})
 
 
 @login_required
@@ -119,6 +121,9 @@ def invoice_detail(request, pk):
         with_balances(Invoice.objects.select_related("customer", "job", "original", "created_by", "issued_by")),
         pk=pk,
     )
+    if invoice.is_draft:
+        invoice.take_buyer_details()            # preview only: frozen when the invoice is issued
+    lines = list(invoice.lines.all())
     zatca_doc = getattr(invoice, "zatca_document", None)
     payload = zatca_doc.qr if zatca_doc else services.qr_for(invoice)
     return render(
@@ -126,7 +131,8 @@ def invoice_detail(request, pk):
         "invoicing/invoice_detail.html",
         {
             "invoice": invoice,
-            "lines": invoice.lines.all(),
+            "lines": lines,
+            **services.printed_totals(lines),
             "payments": invoice.payments.select_related("received_by"),
             "credit_notes": invoice.credit_notes.all(),
             "payment_form": PaymentForm(initial={"date": timezone.localdate(), "amount": invoice.balance}),

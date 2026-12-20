@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{{ contract }} · Afaq ERP{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'service_contracts:list' %}">{% icon "arrow-left" 16 %}{% translate "All contracts" %}</a>
+
+<section class="card profile">
+  <div class="profile-main">
+    <h1>{{ contract.title }} {% include "service_contracts/_state.html" %}</h1>
+    <div class="profile-meta">
+      <span class="mono">{{ contract.number }}</span>
+      <span>{% icon "wrench" 16 %}{{ contract.get_service_type_display }}</span>
+      <span>{% icon "calendar" 16 %}{{ contract.start_date|date:"Y-m-d" }} → {{ contract.end_date|date:"Y-m-d" }} ({% blocktranslate count n=contract.duration_months %}{{ n }} month{% plural %}{{ n }} months{% endblocktranslate %})</span>
+    </div>
+    {% if contract.is_cancelled %}<p class="text-loss">{% translate "Cancelled" %}: {{ contract.cancel_reason }}</p>{% endif %}
+    {% if contract.renewed_from %}<p class="muted">{% translate "Renewal of" %} <a href="{{ contract.renewed_from.get_absolute_url }}">{{ contract.renewed_from.number }}</a></p>{% endif %}
+    {% if renewal %}<p class="muted">{% translate "Renewed by" %} <a href="{{ renewal.get_absolute_url }}">{{ renewal.number }}</a></p>{% endif %}
+  </div>
+  {% if not contract.is_cancelled %}
+  <div class="actions">
+    {% if perms.service_contracts.change_servicecontract %}<a class="btn btn-secondary" href="{% url 'service_contracts:update' contract.pk %}">{% icon "pencil" %}{% translate "Edit" %}</a>{% endif %}
+    {% if perms.service_contracts.add_servicecontract and not renewal %}
+    <form method="post" action="{% url 'service_contracts:renew' contract.pk %}" class="inline">{% csrf_token %}<button class="btn">{% icon "refresh" %}{% translate "Renew" %}</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>{% icon "contact" %} {% translate "Customer" %}</h2>
+    <dl>
+      {% for label, value in contract.customer.details %}<dt>{{ label }}</dt><dd><bdi>{{ value }}</bdi></dd>{% endfor %}
+      {% if contract.site_address %}<dt>{% translate "Site address" %}</dt><dd><bdi>{{ contract.site_address }}</bdi></dd>{% endif %}
+    </dl>
+    {% if perms.customers.view_customer %}<a href="{{ contract.customer.get_absolute_url }}">{% translate "Open customer" %}</a>{% endif %}
+  </section>
+  <section class="card">
+    <h2>{% icon "banknote" %} {% translate "Value" %}</h2>
+    <dl>
+      <dt>{% translate "Total before VAT" %}</dt><dd>{{ contract.total }}</dd>
+      <dt>{% translate "VAT" %} 15%</dt><dd>{{ contract.vat }}</dd>
+      <dt><strong>{% translate "Total incl. VAT" %}</strong></dt><dd><strong>{{ contract.total_incl_vat }} SAR</strong></dd>
+      <dt>{% translate "Invoiced (before VAT)" %}</dt><dd>{{ contract.invoiced }}</dd>
+    </dl>
+    {% if contract.notes %}<p class="muted">{{ contract.notes|linebreaksbr }}</p>{% endif %}
+  </section>
+</div>
+
+<section class="card card-flush">
+  {% with counts=contract.visit_counts %}
+  <div class="card-head pad"><h2>{% icon "calendar" %} {% translate "Visits" %}</h2>
+    <span class="muted">{% translate "Completed" %} {{ counts.completed }} / {{ counts.total }} · {% translate "Scheduled" %} {{ counts.scheduled }} · {% translate "Pending" %} {{ counts.pending }}</span></div>
+  {% endwith %}
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr><th>#</th><th>{% translate "Planned date" %}</th><th>{% translate "Note" %}</th><th>{% translate "Job" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for visit in contract.visits.all %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ visit.planned_date|date:"Y-m-d" }}</td>
+        <td>{{ visit.note|default:"—" }}</td>
+        <td>{% if visit.job %}{% if perms.jobs.view_job %}<a href="{{ visit.job.get_absolute_url }}">{{ visit.job.number }}</a>{% else %}{{ visit.job.number }}{% endif %}{% else %}—{% endif %}</td>
+        <td>{% include "service_contracts/_visit_status.html" %}</td>
+        <td><div class="row-actions">
+          {% if not contract.is_cancelled %}
+            {% if visit.status == "pending" %}
+              {% if perms.jobs.add_job %}<form method="post" action="{% url 'service_contracts:visit_job' visit.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "wrench" 16 %}{% translate "Create job" %}</button></form>{% endif %}
+              {% if perms.service_contracts.change_servicecontract %}<form method="post" action="{% url 'service_contracts:visit_complete' visit.pk %}" class="inline">{% csrf_token %}<input type="date" name="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" aria-label="{% translate 'Completed on' %}"><button class="btn btn-ghost">{% translate "Mark done" %}</button></form>{% endif %}
+            {% elif visit.completed_on and perms.service_contracts.change_servicecontract %}
+              <form method="post" action="{% url 'service_contracts:visit_reopen' visit.pk %}" class="inline">{% csrf_token %}<button class="btn btn-ghost">{% translate "Undo" %}</button></form>
+            {% endif %}
+          {% endif %}
+        </div></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="muted">{% translate "No visits planned." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card card-flush">
+  <div class="card-head pad"><h2>{% icon "receipt" %} {% translate "Payment schedule" %}</h2></div>
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr><th>#</th><th>{% translate "Due date" %}</th><th class="num">{% translate "Amount (before VAT)" %}</th><th>{% translate "Status" %}</th><th>{% translate "Invoice" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for payment in payments %}
+      {% with status=payment.status %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ payment.due_date|date:"Y-m-d" }}</td>
+        <td class="num">{{ payment.amount }}</td>
+        <td>{% if status == "paid" %}<span class="badge badge-paid">{% translate "Paid" %}</span>
+          {% elif status == "invoiced" %}<span class="badge badge-approved">{% translate "Invoiced" %}</span>
+          {% elif status == "draft" %}<span class="badge badge-draft">{% translate "Draft invoice" %}</span>
+          {% elif payment.is_due %}<span class="badge badge-expired">{% translate "Payment due" %}</span>
+          {% else %}<span class="badge badge-terminated">{% translate "Not invoiced" %}</span>{% endif %}</td>
+        <td>{% if payment.invoice %}{% if perms.invoicing.view_invoice %}<a href="{{ payment.invoice.get_absolute_url }}">{{ payment.invoice }}</a>{% else %}{{ payment.invoice }}{% endif %}{% else %}—{% endif %}</td>
+        <td>{% if status == "open" and not contract.is_cancelled and perms.invoicing.add_invoice %}<form method="post" action="{% url 'service_contracts:payment_invoice' payment.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "file-text" 16 %}{% translate "Create draft invoice" %}</button></form>{% endif %}</td>
+      </tr>
+      {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if not contract.is_cancelled and perms.service_contracts.change_servicecontract %}
+<div class="grid">
+  {% if not renewal %}
+  <section class="card">
+    <h2>{% icon "calendar" %} {% translate "Extend this contract" %}</h2>
+    <form method="post" action="{% url 'service_contracts:extend' contract.pk %}">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% for field in extend_form %}<label class="field"><span>{{ field.label }}</span>{{ field }}</label>{% endfor %}
+      </div>
+      <button class="btn btn-secondary">{% translate "Extend" %}</button>
+    </form>
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>{% icon "x-circle" %} {% translate "Cancel this contract" %}</h2>
+    <p class="muted">{% translate "Visits, jobs and invoices already made stay as they are." %}</p>
+    <form method="post" action="{% url 'service_contracts:cancel' contract.pk %}" class="inline-form" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{% translate 'Cancel this contract? This cannot be undone.' %}">
+      {% csrf_token %}
+      <input type="text" name="reason" maxlength="300" required placeholder="{% translate 'Reason' %}">
+      <button class="btn btn-secondary">{% translate "Cancel contract" %}</button>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

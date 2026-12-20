@@ -35,7 +35,7 @@ def customer_detail(request, pk):
 def _save(request, form, message):
     if request.method == "POST" and form.is_valid():
         customer = form.save()
-        messages.success(request, message % {"name": customer.name})
+        messages.success(request, message % {"name": customer})
         return redirect(customer)
     return None
 
