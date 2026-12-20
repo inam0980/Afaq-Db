@@ -83,6 +83,7 @@ def issue(invoice: Invoice, user) -> Invoice:
         inv.invoice_type = Invoice.Type.STANDARD if customer.vat_number else Invoice.Type.SIMPLIFIED
     inv.buyer_name = customer.name
     inv.buyer_vat_number = customer.vat_number
+    inv.buyer_cr_number = customer.cr_number
     inv.buyer_address = customer.address_line
 
     inv.number = _next_number(credit_note=inv.is_credit_note)

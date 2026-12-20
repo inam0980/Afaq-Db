@@ -79,3 +79,25 @@ def test_changes_are_audited():
     c.name = "Renamed"
     c.save()
     assert c.history.count() == 2
+
+
+# --- commercial registration (CR) number ----------------------------------------------------
+
+def test_business_cr_number_is_optional():
+    BusinessCustomerFactory.build(cr_number="").full_clean()
+    BusinessCustomerFactory.build(cr_number="1010101010").full_clean()
+
+
+@pytest.mark.parametrize("bad", ["123", "10101010101", "10101O1010", "1010 10101"])
+def test_cr_number_has_10_digits(bad):
+    assert "cr_number" in errors(BusinessCustomerFactory.build(cr_number=bad))
+
+
+def test_individual_cannot_have_cr_number():
+    assert "cr_number" in errors(CustomerFactory.build(cr_number="1010101010"))
+
+
+def test_search_by_cr_number():
+    found = BusinessCustomerFactory(cr_number="1010101010")
+    BusinessCustomerFactory(cr_number="2050000001", vat_number="")
+    assert list(Customer.objects.search("1010101010")) == [found]

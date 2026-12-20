@@ -13,6 +13,7 @@
       <span>{% icon "phone" 16 %}{{ customer.mobile }}</span>
       {% if customer.address_line %}<span>{% icon "map-pin" 16 %}{{ customer.address_line }}</span>{% endif %}
       {% if customer.vat_number %}<span class="mono">VAT {{ customer.vat_number }}</span>{% endif %}
+      {% if customer.cr_number %}<span class="mono">CR {{ customer.cr_number }}</span>{% endif %}
     </div>
   </div>
   {% if balance is not None %}

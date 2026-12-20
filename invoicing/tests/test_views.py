@@ -287,3 +287,21 @@ def test_no_invoice_button_on_unfinished_job(clerk):
     job = JobFactory(quoted_amount=D("650"))          # still "new"
     html = clerk.get(reverse("jobs:detail", args=[job.pk])).content.decode()
     assert reverse("invoicing:from_job", args=[job.pk]) not in html
+
+
+def test_invoice_page_prints_the_customer_cr_number(issuer, admin_user):
+    customer = BusinessCustomerFactory(cr_number="1010101010")
+    inv = invoice_with_lines(customer=customer)
+    assert "1010101010" in issuer.get(url("detail", inv)).content.decode()        # draft: live customer
+    issue(inv, admin_user)
+    customer.cr_number = "2050000001"
+    customer.save()
+    html = issuer.get(url("detail", inv)).content.decode()
+    assert "CR / س.ت" in html and "1010101010" in html and "2050000001" not in html
+
+
+def test_invoice_page_without_customer_cr_number(issuer, admin_user):
+    inv = invoice_with_lines(customer=BusinessCustomerFactory())
+    issue(inv, admin_user)
+    html = issuer.get(url("detail", inv)).content.decode()
+    assert html.count("CR / س.ت") == 1                     # only the seller's

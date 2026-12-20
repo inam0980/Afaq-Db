@@ -59,6 +59,7 @@ class SampleInvoice:
     original: object = None
     customer: object = field(default_factory=lambda: BUYER_ADDRESS)
     is_draft: bool = False
+    buyer_cr_number: str = ""                  # samples identify the buyer by VAT number only
     Type = Invoice.Type
 
     @property

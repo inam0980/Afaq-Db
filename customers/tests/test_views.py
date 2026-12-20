@@ -93,3 +93,16 @@ def test_detail_lists_customer_jobs(sales):
 def test_viewer_cannot_create(client_with_perms):
     client = client_with_perms("view_customer")
     assert client.get(CREATE_URL).status_code == 403
+
+
+def test_cr_number_is_entered_and_shown(sales):
+    response = sales.post(CREATE_URL, form_data(cr_number="1010101010"))
+    c = Customer.objects.get()
+    assert c.cr_number == "1010101010"
+    html = sales.get(response.url).content.decode()
+    assert "CR 1010101010" in html
+
+
+def test_cr_number_field_is_on_the_form(sales):
+    html = sales.get(CREATE_URL).content.decode()
+    assert 'name="cr_number"' in html and "CR number" in html

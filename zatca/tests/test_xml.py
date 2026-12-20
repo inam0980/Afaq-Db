@@ -169,3 +169,18 @@ def test_seller_without_cr_number_has_no_empty_identification(settings):
     settings.COMPANY_CR_NUMBER = ""
     root = build(b2b())
     assert not root.xpath("cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification", namespaces=NS)
+
+
+def test_b2b_buyer_cr_number_is_its_identification():
+    inv = issued_invoice(customer=BusinessCustomerFactory(name="Riyadh Towers", cr_number="1010101010"))
+    root = build(inv)
+    party = root.xpath("cac:AccountingCustomerParty/cac:Party", namespaces=NS)[0]
+    ident = party.xpath("cac:PartyIdentification/cbc:ID", namespaces=NS)
+    assert [(e.text, e.get("schemeID")) for e in ident] == [("1010101010", "CRN")]
+    names = [etree.QName(child).localname for child in party]
+    assert names.index("PartyIdentification") < names.index("PostalAddress")       # UBL order
+
+
+def test_buyer_without_cr_number_has_no_identification():
+    root = build(b2b())
+    assert not root.xpath("cac:AccountingCustomerParty/cac:Party/cac:PartyIdentification", namespaces=NS)

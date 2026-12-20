@@ -1072,4 +1072,10 @@ AR = {
         'لم تقبل هيئة الزكاة هذه الفاتورة، لذا فهي غير صالحة بعد. صحّح ما تشير إليه الرسائل أعلاه: غالبًا عنوان العميل أو رقمه الضريبي (عدّل بيانات العميل)، أو بيانات المنشأة في إعدادات الخادم. ثم أرسلها مرة أخرى: سيتم توقيعها من جديد بالبيانات المصححة.',
     'rejected ZATCA attempt': 'محاولة مرفوضة من هيئة الزكاة',
     'rejected ZATCA attempts': 'محاولات مرفوضة من هيئة الزكاة',
+    # --- customer commercial registration (CR) number ----------------------------------------
+    'A commercial registration (CR) number has 10 digits.': 'رقم السجل التجاري يتكون من 10 أرقام.',
+    'CR number': 'رقم السجل التجاري',
+    'Commercial registration of a business customer; printed on its invoices.':
+        'السجل التجاري للعميل من المنشآت؛ يُطبع على فواتيره.',
+    'Only business customers have a CR number.': 'رقم السجل التجاري للعملاء من المنشآت فقط.',
 }

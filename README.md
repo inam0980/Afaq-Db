@@ -12,7 +12,7 @@ This file is for the next developer, or the next chat, so work can continue with
 
 | Area | State |
 |---|---|
-| All modules below | Built with TDD. About 1,290 tests, ~99% coverage. Every module is mutation-checked ("break check") |
+| All modules below | Built with TDD. About 1,300 tests, ~99% coverage. Every module is mutation-checked ("break check") |
 | ZATCA Phase 2 | Signing, XML, QR, onboarding, reporting and clearance. Sending on issue, B2B clearance hold, correct-and-resend for rejections, go-live checklist. Verified on ZATCA **Simulation**, then onboarded in **production** |
 | ZATCA production | **Live since 17 Dec 2026.** `zatca_unit --check` reports "Ready for ZATCA production". Every issued invoice on the server is sent to ZATCA. The first real invoice is planned for the following Sunday. Steps and operations: [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) |
 | Deployment | Installed on the client's Windows Server 2022 VM with `deploy/windows/install.ps1`. Waitress serves the app on port 8000 and starts at boot. Updated with `update.ps1`, which takes a backup first. Office PCs use it over the LAN |
@@ -44,7 +44,7 @@ This file is for the next developer, or the next chat, so work can continue with
 | `leave` | Leave types (seeded), requests and approvals. Unpaid leave and sick-leave pay tiers feed payroll. Weekends are excluded |
 | `loans` | Employee loans and advances. Repayments are deducted in payroll, capped at `LOAN_MAX_DEDUCTION_PERCENT` (Labour Law Art. 92) |
 | `expenses` | Expenses with receipt uploads (private, permission-checked downloads), categories, link to jobs |
-| `customers` | Customers (B2B with VAT and national address, or B2C) |
+| `customers` | Customers (B2B with VAT number, optional CR number and national address, or B2C). The CR number is printed on invoices and sent to ZATCA as the buyer ID (`schemeID="CRN"`) |
 | `jobs` | Maintenance jobs, materials, labour, and job costing and profit |
 | `invoicing` | Tax invoices and simplified invoices, credit notes, payments, customer statements, aging, VAT return, paginated list with a ZATCA status column |
 | `zatca` | ZATCA Phase 2: UBL XML, hash chain (PIH/ICV), XAdES signing, Phase 2 QR, CSR, onboarding API client, compliance samples, reporting (B2C) and clearance (B2B), "pending to ZATCA" warning |
@@ -107,8 +107,8 @@ Mutation counts per app (December 2026):
 | App | Mutations |
 |---|---|
 | core | 122 |
-| zatca | 195 |
-| invoicing | 118 |
+| zatca | 199 |
+| invoicing | 121 |
 | contracts | 65 |
 | payroll | 59 |
 | jobs | 58 |
@@ -119,7 +119,7 @@ Mutation counts per app (December 2026):
 | backups | 34 |
 | hr | 28 |
 | security | 28 |
-| customers | 12 |
+| customers | 20 |
 | tools | 8 |
 
 All are caught except two that have not been re-run. See §9.

@@ -208,3 +208,20 @@ def test_draft_line_can_be_deleted_and_str():
     assert str(line) == "AC maintenance"
     line.delete()
     assert inv.lines.count() == 1
+
+
+def test_buyer_cr_number_is_frozen_at_issue(user):
+    customer = BusinessCustomerFactory(cr_number="1010101010")
+    inv = invoice_with_lines(customer=customer)
+    issue(inv, user)
+    customer.cr_number = "2050000001"
+    customer.save()
+    inv.refresh_from_db()
+    assert inv.buyer_cr_number == "1010101010"
+
+
+def test_no_buyer_cr_number_without_one(user):
+    inv = invoice_with_lines(customer=BusinessCustomerFactory())
+    issue(inv, user)
+    inv.refresh_from_db()
+    assert inv.buyer_cr_number == ""

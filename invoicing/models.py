@@ -80,6 +80,7 @@ class Invoice(models.Model):
     # Frozen at issue so later customer edits never change a legal document.
     buyer_name = models.CharField(max_length=150, blank=True, editable=False)
     buyer_vat_number = models.CharField(max_length=15, blank=True, editable=False)
+    buyer_cr_number = models.CharField(max_length=10, blank=True, editable=False)
     buyer_address = models.CharField(max_length=300, blank=True, editable=False)
 
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")

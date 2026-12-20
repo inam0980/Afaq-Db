@@ -279,4 +279,11 @@ MUTATIONS += [
      '"query": request.GET.copy().urlencode() if "page" not in request.GET else _without_page(request.GET),', '"query": "",'),
     ("Page links always shown", "invoicing/templates/invoicing/invoice_list.html",
      "{% if invoices.paginator.num_pages > 1 %}", "{% if True %}"),
+    # --- customer CR number on invoices --------------------------------------------------------------
+    ("Buyer CR not frozen at issue", "invoicing/services.py", "    inv.buyer_cr_number = customer.cr_number\n", ""),
+    ("Issued invoice prints the live customer CR", "invoicing/templates/invoicing/invoice_detail.html",
+     '{% if invoice.buyer_cr_number %}<dt>CR / س.ت</dt><dd class="mono">{{ invoice.buyer_cr_number }}</dd>{% endif %}',
+     '{% if invoice.customer.cr_number %}<dt>CR / س.ت</dt><dd class="mono">{{ invoice.customer.cr_number }}</dd>{% endif %}'),
+    ("Draft hides the customer CR", "invoicing/templates/invoicing/invoice_detail.html",
+     '{% if invoice.customer.cr_number %}<dt>CR / س.ت</dt>', '{% if False %}<dt>CR / س.ت</dt>'),
 ]

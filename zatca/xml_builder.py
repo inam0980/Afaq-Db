@@ -77,6 +77,8 @@ def _seller(root):
 def _buyer(root, invoice):
     customer = invoice.customer
     party = sub(sub(root, "cac:AccountingCustomerParty"), "cac:Party")
+    if invoice.buyer_cr_number:                           # other buyer ID (BT-46), before the address in UBL
+        sub(sub(party, "cac:PartyIdentification"), "cbc:ID", invoice.buyer_cr_number, schemeID="CRN")
     _address(party, customer.street, customer.building_number, customer.district, customer.city,
              customer.postal_code)
     if invoice.buyer_vat_number:

@@ -10,6 +10,8 @@ _VAT_NUMBER_RE = re.compile(r"^3\d{13}3$")
 # Saudi National Address: 5-digit postal code, 4-digit building number.
 _POSTAL_CODE_RE = re.compile(r"^\d{5}$")
 _BUILDING_NUMBER_RE = re.compile(r"^\d{4}$")
+# Commercial registration (CR / unified number): 10 digits.
+_CR_NUMBER_RE = re.compile(r"^\d{10}$")
 
 
 def validate_saudi_vat_number(value: str) -> None:
@@ -28,3 +30,8 @@ def validate_postal_code(value: str) -> None:
 def validate_building_number(value: str) -> None:
     if not _BUILDING_NUMBER_RE.match(value or ""):
         raise ValidationError(_("Building number must be 4 digits."), code="invalid_building_number")
+
+
+def validate_cr_number(value: str) -> None:
+    if not _CR_NUMBER_RE.match(value or ""):
+        raise ValidationError(_("A commercial registration (CR) number has 10 digits."), code="invalid_cr_number")

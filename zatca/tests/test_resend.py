@@ -59,11 +59,13 @@ def test_the_rejected_attempt_is_kept(live):
 
 def test_corrected_customer_details_are_used(live):
     doc = rejected(live)
-    Customer.objects.filter(pk=doc.invoice.customer_id).update(street="Corrected Street", building_number="5678")
+    Customer.objects.filter(pk=doc.invoice.customer_id).update(street="Corrected Street", building_number="5678",
+                                                               cr_number="1010101010")
     doc = services.resend(doc)
     doc.invoice.refresh_from_db()
     assert "5678 Corrected Street" in doc.invoice.buyer_address
     assert "Corrected Street" in doc.xml and "5678" in doc.xml
+    assert doc.invoice.buyer_cr_number == "1010101010" and 'schemeID="CRN">1010101010<' in doc.xml
     change = doc.invoice.history.first()                       # the correction is in the invoice's audit trail
     assert change.history_change_reason == "Buyer details corrected after a ZATCA rejection"
     assert "5678 Corrected Street" in change.buyer_address

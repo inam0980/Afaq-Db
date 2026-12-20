@@ -35,4 +35,18 @@ MUTATIONS = [
     ("Customer page hides jobs", V,
      'jobs = customer.jobs.order_by("-created_at")[:50] if request.user.has_perm("jobs.view_job") else []',
      "jobs = []"),
+    # --- customer CR number -----------------------------------------------------------------------
+    ("CR: any length", "core/validators.py", '_CR_NUMBER_RE = re.compile(r"^\\d{10}$")', '_CR_NUMBER_RE = re.compile(r"^\\d{3,11}$")'),
+    ("CR: letters allowed", "core/validators.py", '_CR_NUMBER_RE = re.compile(r"^\\d{10}$")', '_CR_NUMBER_RE = re.compile(r"^\\w{10}$")'),
+    ("CR: not validated", "customers/models.py",
+     "max_length=10, blank=True, validators=[validate_cr_number],", "max_length=10, blank=True,"),
+    ("CR: individuals allowed", "customers/models.py",
+     "        if self.cr_number and self.kind == self.Kind.INDIVIDUAL:", "        if False:"),
+    ("CR: not searchable", "customers/models.py", "                | Q(cr_number__icontains=term)\n", ""),
+    ("CR: not on the form", "customers/forms.py", '"vat_number", "cr_number",\n            "building_number"',
+     '"vat_number",\n            "building_number"'),
+    ("CR: not in a form section", "customers/forms.py", '"vat_number", "cr_number",\n                                    "is_active"',
+     '"vat_number",\n                                    "is_active"'),
+    ("CR: not shown on the customer", "customers/templates/customers/customer_detail.html",
+     '{% if customer.cr_number %}<span class="mono">CR', '{% if False %}<span class="mono">CR'),
 ]

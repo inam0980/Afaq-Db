@@ -63,9 +63,11 @@
       <dd><strong>{% if invoice.is_draft %}{{ invoice.customer.name }}{% else %}{{ invoice.buyer_name }}{% endif %}</strong></dd>
       {% if invoice.is_draft %}
         {% if invoice.customer.vat_number %}<dt>VAT No. / الرقم الضريبي</dt><dd class="mono">{{ invoice.customer.vat_number }}</dd>{% endif %}
+        {% if invoice.customer.cr_number %}<dt>CR / س.ت</dt><dd class="mono">{{ invoice.customer.cr_number }}</dd>{% endif %}
         {% if invoice.customer.address_line %}<dt>Address / العنوان</dt><dd>{{ invoice.customer.address_line }}</dd>{% endif %}
       {% else %}
         {% if invoice.buyer_vat_number %}<dt>VAT No. / الرقم الضريبي</dt><dd class="mono">{{ invoice.buyer_vat_number }}</dd>{% endif %}
+        {% if invoice.buyer_cr_number %}<dt>CR / س.ت</dt><dd class="mono">{{ invoice.buyer_cr_number }}</dd>{% endif %}
         {% if invoice.buyer_address %}<dt>Address / العنوان</dt><dd>{{ invoice.buyer_address }}</dd>{% endif %}
       {% endif %}
     </dl>

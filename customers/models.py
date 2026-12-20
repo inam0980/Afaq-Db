@@ -5,7 +5,9 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from simple_history.models import HistoricalRecords
 
-from core.validators import validate_building_number, validate_postal_code, validate_saudi_vat_number
+from core.validators import (
+    validate_building_number, validate_cr_number, validate_postal_code, validate_saudi_vat_number,
+)
 from hr.validators import validate_saudi_mobile
 
 # Needed on a B2B (standard) ZATCA tax invoice for a VAT-registered buyer.
@@ -24,6 +26,7 @@ class CustomerQuerySet(models.QuerySet):
                 | Q(name_ar__icontains=term)
                 | Q(mobile__icontains=term)
                 | Q(vat_number__icontains=term)
+                | Q(cr_number__icontains=term)
             )
         return qs
 
@@ -40,6 +43,10 @@ class Customer(models.Model):
     email = models.EmailField(_("email"), blank=True)
     vat_number = models.CharField(
         _("VAT number"), max_length=15, blank=True, validators=[validate_saudi_vat_number]
+    )
+    cr_number = models.CharField(
+        _("CR number"), max_length=10, blank=True, validators=[validate_cr_number],
+        help_text=_("Commercial registration of a business customer; printed on its invoices."),
     )
 
     # Saudi National Address
@@ -89,6 +96,8 @@ class Customer(models.Model):
         errors = {}
         if self.vat_number and self.kind == self.Kind.INDIVIDUAL:
             errors["vat_number"] = _("Only business customers have a VAT number.")
+        if self.cr_number and self.kind == self.Kind.INDIVIDUAL:
+            errors["cr_number"] = _("Only business customers have a CR number.")
         if self.vat_number and self.kind == self.Kind.BUSINESS:
             for field in B2B_ADDRESS_FIELDS:
                 if not getattr(self, field):

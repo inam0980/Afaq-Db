@@ -316,7 +316,8 @@ def _sign_again(doc: ZatcaDocument) -> ZatcaDocument:
     customer.full_clean()                 # the usual cause of a rejection: the buyer's address or VAT number
     inv.buyer_name, inv.buyer_vat_number, inv.buyer_address = (customer.name, customer.vat_number,
                                                                customer.address_line)
-    bulk_update_with_history([inv], Invoice, ["buyer_name", "buyer_vat_number", "buyer_address"],
+    inv.buyer_cr_number = customer.cr_number
+    bulk_update_with_history([inv], Invoice, ["buyer_name", "buyer_vat_number", "buyer_cr_number", "buyer_address"],
                              default_change_reason="Buyer details corrected after a ZATCA rejection")
     ZatcaRejection.objects.create(
         document=doc, egs=doc.egs, uuid=doc.uuid, icv=doc.icv, previous_hash=doc.previous_hash,
