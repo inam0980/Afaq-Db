@@ -9,7 +9,7 @@
       </tr></thead>
       <tbody>
         {% for row in services %}
-        <tr><td>{{ row.get_service_type_display }}</td><td>{{ row.start_date|date:"Y-m-d" }}</td><td class="num">{{ row.visits }}</td></tr>
+        <tr><td>{{ row.service_type.name_en }}<br><span dir="rtl">{{ row.service_type.name_ar }}</span></td><td>{{ row.start_date|date:"Y-m-d" }}</td><td class="num">{{ row.visits }}</td></tr>
         {% endfor %}
       </tbody>
     </table>

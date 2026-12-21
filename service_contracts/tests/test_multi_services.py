@@ -7,7 +7,6 @@ from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 from customers.tests.factories import BusinessCustomerFactory
-from jobs.models import Job
 from service_contracts import services
 from service_contracts.models import ServiceContract, Visit
 from service_contracts.tests.factories import ServiceContractFactory, contract_with
@@ -48,7 +47,7 @@ def new_contract(customer, services_rows, **overrides):
 def by_service(contract):
     plan = {}
     for visit in contract.visits.all():
-        plan.setdefault(visit.service_type, []).append(visit.planned_date)
+        plan.setdefault(visit.service_type_id, []).append(visit.planned_date)
     return plan
 
 
@@ -133,7 +132,7 @@ def test_a_visit_becomes_a_job_of_its_own_service(admin_user):
     services.plan_service(contract, "electrical", Day(2027, 1, 1), 1)
     services.plan_service(contract, "plumbing", Day(2027, 1, 1), 1)
     jobs = [services.create_job(visit, admin_user) for visit in contract.visits.order_by("pk")]
-    assert [job.service_type for job in jobs] == [Job.ServiceType.ELECTRICAL, Job.ServiceType.PLUMBING]
+    assert [job.service_type_id for job in jobs] == ["electrical", "plumbing"]
 
 
 def test_the_page_lists_each_service(staff):
@@ -206,9 +205,9 @@ def test_extend_form_offers_the_services(staff):
 def test_visit_keeps_its_service_in_the_history():
     contract = contract_with(visits=1)
     visit = contract.visits.get()
-    visit.service_type = "painting"
+    visit.service_type_id = "painting"
     visit.save()
-    assert [h.service_type for h in Visit.history.filter(id=visit.pk)] == ["painting", "ac"]
+    assert [h.service_type_id for h in Visit.history.filter(id=visit.pk)] == ["painting", "ac"]
 
 
 def test_visit_list_shows_the_service(staff):
@@ -237,7 +236,7 @@ def test_a_row_offered_by_the_page_counts_when_left_as_it_is():
     rows_ = ServiceRowFormSet(rows("services", [service("plumbing", "2027-02-01", "4")]), prefix="services",
                               initial=[offered])
     assert rows_.is_valid()
-    assert [f.cleaned_data["service_type"] for f in rows_.kept()] == ["plumbing"]
+    assert [f.cleaned_data["service_type"].code for f in rows_.kept()] == ["plumbing"]
 
 
 def test_the_page_script_runs_the_service_rows():
@@ -245,3 +244,74 @@ def test_the_page_script_runs_the_service_rows():
     from pathlib import Path
     js = (Path(__file__).resolve().parents[2] / "static/js/contract-form.js").read_text(encoding="utf-8")
     assert 'for (const services of document.querySelectorAll("[data-formset=services]")) rowSet(services' in js
+
+
+# --- services the users keep (Lists page) -------------------------------------------------------
+
+def hide(code):
+    from jobs.models import ServiceType
+    ServiceType.objects.filter(code=code).update(is_active=False)
+
+
+def test_extra_visits_need_a_service_when_there_is_none_yet():
+    contract = ServiceContractFactory(start_date=Day(2027, 1, 1))
+    with pytest.raises(ValidationError, match="service of the extra visits"):
+        services.extend(contract, months=6, visits=2)
+    services.extend(contract, months=6)                      # no visits: no service needed
+    assert contract.visits.count() == 0
+
+
+def test_a_new_service_from_the_list_can_be_planned(staff):
+    from jobs.models import ServiceType
+    ServiceType.objects.create(name_en="Pest control", name_ar="مكافحة الحشرات")
+    response = staff.post(CREATE, new_contract(BusinessCustomerFactory(), [service("pest-control", "2027-01-01", "2")]))
+    assert response.status_code == 302
+    assert len(by_service(ServiceContract.objects.get())["pest-control"]) == 2
+
+
+def test_a_hidden_service_is_not_offered_on_a_new_contract(staff):
+    hide("painting")
+    response = staff.post(CREATE, new_contract(BusinessCustomerFactory(), [service("painting", "2027-01-01", "2")]))
+    assert response.status_code == 200 and not ServiceContract.objects.exists()
+    assert "painting" not in [str(v) for v, _ in staff.get(CREATE).context["services"].empty_form.fields["service_type"].choices]
+
+
+def test_a_row_offered_with_a_hidden_service_is_still_accepted():
+    """A quotation made before the service was hidden still becomes its contract."""
+    from service_contracts.forms import ServiceRowFormSet
+    hide("painting")
+    offered = {"service_type": "painting", "start_date": Day(2027, 2, 1), "visits": 2}
+    rows_ = ServiceRowFormSet(rows("services", [service("painting", "2027-02-01", "2")], 1), prefix="services",
+                              initial=[offered])
+    assert rows_.is_valid(), rows_.errors
+
+
+def test_visits_of_a_hidden_service_can_still_be_edited(staff):
+    contract = contract_with(visits=2, payments=("500",), start_date=Day(2027, 1, 1), service_type="painting")
+    hide("painting")
+    data = {"customer": contract.customer_id, "title": contract.title, "start_date": "2027-01-01",
+            "duration_months": "12", "total": "500", "site_address": "", "notes": "x"}
+    visits = [{"id": v.pk, "planned_date": v.planned_date.isoformat(), "note": "gate 3", "service_type": "painting"}
+              for v in contract.visits.all()]
+    response = staff.post(url("update", contract), data
+                          | rows("payments", [{"id": contract.payments.get().pk, "due_date": "2027-01-01",
+                                               "amount": "500"}], 1)
+                          | rows("visits", visits, 2) | rows("services", []))
+    assert response.status_code == 302
+    assert set(contract.visits.values_list("note", flat=True)) == {"gate 3"}
+
+
+def test_a_hidden_service_is_not_offered_for_extra_visits(staff):
+    contract = contract_with(visits=1, payments=("500",))
+    hide("painting")
+    form = staff.get(contract.get_absolute_url()).context["extend_form"]
+    assert "painting" not in [str(v) for v, _ in form.fields["service_type"].choices]
+
+
+def test_a_visit_row_offers_only_active_services_and_its_own(staff):
+    contract = contract_with(visits=1, payments=("500",), service_type="painting")
+    hide("painting")
+    hide("carpentry")
+    form = staff.get(url("update", contract)).context["visits"].forms[0]
+    codes = [str(v) for v, _ in form.fields["service_type"].choices]
+    assert "painting" in codes and "carpentry" not in codes

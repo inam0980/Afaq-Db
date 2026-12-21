@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{{ kind.title }} · Afaq ERP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{% url 'core:lists' %}#{{ kind.slug }}">{% icon "arrow-left" 16 %}{{ kind.title }}</a>
+    <h1>{% if row %}{% translate "Edit" %}: {{ row.name_en }}{% else %}{{ kind.new_title }}{% endif %}</h1>
+  </div>
+</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+  <section class="card form-section">
+    <h2>{% icon kind.icon %} {{ kind.title }}</h2>
+    <div class="form-grid">
+      {% for field in form %}
+        <label class="field{% if field.errors %} has-error{% endif %}">
+          <span>{{ field.label }}{% if field.field.required %} <em class="req">*</em>{% endif %}</span>
+          {{ field }}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+        </label>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="form-actions">
+    <a href="{% url 'core:lists' %}#{{ kind.slug }}" class="btn btn-ghost">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn">{% icon "check-circle" %}{% translate "Save" %}</button>
+  </div>
+</form>
+{% endblock %}

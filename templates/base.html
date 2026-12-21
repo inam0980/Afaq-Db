@@ -72,11 +72,14 @@
       <a href="{% url 'expenses:list' %}" {% if nav_section == "expenses" %}aria-current="page"{% endif %}>{% icon "receipt" %}<span>{% translate "Expenses" %}</span></a>
       {% endif %}
 
-      {% if user.is_staff or perms.hr.add_employee or perms.customers.add_customer or perms.payroll.add_salarystructure %}
+      {% if user.is_staff or perms.hr.add_employee or perms.customers.add_customer or perms.payroll.add_salarystructure or perms.jobs.add_servicetype or perms.jobs.change_servicetype or perms.expenses.add_expensecategory or perms.expenses.change_expensecategory or perms.hr.add_department or perms.hr.change_department %}
       <div class="nav-label">{% translate "System" %}</div>
       {% endif %}
       {% if perms.hr.add_employee or perms.customers.add_customer or perms.payroll.add_salarystructure %}
       <a href="{% url 'dataimport:index' %}" {% if nav_section == "import" %}aria-current="page"{% endif %}>{% icon "upload" %}<span>{% translate "Data import" %}</span></a>
+      {% endif %}
+      {% if perms.jobs.add_servicetype or perms.jobs.change_servicetype or perms.expenses.add_expensecategory or perms.expenses.change_expensecategory or perms.hr.add_department or perms.hr.change_department %}
+      <a href="{% url 'core:lists' %}" {% if nav_section == "lists" %}aria-current="page"{% endif %}>{% icon "list" %}<span>{% translate "Lists" %}</span></a>
       {% endif %}
       {% if user.is_staff %}
       <a href="{% url 'admin:index' %}">{% icon "sliders" %}<span>{% translate "Admin" %}</span></a>

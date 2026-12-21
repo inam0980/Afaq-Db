@@ -68,7 +68,7 @@
     {% for job in jobs %}
       <tr>
         <td><a class="person-name" href="{{ job.get_absolute_url }}">{{ job.title }}</a><div class="muted">{{ job.number }}</div></td>
-        <td>{{ job.get_service_type_display }}</td>
+        <td>{{ job.service_type }}</td>
         <td>{{ job.created_at|date:"Y-m-d" }}</td>
         <td><span class="badge badge-{{ job.status }}">{{ job.get_status_display }}</span></td>
       </tr>

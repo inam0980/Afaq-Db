@@ -43,7 +43,7 @@
       <tr>
         <td><a class="person-name" href="{{ job.get_absolute_url }}">{{ job.title }}</a>{% if job.priority == "urgent" %} <span class="badge badge-expired">{% icon "alert" 12 %}{% translate "Urgent" %}</span>{% endif %}<div class="muted">{{ job.number }}</div></td>
         <td>{{ job.customer }}</td>
-        <td>{{ job.get_service_type_display }}</td>
+        <td>{{ job.service_type }}</td>
         <td><div class="avatar-stack">{% for t in job.technicians.all %}<span class="avatar avatar-sm" title="{{ t.full_name }}">{{ t.full_name|initials }}</span>{% empty %}<span class="muted">—</span>{% endfor %}</div></td>
         <td>{{ job.scheduled_date|default:"—" }}</td>
         <td><span class="badge badge-{{ job.status }}">{{ job.get_status_display }}</span></td>

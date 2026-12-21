@@ -6,10 +6,24 @@ from django.utils.translation import gettext_lazy as _
 from customers.models import Customer
 from hr.forms import DateInput
 from hr.models import Employee
-from jobs.models import Job
+from jobs.models import Job, ServiceType
 
 
-class JobForm(forms.ModelForm):
+class ServiceChoiceMixin:
+    """Forms with a service offer the active services, plus the one already on the record (hidden since)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = getattr(getattr(self, "instance", None), "service_type_id", None) or self.initial.get("service_type")
+        self.fields["service_type"].queryset = ServiceType.objects.usable(current)
+
+
+def service_field(label, **kwargs):
+    """A service picker for plain forms; the posted value is the service's code."""
+    return forms.ModelChoiceField(label=label, queryset=ServiceType.objects.usable(), to_field_name="code", **kwargs)
+
+
+class JobForm(ServiceChoiceMixin, forms.ModelForm):
     class Meta:
         model = Job
         fields = [

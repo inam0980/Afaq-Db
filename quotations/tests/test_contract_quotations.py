@@ -67,7 +67,7 @@ def test_contract_quotation_with_the_sketch(staff):
         service("cleaning", "2027-05-04", "8", DELETE="on")]))
     quotation = Quotation.objects.get()
     assert response.status_code == 302 and quotation.kind == Quotation.Kind.CONTRACT
-    assert [(s.service_type, s.start_date, s.visits) for s in quotation.services.all()] == [
+    assert [(s.service_type_id, s.start_date, s.visits) for s in quotation.services.all()] == [
         ("plumbing", dt.date(2027, 2, 1), 4), ("electrical", dt.date(2027, 4, 2), 6)]
     assert quotation.total == D("13800.00") and quotation.duration_months == 12
 
@@ -134,7 +134,7 @@ def test_edit_keeps_and_changes_the_rows(staff):
              "vat_rate": "15"}], 1)
     data |= {"services-INITIAL_FORMS": 1}
     assert staff.post(url("update", quotation), data).status_code == 302
-    assert [(s.service_type, s.visits) for s in quotation.services.all()] == [("plumbing", 2), ("cleaning", 1)]
+    assert [(s.service_type_id, s.visits) for s in quotation.services.all()] == [("plumbing", 2), ("cleaning", 1)]
 
 
 def test_form_offers_the_kind_and_a_services_table(staff):
@@ -196,7 +196,7 @@ def test_saved_contract_has_the_quoted_services(staff):
     contract = ServiceContract.objects.get()
     quotation.refresh_from_db()
     assert response.url == contract.get_absolute_url() and quotation.contract == contract
-    assert {v.service_type for v in contract.visits.all()} == {"plumbing"} and contract.visits.count() == 4
+    assert {v.service_type_id for v in contract.visits.all()} == {"plumbing"} and contract.visits.count() == 4
 
 
 # --- found by the break check -------------------------------------------------------------------
@@ -206,7 +206,7 @@ def test_a_removed_row_does_not_move_the_period(staff):
     response = staff.post(CREATE, payload(BusinessCustomerFactory(), [
         service("plumbing", "2025-01-01", "4", DELETE="on"), service("electrical", "2027-06-01", "6")]))
     assert response.status_code == 302
-    assert [s.service_type for s in Quotation.objects.get().services.all()] == ["electrical"]
+    assert [s.service_type_id for s in Quotation.objects.get().services.all()] == ["electrical"]
 
 
 def test_an_added_row_left_blank_is_an_error(staff):
@@ -230,3 +230,32 @@ def test_printed_services_show_their_visits(staff):
     quotation = contract_quotation(services_rows=[("plumbing", dt.date(2027, 2, 1), 7)])
     html = staff.get(quotation.get_absolute_url()).content.decode()
     assert '<td class="num">7</td>' in html
+
+
+# --- services the users keep (Lists page) -------------------------------------------------------
+
+def test_a_contract_quotation_keeps_no_single_service(staff):
+    """The single-service box is hidden for a contract quotation; a value left in it is not kept."""
+    response = staff.post(CREATE, payload(BusinessCustomerFactory(), [service("plumbing", "2027-02-01", "4")],
+                                          service_type="ac"))
+    assert response.status_code == 302 and Quotation.objects.get().service_type is None
+
+
+def test_printed_services_have_both_names(staff):
+    html = staff.get(contract_quotation().get_absolute_url()).content.decode()
+    assert "Plumbing" in html and "السباكة" in html
+
+
+def test_a_quoted_service_hidden_since_stays_on_the_edit_form(staff):
+    from jobs.models import ServiceType
+    quotation = contract_quotation(services_rows=[("painting", dt.date(2027, 2, 1), 2)])
+    ServiceType.objects.filter(code="painting").update(is_active=False)
+    form = staff.get(url("update", quotation)).context["services"].forms[0]
+    assert "painting" in [str(v) for v, _ in form.fields["service_type"].choices]
+
+
+def test_a_hidden_service_is_not_offered_on_a_new_service_row(staff):
+    from jobs.models import ServiceType
+    ServiceType.objects.filter(code="carpentry").update(is_active=False)
+    empty = staff.get(CREATE).context["services"].empty_form
+    assert "carpentry" not in [str(v) for v, _ in empty.fields["service_type"].choices]

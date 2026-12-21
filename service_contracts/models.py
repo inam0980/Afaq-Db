@@ -19,7 +19,7 @@ from simple_history.models import HistoricalRecords
 from core.money import money
 from customers.models import Customer
 from invoicing.models import Invoice
-from jobs.models import Job
+from jobs.models import Job, ServiceType
 from service_contracts.periods import period_end
 
 CONTRACT_NO_SEQUENCE = "service_contracts_contract_no_seq"
@@ -145,9 +145,9 @@ class ServiceContract(models.Model):
     def service_plan(self) -> list[dict]:
         """Each service with its first visit, number of visits and how many are done, in date order."""
         plan = {}
-        for visit in self.visits.all():
-            row = plan.setdefault(visit.service_type, {
-                "service_type": visit.service_type, "label": visit.get_service_type_display(),
+        for visit in self.visits.select_related("service_type"):
+            row = plan.setdefault(visit.service_type_id, {
+                "service_type": visit.service_type_id, "label": str(visit.service_type),
                 "first": visit.planned_date, "count": 0, "done": 0})
             row["count"] += 1
             row["done"] += visit.status == Visit.Status.COMPLETED
@@ -158,9 +158,10 @@ class ServiceContract(models.Model):
         return ", ".join(row["label"] for row in self.service_plan())
 
     @property
-    def first_service_type(self) -> str:
+    def first_service_type(self) -> str | None:
+        """The code of the first visit's service; None before any visit."""
         first = self.visits.first()
-        return first.service_type if first else Job.ServiceType.OTHER
+        return first.service_type_id if first else None
 
     @property
     def visit_counts(self) -> dict:
@@ -196,7 +197,9 @@ class Visit(models.Model):
         COMPLETED = "completed", _("Completed")
 
     contract = models.ForeignKey(ServiceContract, on_delete=models.CASCADE, related_name="visits")
-    service_type = models.CharField(_("service"), max_length=20, choices=Job.ServiceType.choices)
+    service_type = models.ForeignKey(
+        ServiceType, to_field="code", db_column="service_type", on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("service"))
     planned_date = models.DateField(_("planned date"))
     note = models.CharField(_("note"), max_length=200, blank=True)
     job = models.OneToOneField(

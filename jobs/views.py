@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 from hr.models import Employee
 from jobs import costing
 from jobs.forms import JobForm, LabourForm, MaterialForm
-from jobs.models import Job, JobMaterial, LabourEntry
+from jobs.models import Job, JobMaterial, LabourEntry, ServiceType
 from jobs.services import change_status
 
 _MONTH_RE = re.compile(r"^(\d{4})-(\d{2})$")
@@ -20,7 +20,7 @@ _MONTH_RE = re.compile(r"^(\d{4})-(\d{2})$")
 @login_required
 @permission_required("jobs.view_job", raise_exception=True)
 def job_list(request):
-    qs = Job.objects.select_related("customer").prefetch_related("technicians")
+    qs = Job.objects.select_related("customer", "service_type").prefetch_related("technicians")
     f = {k: request.GET.get(k, "") for k in ("status", "service", "priority", "technician", "q")}
 
     if f["status"] == "all":
@@ -29,7 +29,7 @@ def job_list(request):
         qs = qs.filter(status=f["status"])
     else:
         qs = qs.open()
-    if f["service"] in Job.ServiceType.values:
+    if f["service"] and ServiceType.objects.filter(code=f["service"]).exists():
         qs = qs.filter(service_type=f["service"])
     if f["priority"] in Job.Priority.values:
         qs = qs.filter(priority=f["priority"])
@@ -44,7 +44,7 @@ def job_list(request):
             "jobs": qs.distinct(),
             "f": f,
             "statuses": Job.Status.choices,
-            "services": Job.ServiceType.choices,
+            "services": [(s.code, str(s)) for s in ServiceType.objects.all()],
             "technicians": Employee.objects.active().order_by("first_name"),
         },
     )

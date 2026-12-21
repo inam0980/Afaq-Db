@@ -124,7 +124,7 @@ def create_from_job(job: Job, user) -> Invoice:
     )
     InvoiceLine.objects.create(
         invoice=invoice,
-        description=f"{job.get_service_type_display()}: {job.title} ({job.number})",
+        description=f"{job.service_type}: {job.title} ({job.number})",
         unit=InvoiceLine.Unit.SRV,
         quantity=Decimal("1"),
         unit_price=job.quoted_amount,

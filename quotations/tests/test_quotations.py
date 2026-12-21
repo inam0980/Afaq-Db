@@ -165,7 +165,7 @@ def test_revising_opens_the_quotation_again():
 def test_becomes_a_job_with_the_price(admin_user):
     quotation = accepted("600", "50", title="Tower AC", site_address="Gate 3")
     job = services.create_job(quotation, admin_user)
-    assert (job.customer, job.title, job.service_type, job.site_address, job.quoted_amount, job.created_by) == (
+    assert (job.customer, job.title, job.service_type_id, job.site_address, job.quoted_amount, job.created_by) == (
         quotation.customer, "Tower AC", "ac", "Gate 3", D("650.00"), admin_user)
     assert quotation.number in job.description and quotation.lines.first().description in job.description
     quotation.refresh_from_db()

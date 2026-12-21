@@ -12,7 +12,7 @@ This file is for the next developer, or the next chat, so work can continue with
 
 | Area | State |
 |---|---|
-| All modules below | Built with TDD. About 1,550 tests, ~99% coverage. Every module is mutation-checked ("break check") |
+| All modules below | Built with TDD. About 1,600 tests, ~99% coverage. Every module is mutation-checked ("break check") |
 | ZATCA Phase 2 | Signing, XML, QR, onboarding, reporting and clearance. Sending on issue, B2B clearance hold, correct-and-resend for rejections, go-live checklist. Verified on ZATCA **Simulation**, then onboarded in **production** |
 | ZATCA production | **Live since 17 Dec 2026.** `zatca_unit --check` reports "Ready for ZATCA production". Every issued invoice on the server is sent to ZATCA. The first real invoice is planned for the following Sunday. Steps and operations: [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) |
 | Deployment | Installed on the client's Windows Server 2022 VM with `deploy/windows/install.ps1`. Waitress serves the app on port 8000 and starts at boot. Updated with `update.ps1`, which takes a backup first. Office PCs use it over the LAN |
@@ -38,14 +38,14 @@ This file is for the next developer, or the next chat, so work can continue with
 
 | App | What it does |
 |---|---|
-| `core` | Dashboard, sidebar and layout, money helpers, validators, health check (`/health/`), `seed_demo` command, `serve` command (Waitress) |
+| `core` | Dashboard, sidebar and layout, money helpers, validators, health check (`/health/`), **Lists** page (services, expense categories, departments: add, rename, hide), `seed_demo` command, `serve` command (Waitress) |
 | `hr` | Employees: personal and iqama data, documents, contract terms, salary components |
 | `payroll` | Monthly payroll runs and payslips, GOSI (rates seeded by migration), end-of-service benefit (EOSB), approval flow, payslip print |
 | `leave` | Leave types (seeded), requests and approvals. Unpaid leave and sick-leave pay tiers feed payroll. Weekends are excluded |
 | `loans` | Employee loans and advances. Repayments are deducted in payroll, capped at `LOAN_MAX_DEDUCTION_PERCENT` (Labour Law Art. 92) |
 | `expenses` | Expenses with receipt uploads (private, permission-checked downloads), categories, link to jobs |
 | `customers` | Customers (B2B with VAT number and national address, or B2C). The **Arabic name is required** (invoices cannot be issued without it); the English name and mobile are optional. CR number, unified national number and secondary number. ZATCA takes one buyer ID: the CR number (`CRN`), else the unified number (`700`) |
-| `jobs` | Maintenance jobs, materials, labour, and job costing and profit |
+| `jobs` | Maintenance jobs, materials, labour, and job costing and profit. The services list (`ServiceType`, English + Arabic name) is kept by the users on the Lists page; jobs, visits and quotations store the service code |
 | `service_contracts` | Service contracts with customers: period (12 months by default), one or more services (each with its own first visit and number of visits, spread to the end of the contract), and a payment schedule that must add up to the total. A visit becomes a job, a payment becomes a **draft** invoice (a person issues it). Extend, renew, cancel. Not the same as `contracts` |
 | `quotations` | Prices offered before the work: same lines as an invoice, printed in Arabic and English. Draft → sent → accepted / rejected (or expired); Revise reopens it. A quotation is for a job/invoice or for a service contract (services table, duration). An accepted quotation becomes **one** job, service contract or draft invoice. Never sent to ZATCA |
 | `invoicing` | Tax invoices and simplified invoices (units, discount per line, amount before VAT per line, add/delete lines with live totals), credit notes, payments, customer statements, aging, VAT return, paginated list with a ZATCA status column |
@@ -79,7 +79,7 @@ venv\Scripts\python.exe manage.py runserver
 ## 5. Tests and the break check
 
 ```powershell
-venv\Scripts\python.exe -m pytest                       # full suite (about 1,550 tests)
+venv\Scripts\python.exe -m pytest                       # full suite (about 1,600 tests)
 venv\Scripts\python.exe -m pytest core/tests -q         # one app
 venv\Scripts\python.exe -u tools\break_check.py core zatca   # mutation check for apps
 ```
@@ -108,14 +108,14 @@ Mutation counts per app (December 2026):
 
 | App | Mutations |
 |---|---|
-| core | 124 |
+| core | 139 |
 | zatca | 206 |
 | invoicing | 149 |
-| service_contracts | 111 |
-| quotations | 88 |
+| service_contracts | 115 |
+| quotations | 91 |
 | contracts | 65 |
 | payroll | 59 |
-| jobs | 58 |
+| jobs | 68 |
 | dataimport | 51 |
 | leave | 48 |
 | expenses | 38 |
@@ -230,7 +230,7 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 
 **Features:**
 
-- After updating a server to this version: add the Arabic name to existing customers (no new invoice without it), and give the user groups the `service contract` and `quotation` permissions in Admin. The update migrations move each existing contract's service onto its visits; nothing to do by hand.
+- After updating a server to this version: add the Arabic name to existing customers (no new invoice without it), and give the user groups the `service contract` and `quotation` permissions in Admin. The update migrations move each existing contract's service onto its visits and turn the fixed services into the services list; nothing to do by hand. To let a group keep the lists, give it the add/change permissions of `service`, `expense category` and `department`.
 
 **Quality:**
 

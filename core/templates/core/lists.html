@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Lists" %} · Afaq ERP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Lists" %}</h1>
+    <p class="muted">{% translate "The choices offered on the forms. Add a row, rename it, or hide it when it is no longer used: old records keep it." %}</p>
+  </div>
+</div>
+{% for item in lists %}
+<section class="card card-flush" id="{{ item.kind.slug }}">
+  <div class="card-head pad">
+    <h2>{% icon item.kind.icon %} {{ item.kind.title }}</h2>
+    {% if item.can_add %}<a class="btn btn-secondary" href="{% url 'core:list_add' item.kind.slug %}">{% icon "plus" %}{% translate "Add" %}</a>{% endif %}
+  </div>
+  <p class="muted pad-x">{{ item.kind.help }}</p>
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr><th>{% translate "English name" %}</th><th>{% translate "Arabic name" %}</th>{% if item.kind.has_active %}<th>{% translate "Status" %}</th>{% endif %}<th></th></tr></thead>
+    <tbody>
+    {% for row in item.rows %}
+      <tr>
+        <td>{{ row.name_en }}</td>
+        <td><span dir="rtl">{{ row.name_ar|default:"—" }}</span></td>
+        {% if item.kind.has_active %}<td>{% if row.is_active %}<span class="badge badge-active">{% translate "Active" %}</span>{% else %}<span class="badge badge-cancelled">{% translate "Hidden" %}</span>{% endif %}</td>{% endif %}
+        <td class="num">{% if item.can_change %}<a href="{% url 'core:list_edit' item.kind.slug row.pk %}">{% icon "pencil" 14 %} {% translate "Edit" %}</a>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="muted">{% translate "Nothing yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

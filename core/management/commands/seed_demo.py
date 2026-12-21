@@ -417,7 +417,7 @@ class Command(BaseCommand):
                     self._job_costs(existing, coordinator)
                 continue
             job = Job.objects.create(
-                customer=customer, service_type=service, title=title, priority=priority,
+                customer=customer, service_type_id=service, title=title, priority=priority,
                 quoted_amount=D(quoted), created_by=coordinator,
                 scheduled_date=None if sched_days is None else self.today + dt.timedelta(days=sched_days),
             )

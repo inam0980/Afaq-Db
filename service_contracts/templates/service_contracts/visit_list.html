@@ -21,7 +21,7 @@
       {% for visit in visits %}
       <tr>
         <td>{{ visit.planned_date|date:"Y-m-d" }}{% if visit.note %}<div class="muted">{{ visit.note }}</div>{% endif %}</td>
-        <td>{{ visit.get_service_type_display }}</td>
+        <td>{{ visit.service_type }}</td>
         <td><a class="person-name" href="{{ visit.contract.get_absolute_url }}">{{ visit.contract.title }}</a><div class="muted">{{ visit.contract.number }}</div></td>
         <td>{{ visit.contract.customer }}</td>
         <td>{% if visit.job %}{% if perms.jobs.view_job %}<a href="{{ visit.job.get_absolute_url }}">{{ visit.job.number }}</a>{% else %}{{ visit.job.number }}{% endif %}{% else %}—{% endif %}</td>

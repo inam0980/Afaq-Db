@@ -5,14 +5,55 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import connection, models
 from django.db.models import Q
 from django.urls import reverse
+from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from simple_history.models import HistoricalRecords
 
+from core.codes import unique_code
 from core.money import money
 from customers.models import Customer
 from hr.models import Employee
 
 JOB_NO_SEQUENCE = "jobs_job_no_seq"
+
+
+class ServiceTypeQuerySet(models.QuerySet):
+    def usable(self, current=None):
+        """The services to offer on a form: the active ones, plus the one already chosen (hidden since)."""
+        shown = Q(is_active=True)
+        if current:
+            shown |= Q(code=current)
+        return self.filter(shown)
+
+
+class ServiceType(models.Model):
+    """A kind of work the company does (AC maintenance, plumbing ...). The users keep this list on the Lists
+    page. Jobs, visits and quotations store the code, which never changes; the names can."""
+
+    code = models.CharField(_("code"), max_length=20, unique=True, editable=False)
+    name_en = models.CharField(_("name (English)"), max_length=100, unique=True)
+    name_ar = models.CharField(_("name (Arabic)"), max_length=100)
+    is_active = models.BooleanField(
+        _("active"), default=True, help_text=_("A hidden service stays on old records but is not offered any more."))
+    position = models.PositiveSmallIntegerField(_("order in lists"), default=100, editable=False)
+
+    objects = ServiceTypeQuerySet.as_manager()
+    history = HistoricalRecords()
+
+    class Meta:
+        ordering = ["position", "name_en"]
+        verbose_name = _("service")
+        verbose_name_plural = _("services")
+
+    def __str__(self):
+        if (get_language() or "").startswith("ar") and self.name_ar:
+            return self.name_ar
+        return self.name_en
+
+    def save(self, *args, **kwargs):
+        if not self.code:
+            self.code = unique_code(ServiceType, self.name_en, fallback="service")
+        super().save(*args, **kwargs)
 
 
 class JobQuerySet(models.QuerySet):
@@ -40,15 +81,6 @@ class Job(models.Model):
         COMPLETED = "completed", _("Completed")
         CANCELLED = "cancelled", _("Cancelled")
 
-    class ServiceType(models.TextChoices):
-        AC = "ac", _("AC maintenance")
-        PLUMBING = "plumbing", _("Plumbing")
-        ELECTRICAL = "electrical", _("Electrical")
-        PAINTING = "painting", _("Painting")
-        CARPENTRY = "carpentry", _("Carpentry")
-        CLEANING = "cleaning", _("Cleaning")
-        OTHER = "other", _("Other")
-
     class Priority(models.TextChoices):
         NORMAL = "normal", _("Normal")
         URGENT = "urgent", _("Urgent")
@@ -67,7 +99,9 @@ class Job(models.Model):
     customer = models.ForeignKey(
         Customer, on_delete=models.PROTECT, related_name="jobs", verbose_name=_("customer")
     )
-    service_type = models.CharField(_("service"), max_length=20, choices=ServiceType.choices)
+    service_type = models.ForeignKey(
+        ServiceType, to_field="code", db_column="service_type", on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("service"))
     title = models.CharField(_("title"), max_length=150)
     description = models.TextField(_("description"), blank=True)
     site_address = models.CharField(

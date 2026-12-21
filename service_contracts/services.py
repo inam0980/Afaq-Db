@@ -32,14 +32,21 @@ def _position(item, siblings) -> str:
     return f"{keys.index(item.pk) + 1}/{len(keys)}"
 
 
-def plan_service(contract: ServiceContract, service_type: str, first: dt.date, count: int) -> None:
-    """`count` visits of one service, spread evenly from its first date to the end of the contract."""
+def _code(service) -> str | None:
+    """A service from a form (ServiceType) or from code (its code): the code."""
+    return getattr(service, "code", service) or None
+
+
+def plan_service(contract: ServiceContract, service_type, first: dt.date, count: int) -> None:
+    """`count` visits of one service (a ServiceType or its code), spread evenly from its first date to the
+    end of the contract."""
     if not contract.start_date <= first <= contract.end_date:
         raise ValidationError(_("This date is outside the contract period (%(start)s to %(end)s).")
                               % {"start": contract.start_date, "end": contract.end_date})
     months = max(whole_months(first, contract.end_date + ONE_DAY), 1)
     for day in spread(first, months, count):
-        Visit.objects.create(contract=contract, service_type=service_type, planned_date=min(day, contract.end_date))
+        Visit.objects.create(contract=contract, service_type_id=_code(service_type),
+                             planned_date=min(day, contract.end_date))
 
 
 # --- visits ---------------------------------------------------------------------------------
@@ -54,7 +61,7 @@ def create_job(visit: Visit, user) -> Job:
     suffix = f" ({position})"
     details = _("Visit %(position)s of service contract %(no)s.") % {"position": position, "no": contract.number}
     job = Job.objects.create(
-        customer=contract.customer, service_type=visit.service_type,
+        customer=contract.customer, service_type_id=visit.service_type_id,
         title=contract.title[:Job._meta.get_field("title").max_length - len(suffix)] + suffix,
         description="\n".join(p for p in (details, visit.note) if p), site_address=contract.site_address,
         scheduled_date=visit.planned_date, created_by=user,
@@ -117,7 +124,7 @@ def create_invoice(payment: ContractPayment, user) -> Invoice:
 
 @transaction.atomic
 def extend(contract: ServiceContract, *, months: int, visits: int = 0, amount: Decimal = ZERO,
-           due_date: dt.date | None = None, service_type: str = "") -> ServiceContract:
+           due_date: dt.date | None = None, service_type=None) -> ServiceContract:
     """Make the same contract longer, with more visits (of the first service unless another is given)
     and one more payment if agreed."""
     contract = _lock(contract)
@@ -128,13 +135,15 @@ def extend(contract: ServiceContract, *, months: int, visits: int = 0, amount: D
     if amount and not due_date:
         raise ValidationError(_("Give the due date of the extra payment."))
     added_from = add_months(contract.start_date, contract.duration_months)
-    service_type = service_type or contract.first_service_type
+    service_type = _code(service_type) or contract.first_service_type
+    if visits and not service_type:
+        raise ValidationError(_("Choose the service of the extra visits."))
     contract.duration_months += months
     contract.total += amount
     contract.full_clean()
     contract.save()
     for day in spread(added_from, months, visits):
-        Visit.objects.create(contract=contract, service_type=service_type, planned_date=day)
+        Visit.objects.create(contract=contract, service_type_id=service_type, planned_date=day)
     if amount:
         ContractPayment.objects.create(contract=contract, due_date=due_date, amount=amount)
     return contract

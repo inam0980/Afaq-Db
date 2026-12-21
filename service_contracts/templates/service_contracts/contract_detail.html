@@ -76,7 +76,7 @@
       <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ visit.planned_date|date:"Y-m-d" }}</td>
-        <td>{{ visit.get_service_type_display }}</td>
+        <td>{{ visit.service_type }}</td>
         <td>{{ visit.note|default:"—" }}</td>
         <td>{% if visit.job %}{% if perms.jobs.view_job %}<a href="{{ visit.job.get_absolute_url }}">{{ visit.job.number }}</a>{% else %}{{ visit.job.number }}{% endif %}{% else %}—{% endif %}</td>
         <td>{% include "service_contracts/_visit_status.html" %}</td>

@@ -6,11 +6,12 @@ from django.utils.translation import gettext_lazy as _
 from customers.models import Customer
 from hr.forms import DateInput
 from invoicing.forms import LineForm
+from jobs.forms import ServiceChoiceMixin
 from quotations.models import Quotation, QuotationLine, QuotationService
 from service_contracts.periods import period_end
 
 
-class QuotationForm(forms.ModelForm):
+class QuotationForm(ServiceChoiceMixin, forms.ModelForm):
     class Meta:
         model = Quotation
         fields = ["customer", "title", "kind", "service_type", "duration_months", "issue_date", "valid_until",
@@ -65,8 +66,12 @@ class BaseServiceFormSet(BaseInlineFormSet):
                                % {"start": start, "end": end})
 
 
+class QuotationServiceForm(ServiceChoiceMixin, forms.ModelForm):
+    pass
+
+
 QuotationServiceFormSet = inlineformset_factory(
-    Quotation, QuotationService, formset=BaseServiceFormSet, fields=["service_type", "start_date", "visits"],
+    Quotation, QuotationService, form=QuotationServiceForm, formset=BaseServiceFormSet, fields=["service_type", "start_date", "visits"],
     extra=0, can_delete=True, widgets={"start_date": DateInput()})
 
 QuotationLineFormSet = inlineformset_factory(

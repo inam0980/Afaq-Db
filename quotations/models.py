@@ -14,7 +14,7 @@ from simple_history.models import HistoricalRecords
 
 from customers.models import Customer
 from invoicing.models import ZERO, Invoice, PricedLine
-from jobs.models import Job
+from jobs.models import Job, ServiceType
 from service_contracts.models import MAX_MONTHS, MAX_VISITS, ServiceContract
 from service_contracts.periods import period_end
 
@@ -75,7 +75,9 @@ class Quotation(models.Model):
         Customer, on_delete=models.PROTECT, related_name="quotations", verbose_name=_("customer"))
     title = models.CharField(_("title"), max_length=150)
     kind = models.CharField(_("quotation for"), max_length=10, choices=Kind.choices, default=Kind.WORK)
-    service_type = models.CharField(_("service"), max_length=20, choices=Job.ServiceType.choices, blank=True)
+    service_type = models.ForeignKey(
+        ServiceType, to_field="code", db_column="service_type", on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("service"), null=True, blank=True)
     duration_months = models.PositiveSmallIntegerField(
         _("contract duration (months)"), null=True, blank=True, default=12,
         validators=[MinValueValidator(1), MaxValueValidator(MAX_MONTHS)])
@@ -163,7 +165,9 @@ class QuotationService(models.Model):
     """One service of a contract quotation: its first visit and the number of visits."""
 
     quotation = models.ForeignKey(Quotation, on_delete=models.CASCADE, related_name="services")
-    service_type = models.CharField(_("service"), max_length=20, choices=Job.ServiceType.choices)
+    service_type = models.ForeignKey(
+        ServiceType, to_field="code", db_column="service_type", on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("service"))
     start_date = models.DateField(_("first visit"))
     visits = models.PositiveSmallIntegerField(
         _("number of visits"), validators=[MinValueValidator(1), MaxValueValidator(MAX_VISITS)])
@@ -174,7 +178,7 @@ class QuotationService(models.Model):
         verbose_name_plural = _("quotation services")
 
     def __str__(self):
-        return f"{self.get_service_type_display()}: {self.visits}"
+        return f"{self.service_type}: {self.visits}"
 
 
 class QuotationLine(PricedLine):

@@ -57,7 +57,9 @@ def _edit(request, quotation, initial=None):
             quotation = form.save(commit=False)
             if is_new:
                 quotation.created_by = request.user
-            if not quotation.is_contract:
+            if quotation.is_contract:
+                quotation.service_type = None              # each row has its own
+            else:
                 quotation.duration_months = None
             quotation.save()
             lines.save()
@@ -151,10 +153,10 @@ def quotation_contract(request, pk):
         services.check_usable(quotation, standard_vat_only=True)
         start = quotation.contract_start or timezone.localdate()
         if quotation.is_contract:
-            planned = [{"service_type": s.service_type, "start_date": s.start_date, "visits": s.visits}
+            planned = [{"service_type": s.service_type_id, "start_date": s.start_date, "visits": s.visits}
                        for s in quotation.services.all()]
         else:
-            planned = [{"service_type": quotation.service_type, "start_date": start, "visits": 4}]
+            planned = [{"service_type": quotation.service_type_id, "start_date": start, "visits": 4}]
         return edit_contract(
             request, ServiceContract(),
             {"customer": quotation.customer_id, "title": quotation.title, "total": quotation.subtotal,
