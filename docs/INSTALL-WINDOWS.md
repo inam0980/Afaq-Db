@@ -90,6 +90,15 @@ Users can then open `http://<server IP>:8000/` from any office PC.
 | Manual backup | `venv\Scripts\python.exe manage.py backup` |
 | Install a new version | `powershell -ExecutionPolicy Bypass -File deploy\windows\update.ps1`. It takes a backup first and stops if the backup fails |
 
+**After installing a new version** (do it after office hours; the site is down for a minute or two):
+
+1. The script ends by listing the ZATCA units: unit 1 must still be **IN USE**.
+2. `dir "E:\Afaq ERP Backups"` shows today's backup.
+3. `venv\Scripts\python.exe manage.py showmigrations` shows no `[ ]`.
+4. `http://localhost:8000/health/` shows `"status": "ok"`. If not, read the end of `logs\web.log`.
+5. Open a few pages in the browser. **Never issue a test invoice**: every issued invoice is sent to ZATCA.
+6. New features may need permissions for the user groups in Admin (see the README, §9).
+
 **Copy the backups off this machine.** A backup that stays on the same server is lost along with it. That includes a VM whose host server fails, is stolen or is hit by ransomware. Copy `BACKUP_DIR` to a NAS, a USB disk or cloud storage every day.
 
 ## 5. Backup disk on the host's D: drive (Hyper-V)

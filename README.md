@@ -14,9 +14,20 @@ This file is for the next developer, or the next chat, so work can continue with
 |---|---|
 | All modules below | Built with TDD. About 1,600 tests, ~99% coverage. Every module is mutation-checked ("break check") |
 | ZATCA Phase 2 | Signing, XML, QR, onboarding, reporting and clearance. Sending on issue, B2B clearance hold, correct-and-resend for rejections, go-live checklist. Verified on ZATCA **Simulation**, then onboarded in **production** |
-| ZATCA production | **Live since 17 Dec 2026.** `zatca_unit --check` reports "Ready for ZATCA production". Every issued invoice on the server is sent to ZATCA. The first real invoice is planned for the following Sunday. Steps and operations: [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) |
+| ZATCA production | **Live since 17 Dec 2026.** `zatca_unit --check` reports "Ready for ZATCA production". Every issued invoice on the server is sent to ZATCA. The first real invoice had not been issued yet on 20 Dec 2026 (ICV 0). Steps and operations: [docs/ZATCA-GO-LIVE.md](docs/ZATCA-GO-LIVE.md) |
 | Deployment | Installed on the client's Windows Server 2022 VM with `deploy/windows/install.ps1`. Waitress serves the app on port 8000 and starts at boot. Updated with `update.ps1`, which takes a backup first. Office PCs use it over the LAN |
+| Server version | The server runs `7a0251b` (quotations), updated 20 Dec 2026. The commits below are pushed but **not yet on the server**: run `update.ps1` after office hours (§7) |
 | Branch | All work is on `feature/hr-payroll`. `main` is behind |
+
+**Recent changes (client requests, December 2026):**
+
+| Commit | Change |
+|---|---|
+| `e114aa7` | Customer Arabic name required; invoice units, discount per line, add/delete lines, live totals; `service_contracts` app |
+| `7a0251b` | `quotations` app: an accepted quotation becomes one job, service contract or draft invoice. Decimal point in Arabic |
+| `96a68b4` | Amount before VAT on each invoice and quotation line (form and print) |
+| `37ea156` | A service contract holds several services, each with its own first visit and number of visits. A quotation can be for a service contract; when accepted it fills the contract form |
+| `a87e1a5` | **Lists** page: users keep the services, expense categories and departments (add, rename, hide). Services are no longer fixed in the code. Units stay fixed, because each has a ZATCA unit code |
 
 ---
 
@@ -126,7 +137,7 @@ Mutation counts per app (December 2026):
 | customers | 30 |
 | tools | 8 |
 
-All are caught except two that have not been re-run. See §9.
+All are caught at their last run. In December 2026 `service_contracts`, `quotations`, `invoicing`, `jobs` and the new `core` mutations were re-run after the latest changes.
 
 ---
 
@@ -219,7 +230,8 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 
 **Deployment and operations:**
 
-- Backup disk: a second VHDX on the host's D: drive (`D:\Afaq ERP Backups`), seen in the VM as `E:` with `BACKUP_DIR=E:/Afaq ERP Backups` (docs/INSTALL-WINDOWS.md §5). Set up on 17 Dec 2026. Check that the nightly backups land on `E:`.
+- Backup disk: a second VHDX on the host's D: drive (`D:\Afaq ERP Backups`), seen in the VM as `E:` with `BACKUP_DIR=E:/Afaq ERP Backups` (docs/INSTALL-WINDOWS.md §5). Added on 21 Dec 2026. The next `update.ps1` writes the first backup there; then check that the nightly backups land on `E:` too.
+- Update the server to the latest commit (see the table in §1), after office hours, then follow the checks in docs/INSTALL-WINDOWS.md §4.
 - Ask the client's IT for a DHCP reservation for the VM's IP, so the office address does not change.
 - The VM locks itself after 5 minutes idle. Sign out or lock it after use; never shut it down.
 - Copy backups off the server (NAS, USB or cloud). D: is still the same physical machine.
@@ -230,6 +242,7 @@ Golden tests compare against the official SDK sample (`zatca/tests/test_sdk_comp
 
 **Features:**
 
+- Units (PCS, KG, LM ...) are still a fixed list. Making them editable needs a ZATCA unit code for each new unit; build it only if the client asks.
 - After updating a server to this version: add the Arabic name to existing customers (no new invoice without it), and give the user groups the `service contract` and `quotation` permissions in Admin. The update migrations move each existing contract's service onto its visits and turn the fixed services into the services list; nothing to do by hand. To let a group keep the lists, give it the add/change permissions of `service`, `expense category` and `department`.
 
 **Quality:**
@@ -262,6 +275,7 @@ deploy/windows/    install.ps1, start.ps1, update.ps1
 deploy/            Docker: nginx.conf, entrypoint.sh (+ Dockerfile, docker-compose.yml at root)
 docs/              INSTALL-WINDOWS.md, INSTALL.md
 tools/             i18n.py, ar_translations.py, break_check.py
+core/lists.py      Lists page (services, expense categories, departments); core/codes.py makes their codes
 company files/     PRIVATE client documents and handoff notes. Git-ignored, never commit
 zatca_sdk/         ZATCA Java SDK and manual. Git-ignored
 ```
