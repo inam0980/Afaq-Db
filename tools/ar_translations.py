@@ -1241,4 +1241,5 @@ AR = {
     'reject reason': 'سبب الرفض',
     'terms and notes': 'الشروط والملاحظات',
     'valid until': 'صالح حتى',
+    'Before VAT': 'قبل الضريبة',
 }

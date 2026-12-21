@@ -33,6 +33,7 @@
       row.hidden = isDeleted(row);
       if (row.hidden) continue;
       const t = lineTotals(...["quantity", "unit_price", "discount", "vat_rate"].map((n) => field(row, n).value));
+      row.querySelector("[data-line-net]").textContent = show(t.net);
       row.querySelector("[data-line-total]").textContent = show(t.total);
       for (const key in sums) sums[key] += t[key];
     }

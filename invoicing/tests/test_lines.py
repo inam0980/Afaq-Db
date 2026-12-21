@@ -140,6 +140,30 @@ def test_no_discount_column_without_a_discount(clerk):
     assert "VAT 15%" in html
 
 
+def _printed_rows(html):
+    table = html.split('<table class="table inv-lines">', 1)[1].split("</table>", 1)[0]
+    return table, [[cell.split(">", 1)[1].split("<", 1)[0].strip() for cell in row.split("<td")[1:]]
+                   for row in table.split("<tbody>", 1)[1].split("<tr>")[1:]]
+
+
+def test_each_printed_line_shows_its_amount_before_vat(clerk):
+    """The client asked for it: quantity x price less the discount, before VAT is added."""
+    inv = invoice_with_lines("1000", "200")
+    first = inv.lines.first()
+    first.unit, first.quantity, first.discount = "LM", D("2"), D("150")
+    first.save()
+    head, rows = _printed_rows(clerk.get(url("detail", inv)).content.decode())
+    assert "Before VAT" in head and "قبل الضريبة" in head
+    assert [row[1:] for row in rows] == [["LM", "2.00", "1000.00", "150.00", "1850.00", "15%", "277.50", "2127.50"],
+                                         ["PCS", "1.00", "200.00", "0.00", "200.00", "15%", "30.00", "230.00"]]
+
+
+def test_amount_before_vat_is_printed_without_a_discount_too(clerk):
+    head, rows = _printed_rows(clerk.get(url("detail", invoice_with_lines("1000"))).content.decode())
+    assert "Before VAT" in head and "الخصم" not in head
+    assert [row[1:] for row in rows] == [["PCS", "1.00", "1000.00", "1000.00", "15%", "150.00", "1150.00"]]
+
+
 def test_each_vat_rate_is_shown_separately(clerk):
     inv = invoice_with_lines()
     InvoiceLineFactory(invoice=inv, unit_price=D("50"), vat_rate=D("0"))
@@ -155,6 +179,16 @@ def test_form_has_add_and_remove_buttons_and_a_row_template(clerk):
     assert "js/invoice-lines.js" in html
     for total in ("net", "vat", "total"):
         assert f'data-sum="{total}"' in html
+
+
+def test_form_shows_each_line_before_vat_while_typing(clerk):
+    html = clerk.get(reverse("invoicing:create")).content.decode()
+    head = html.split('<table class="table line-table">', 1)[1].split("</thead>", 1)[0]
+    assert head.index("Discount (SAR)") < head.index("Before VAT") < head.index("Total incl. VAT")
+    row = html.split("<template data-line-template>", 1)[1].split("</template>", 1)[0]
+    assert row.index("lines-__prefix__-discount") < row.index("data-line-net") < row.index("data-line-total")
+    js = (ROOT / "static/js/invoice-lines.js").read_text(encoding="utf-8")
+    assert 'row.querySelector("[data-line-net]").textContent = show(t.net);' in js
 
 
 def test_many_lines_are_saved_at_once(clerk):

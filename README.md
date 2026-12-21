@@ -48,7 +48,7 @@ This file is for the next developer, or the next chat, so work can continue with
 | `jobs` | Maintenance jobs, materials, labour, and job costing and profit |
 | `service_contracts` | Service contracts with customers: period (12 months by default), any number of visits spread over it, and a payment schedule that must add up to the total. A visit becomes a job, a payment becomes a **draft** invoice (a person issues it). Extend, renew, cancel. Not the same as `contracts` |
 | `quotations` | Prices offered before the work: same lines as an invoice, printed in Arabic and English. Draft → sent → accepted / rejected (or expired); Revise reopens it. An accepted quotation becomes **one** job, service contract or draft invoice. Never sent to ZATCA |
-| `invoicing` | Tax invoices and simplified invoices (units, discount per line, add/delete lines with live totals), credit notes, payments, customer statements, aging, VAT return, paginated list with a ZATCA status column |
+| `invoicing` | Tax invoices and simplified invoices (units, discount per line, amount before VAT per line, add/delete lines with live totals), credit notes, payments, customer statements, aging, VAT return, paginated list with a ZATCA status column |
 | `zatca` | ZATCA Phase 2: UBL XML, hash chain (PIH/ICV), XAdES signing, Phase 2 QR, CSR, onboarding API client, compliance samples, reporting (B2C) and clearance (B2B), "pending to ZATCA" warning |
 | `contracts` | Bilingual (EN/AR) work contracts for employees or candidates. Flow: draft → pending → approved / rejected / cancelled. Clauses are frozen on approval. Includes Hijri dates, Excel export, attachments and a "PREVIEW COPY" watermark until approval |
 | `dataimport` | Excel/CSV import of employees, customers and salaries |
@@ -110,7 +110,7 @@ Mutation counts per app (December 2026):
 |---|---|
 | core | 124 |
 | zatca | 206 |
-| invoicing | 144 |
+| invoicing | 149 |
 | service_contracts | 81 |
 | quotations | 62 |
 | contracts | 65 |

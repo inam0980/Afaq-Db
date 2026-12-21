@@ -4,6 +4,7 @@
   <td class="num">{{ lf.quantity }}{% for e in lf.quantity.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
   <td class="num">{{ lf.unit_price }}{% for e in lf.unit_price.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
   <td class="num">{{ lf.discount }}{% for e in lf.discount.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
+  <td class="num" data-line-net>0.00</td>
   <td>{{ lf.vat_rate }}{% for e in lf.vat_rate.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
   <td class="num" data-line-total>0.00</td>
   <td><span hidden>{{ lf.DELETE }}</span><button type="button" class="icon-btn" data-remove-line title="{% translate 'Delete line' %}" aria-label="{% translate 'Delete line' %}">{% icon "x-circle" 16 %}</button></td>

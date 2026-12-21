@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Afaq ERP VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 16:46+0530\n"
+"POT-Creation-Date: 2026-12-21 14:38+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -658,6 +658,10 @@ msgstr "الأساسي"
 msgid "Basic salary"
 msgstr "الراتب الأساسي"
 
+#: invoicing/templates/invoicing/_lines_section.html:7
+msgid "Before VAT"
+msgstr "قبل الضريبة"
+
 #: contracts/templates/contracts/contract_list.html:8
 msgid "Bilingual contracts for employees and new candidates, printed after approval."
 msgstr "عقود بلغتين للموظفين والمرشحين الجدد، تُطبع بعد الاعتماد."
@@ -1074,7 +1078,7 @@ msgstr "الاستقطاعات"
 msgid "Deductions start with this month's payroll."
 msgstr "يبدأ الخصم من مسير رواتب هذا الشهر."
 
-#: invoicing/templates/invoicing/_line_row.html:9
+#: invoicing/templates/invoicing/_line_row.html:10
 #: service_contracts/templates/service_contracts/_row_end.html:1
 msgid "Delete line"
 msgstr "حذف البند"
@@ -2275,7 +2279,7 @@ msgstr "لم يتم العثور على طلبات إجازة"
 msgid "No leave requests yet."
 msgstr "لا توجد طلبات إجازة بعد."
 
-#: invoicing/templates/invoicing/_print_lines.html:27
+#: invoicing/templates/invoicing/_print_lines.html:29
 msgid "No lines yet."
 msgstr "لا توجد بنود بعد."
 

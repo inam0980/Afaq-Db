@@ -303,7 +303,7 @@ def test_printed_quotation(staff):
     assert "DRAFT" in draft
     html = staff.get(services.send(quotation).get_absolute_url()).content.decode()
     for text in ("عرض سعر", "Quotation", quotation.number, "أبراج الرياض", "Riyadh Towers", "1010101010", "7010101010",
-                 "<td>LM</td>", "الخصم", "VAT 15%", "900.00", "135.00", "1035.00", "50% in advance", "Valid until"):
+                 "<td>LM</td>", "الخصم", "قبل الضريبة", '<td class="num">900.00</td>', "VAT 15%", "900.00", "135.00", "1035.00", "50% in advance", "Valid until"):
         assert text in html, text
     assert "DRAFT" not in html and "Tax Invoice" not in html and "window.print()" in html
 

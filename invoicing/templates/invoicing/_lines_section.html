@@ -4,7 +4,7 @@
     {% if lines.non_form_errors %}<div class="alert alert-error" style="margin:0 16px 12px">{{ lines.non_form_errors }}</div>{% endif %}
     <div class="table-scroll">
     <table class="table line-table">
-      <thead><tr><th>{% translate "Description" %}</th><th>{% translate "Unit" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Unit price (excl. VAT)" %}</th><th class="num">{% translate "Discount (SAR)" %}</th><th>{% translate "VAT" %}</th><th class="num">{% translate "Total incl. VAT" %}</th><th></th></tr></thead>
+      <thead><tr><th>{% translate "Description" %}</th><th>{% translate "Unit" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Unit price (excl. VAT)" %}</th><th class="num">{% translate "Discount (SAR)" %}</th><th class="num">{% translate "Before VAT" %}</th><th>{% translate "VAT" %}</th><th class="num">{% translate "Total incl. VAT" %}</th><th></th></tr></thead>
       <tbody data-lines>
         {% for lf in lines %}{% include "invoicing/_line_row.html" %}{% endfor %}
       </tbody>
