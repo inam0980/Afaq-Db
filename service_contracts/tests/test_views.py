@@ -46,9 +46,10 @@ def rows(prefix, items, initial=0):
     return out
 
 
-def header(customer, **overrides):
-    return {"customer": customer.pk, "title": "Tower AC", "service_type": "ac", "start_date": "2026-01-01",
-            "duration_months": "60", "total": "500", "visits_count": "10", "site_address": "", "notes": "", **overrides}
+def header(customer, visits="10", **overrides):
+    return {"customer": customer.pk, "title": "Tower AC", "start_date": "2026-01-01", "duration_months": "60",
+            "total": "500", "site_address": "", "notes": "", **overrides} | rows(
+        "services", [{"service_type": "ac", "start_date": "2026-01-01", "visits": visits}])
 
 
 def pay(amount, due="2026-01-01", **extra):
@@ -92,7 +93,8 @@ def test_defaults_on_a_new_contract(staff):
     customer = BusinessCustomerFactory(cr_number="1010101010", unified_number="7010101010")
     response = staff.get(CREATE, {"customer": customer.pk})
     form = response.context["form"]
-    assert form["duration_months"].value() == 12 and form["visits_count"].value() == 4
+    assert form["duration_months"].value() == 12
+    assert response.context["services"].initial == [{"start_date": today(), "visits": 4}]
     assert form["start_date"].value() == today() and form["customer"].value() == str(customer.pk)
     values = dict(response.context["customer_details"][customer.pk])
     assert "1010101010" in values.values() and "7010101010" in values.values()      # filled in from the customer
@@ -100,13 +102,13 @@ def test_defaults_on_a_new_contract(staff):
     assert 'name="payments-__prefix__-amount"' in html and "js/contract-form.js" in html
 
 
-def test_visits_may_be_zero_but_not_hundreds(staff):
+def test_visits_must_be_one_to_a_few_hundred(staff):
     customer = CustomerFactory()
     payment = rows("payments", [pay("500")])
-    assert staff.post(CREATE, header(customer, visits_count="367") | payment).status_code == 200
-    assert staff.post(CREATE, header(customer, visits_count="-1") | payment).status_code == 200
-    assert staff.post(CREATE, header(customer, visits_count="0") | payment).status_code == 302
-    assert ServiceContract.objects.get().visits.count() == 0
+    for count in ("367", "-1", "0"):
+        assert staff.post(CREATE, header(customer, visits=count) | payment).status_code == 200
+    assert staff.post(CREATE, header(customer, visits="366") | payment).status_code == 302
+    assert ServiceContract.objects.get().visits.count() == 366
 
 
 def test_inactive_customers_are_not_offered(staff):
@@ -117,17 +119,17 @@ def test_inactive_customers_are_not_offered(staff):
 # --- edit -----------------------------------------------------------------------------------
 
 def edit_data(contract, payments=None, visits=None, **overrides):
-    data = {"customer": contract.customer_id, "title": contract.title, "service_type": contract.service_type,
-            "start_date": contract.start_date.isoformat(), "duration_months": contract.duration_months,
+    data = {"customer": contract.customer_id, "title": contract.title, "start_date": contract.start_date.isoformat(), "duration_months": contract.duration_months,
             "total": contract.total, "site_address": "", "notes": "", **overrides}
     if payments is None:
         payments = [{"id": p.pk, "due_date": p.due_date.isoformat(), "amount": p.amount}
                     for p in contract.payments.all()]
     if visits is None:
-        visits = [{"id": v.pk, "planned_date": v.planned_date.isoformat(), "note": v.note}
-                  for v in contract.visits.all()]
+        visits = [{"id": v.pk, "planned_date": v.planned_date.isoformat(), "service_type": v.service_type,
+                   "note": v.note} for v in contract.visits.all()]
+    visits = [{"service_type": "ac"} | v for v in visits]
     return (data | rows("payments", payments, sum("id" in p for p in payments))
-            | rows("visits", visits, sum("id" in v for v in visits)))
+            | rows("visits", visits, sum("id" in v for v in visits)) | rows("services", []))
 
 
 def test_edit_changes_dates_and_rows(staff):

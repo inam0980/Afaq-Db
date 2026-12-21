@@ -4,6 +4,7 @@ An accepted quotation becomes one thing: a job, a service contract or a draft in
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import connection, models
 from django.db.models import Q
 from django.urls import reverse
@@ -14,7 +15,8 @@ from simple_history.models import HistoricalRecords
 from customers.models import Customer
 from invoicing.models import ZERO, Invoice, PricedLine
 from jobs.models import Job
-from service_contracts.models import ServiceContract
+from service_contracts.models import MAX_MONTHS, MAX_VISITS, ServiceContract
+from service_contracts.periods import period_end
 
 QUOTATION_NO_SEQUENCE = "quotations_quotation_no_seq"
 VALID_DAYS = 30
@@ -63,12 +65,20 @@ class Quotation(models.Model):
         ACCEPTED = "accepted", _("Accepted")
         REJECTED = "rejected", _("Rejected")
 
+    class Kind(models.TextChoices):
+        WORK = "work", _("Job or invoice")
+        CONTRACT = "contract", _("Service contract")
+
     number = models.CharField(_("quotation no."), max_length=20, unique=True, editable=False, blank=True)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.DRAFT, editable=False)
     customer = models.ForeignKey(
         Customer, on_delete=models.PROTECT, related_name="quotations", verbose_name=_("customer"))
     title = models.CharField(_("title"), max_length=150)
-    service_type = models.CharField(_("service"), max_length=20, choices=Job.ServiceType.choices)
+    kind = models.CharField(_("quotation for"), max_length=10, choices=Kind.choices, default=Kind.WORK)
+    service_type = models.CharField(_("service"), max_length=20, choices=Job.ServiceType.choices, blank=True)
+    duration_months = models.PositiveSmallIntegerField(
+        _("contract duration (months)"), null=True, blank=True, default=12,
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_MONTHS)])
     issue_date = models.DateField(_("date"))
     valid_until = models.DateField(_("valid until"))
     site_address = models.CharField(
@@ -130,9 +140,41 @@ class Quotation(models.Model):
         return State(self.state).label
 
     @property
+    def is_contract(self) -> bool:
+        return self.kind == self.Kind.CONTRACT
+
+    @property
+    def contract_start(self):
+        """A contract quotation's period starts on its earliest service date."""
+        return min((s.start_date for s in self.services.all()), default=None)
+
+    @property
+    def contract_end(self):
+        start = self.contract_start
+        return period_end(start, self.duration_months) if start and self.duration_months else None
+
+    @property
     def result(self):
         """The job, contract or invoice made from it, if any."""
         return self.job or self.contract or self.invoice
+
+
+class QuotationService(models.Model):
+    """One service of a contract quotation: its first visit and the number of visits."""
+
+    quotation = models.ForeignKey(Quotation, on_delete=models.CASCADE, related_name="services")
+    service_type = models.CharField(_("service"), max_length=20, choices=Job.ServiceType.choices)
+    start_date = models.DateField(_("first visit"))
+    visits = models.PositiveSmallIntegerField(
+        _("number of visits"), validators=[MinValueValidator(1), MaxValueValidator(MAX_VISITS)])
+
+    class Meta:
+        ordering = ["pk"]
+        verbose_name = _("quotation service")
+        verbose_name_plural = _("quotation services")
+
+    def __str__(self):
+        return f"{self.get_service_type_display()}: {self.visits}"
 
 
 class QuotationLine(PricedLine):

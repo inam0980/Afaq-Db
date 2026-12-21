@@ -9,7 +9,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from service_contracts import services
-from service_contracts.forms import ContractForm, ExtendForm, PaymentFormSet, VisitDoneForm, VisitFormSet
+from service_contracts.forms import (
+    ContractForm, ExtendForm, PaymentFormSet, ServiceRowFormSet, VisitDoneForm, VisitFormSet)
 from service_contracts.models import ContractPayment, ServiceContract, State, Visit
 
 PER_PAGE = 50
@@ -58,26 +59,33 @@ def contract_detail(request, pk):
         .prefetch_related("visits__job"), pk=pk)
     return render(request, "service_contracts/contract_detail.html", {
         "contract": contract, "renewal": ServiceContract.objects.filter(renewed_from=contract).first(),
-        "payments": contract.payments.select_related("invoice"),
-        "extend_form": ExtendForm(), "today": timezone.localdate()})
+        "payments": contract.payments.select_related("invoice"), "service_plan": contract.service_plan(),
+        "extend_form": ExtendForm(initial={"service_type": contract.first_service_type}),
+        "today": timezone.localdate()})
 
 
-def edit_contract(request, contract, initial=None, on_save=None):
-    """Create and update: the contract, its payments and (once it exists) its visits, saved together.
-    `on_save(contract)` runs in the same transaction (an accepted quotation is linked there)."""
+def edit_contract(request, contract, initial=None, on_save=None, services_initial=None):
+    """Create and update: the contract, its payments, its services to plan and (once it exists) its visits,
+    saved together. `on_save(contract)` runs in the same transaction (an accepted quotation is linked there)."""
     is_new = contract.pk is None
     data = request.POST or None
     form = ContractForm(data, instance=contract, initial=initial)
     payments = PaymentFormSet(data, instance=contract, prefix="payments")
+    if services_initial is None:
+        services_initial = [{"start_date": form["start_date"].value(), "visits": 4}] if is_new else []
+    service_rows = ServiceRowFormSet(data, prefix="services", initial=services_initial)
+    service_rows.required = is_new
     visits = None if is_new else VisitFormSet(
         data, instance=contract, prefix="visits", queryset=Visit.objects.select_related("job"))
     if request.method == "POST":
         valid = form.is_valid()
         payments.contract_total = form.cleaned_data.get("total")
         period = form.cleaned_data.get("start_date"), form.cleaned_data.get("duration_months")
-        if visits is not None and all(period):
-            visits.period = period
-        valid = all([valid, payments.is_valid(), visits is None or visits.is_valid()])
+        if all(period):
+            service_rows.period = period
+            if visits is not None:
+                visits.period = period
+        valid = all([valid, payments.is_valid(), service_rows.is_valid(), visits is None or visits.is_valid()])
         if valid:
             with transaction.atomic():
                 contract = form.save(commit=False)
@@ -85,16 +93,18 @@ def edit_contract(request, contract, initial=None, on_save=None):
                     contract.created_by = request.user
                 contract.save()
                 payments.save()
-                if is_new:
-                    services.plan_visits(contract, form.cleaned_data["visits_count"])
-                else:
+                if not is_new:
                     visits.save()
+                for row in service_rows.kept():
+                    services.plan_service(contract, row.cleaned_data["service_type"], row.cleaned_data["start_date"],
+                                          row.cleaned_data["visits"])
                 if on_save:
                     on_save(contract)
             messages.success(request, _("Contract %(no)s saved.") % {"no": contract.number})
             return redirect(contract)
     return render(request, "service_contracts/contract_form.html", {
-        "form": form, "payments": payments, "visits": visits, "contract": None if is_new else contract,
+        "form": form, "payments": payments, "services": service_rows, "visits": visits,
+        "contract": None if is_new else contract,
         "customer_details": {c.pk: c.details() for c in form.fields["customer"].queryset}})
 
 

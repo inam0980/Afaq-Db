@@ -15,7 +15,7 @@
     <h2>{% icon "contact" %} {% translate "Customer & dates" %}</h2>
     <div class="form-grid">
       {% for field in form %}
-        <label class="field{% if field.errors %} has-error{% endif %}{% if field.name == 'notes' %} field-wide{% endif %}">
+        <label class="field{% if field.errors %} has-error{% endif %}{% if field.name == 'notes' %} field-wide{% endif %}"{% if field.name == "service_type" %} data-kind="work"{% elif field.name == "duration_months" %} data-kind="contract"{% endif %}>
           <span>{{ field.label }}{% if field.field.required %} <em class="req">*</em>{% endif %}</span>
           {{ field }}
           {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
@@ -26,6 +26,8 @@
     {% include "customers/_details_box.html" %}
   </section>
 
+  {% include "service_contracts/_services_section.html" with kind="contract" %}
+
   {% include "invoicing/_lines_section.html" %}
 
   <div class="form-actions">
@@ -34,4 +36,6 @@
   </div>
 </form>
 <script src="{% asset 'js/invoice-lines.js' %}"></script>
+<script src="{% asset 'js/contract-form.js' %}"></script>
+<script src="{% asset 'js/quotation-form.js' %}"></script>
 {% endblock %}

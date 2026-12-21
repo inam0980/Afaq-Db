@@ -13,7 +13,7 @@ from invoicing.services import payment_terms_days, recalculate
 from jobs.models import Job
 from jobs.services import change_status
 from service_contracts.models import VAT_RATE, ContractPayment, ServiceContract, Visit
-from service_contracts.periods import add_months, spread
+from service_contracts.periods import ONE_DAY, add_months, spread, whole_months
 
 ZERO = Decimal("0")
 
@@ -32,9 +32,14 @@ def _position(item, siblings) -> str:
     return f"{keys.index(item.pk) + 1}/{len(keys)}"
 
 
-def plan_visits(contract: ServiceContract, count: int) -> None:
-    for day in spread(contract.start_date, contract.duration_months, count):
-        Visit.objects.create(contract=contract, planned_date=day)
+def plan_service(contract: ServiceContract, service_type: str, first: dt.date, count: int) -> None:
+    """`count` visits of one service, spread evenly from its first date to the end of the contract."""
+    if not contract.start_date <= first <= contract.end_date:
+        raise ValidationError(_("This date is outside the contract period (%(start)s to %(end)s).")
+                              % {"start": contract.start_date, "end": contract.end_date})
+    months = max(whole_months(first, contract.end_date + ONE_DAY), 1)
+    for day in spread(first, months, count):
+        Visit.objects.create(contract=contract, service_type=service_type, planned_date=min(day, contract.end_date))
 
 
 # --- visits ---------------------------------------------------------------------------------
@@ -49,7 +54,7 @@ def create_job(visit: Visit, user) -> Job:
     suffix = f" ({position})"
     details = _("Visit %(position)s of service contract %(no)s.") % {"position": position, "no": contract.number}
     job = Job.objects.create(
-        customer=contract.customer, service_type=contract.service_type,
+        customer=contract.customer, service_type=visit.service_type,
         title=contract.title[:Job._meta.get_field("title").max_length - len(suffix)] + suffix,
         description="\n".join(p for p in (details, visit.note) if p), site_address=contract.site_address,
         scheduled_date=visit.planned_date, created_by=user,
@@ -112,8 +117,9 @@ def create_invoice(payment: ContractPayment, user) -> Invoice:
 
 @transaction.atomic
 def extend(contract: ServiceContract, *, months: int, visits: int = 0, amount: Decimal = ZERO,
-           due_date: dt.date | None = None) -> ServiceContract:
-    """Make the same contract longer, with more visits and one more payment if agreed."""
+           due_date: dt.date | None = None, service_type: str = "") -> ServiceContract:
+    """Make the same contract longer, with more visits (of the first service unless another is given)
+    and one more payment if agreed."""
     contract = _lock(contract)
     if ServiceContract.objects.filter(renewed_from=contract).exists():
         raise ValidationError(_("This contract is already renewed: extend the new one instead."))
@@ -122,12 +128,13 @@ def extend(contract: ServiceContract, *, months: int, visits: int = 0, amount: D
     if amount and not due_date:
         raise ValidationError(_("Give the due date of the extra payment."))
     added_from = add_months(contract.start_date, contract.duration_months)
+    service_type = service_type or contract.first_service_type
     contract.duration_months += months
     contract.total += amount
     contract.full_clean()
     contract.save()
     for day in spread(added_from, months, visits):
-        Visit.objects.create(contract=contract, planned_date=day)
+        Visit.objects.create(contract=contract, service_type=service_type, planned_date=day)
     if amount:
         ContractPayment.objects.create(contract=contract, due_date=due_date, amount=amount)
     return contract
@@ -135,17 +142,18 @@ def extend(contract: ServiceContract, *, months: int, visits: int = 0, amount: D
 
 @transaction.atomic
 def renew(contract: ServiceContract, user) -> ServiceContract:
-    """A new contract for the next period, with the same terms, number of visits and payments."""
+    """A new contract for the next period, with the same terms, services, number of visits and payments."""
     old = _lock(contract)
     if ServiceContract.objects.filter(renewed_from=old).exists():
         raise ValidationError(_("This contract is already renewed."))
     months = old.duration_months
     new = ServiceContract(
-        customer=old.customer, title=old.title, service_type=old.service_type, site_address=old.site_address,
+        customer=old.customer, title=old.title, site_address=old.site_address,
         start_date=add_months(old.start_date, months), duration_months=months, total=old.total, notes=old.notes,
         renewed_from=old, created_by=user)
     new.save()
-    plan_visits(new, old.visits.count())
+    for row in old.service_plan():
+        plan_service(new, row["service_type"], add_months(row["first"], months), row["count"])
     for payment in old.payments.all():
         ContractPayment.objects.create(contract=new, due_date=add_months(payment.due_date, months),
                                        amount=payment.amount)

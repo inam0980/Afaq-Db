@@ -65,7 +65,6 @@ class ServiceContract(models.Model):
     customer = models.ForeignKey(
         Customer, on_delete=models.PROTECT, related_name="service_contracts", verbose_name=_("customer"))
     title = models.CharField(_("title"), max_length=150)
-    service_type = models.CharField(_("service"), max_length=20, choices=Job.ServiceType.choices)
     site_address = models.CharField(
         _("site address"), max_length=255, blank=True, help_text=_("Leave empty to use the customer's address."))
     start_date = models.DateField(_("start date"))
@@ -143,6 +142,26 @@ class ServiceContract(models.Model):
         """Before VAT; drafts do not count."""
         return sum((p.amount for p in self.payments.filter(invoice__status=Invoice.Status.ISSUED)), Decimal("0.00"))
 
+    def service_plan(self) -> list[dict]:
+        """Each service with its first visit, number of visits and how many are done, in date order."""
+        plan = {}
+        for visit in self.visits.all():
+            row = plan.setdefault(visit.service_type, {
+                "service_type": visit.service_type, "label": visit.get_service_type_display(),
+                "first": visit.planned_date, "count": 0, "done": 0})
+            row["count"] += 1
+            row["done"] += visit.status == Visit.Status.COMPLETED
+        return list(plan.values())
+
+    @property
+    def services_label(self) -> str:
+        return ", ".join(row["label"] for row in self.service_plan())
+
+    @property
+    def first_service_type(self) -> str:
+        first = self.visits.first()
+        return first.service_type if first else Job.ServiceType.OTHER
+
     @property
     def visit_counts(self) -> dict:
         statuses = [v.status for v in self.visits.all()]
@@ -177,6 +196,7 @@ class Visit(models.Model):
         COMPLETED = "completed", _("Completed")
 
     contract = models.ForeignKey(ServiceContract, on_delete=models.CASCADE, related_name="visits")
+    service_type = models.CharField(_("service"), max_length=20, choices=Job.ServiceType.choices)
     planned_date = models.DateField(_("planned date"))
     note = models.CharField(_("note"), max_length=200, blank=True)
     job = models.OneToOneField(

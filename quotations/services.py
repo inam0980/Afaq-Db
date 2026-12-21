@@ -77,10 +77,12 @@ def revise(quotation: Quotation) -> Quotation:
 
 # --- what an accepted quotation becomes --------------------------------------------------------
 
-def check_usable(quotation: Quotation, *, standard_vat_only: bool = False) -> None:
+def check_usable(quotation: Quotation, *, standard_vat_only: bool = False, work_only: bool = False) -> None:
     if quotation.status != S.ACCEPTED:
         raise ValidationError(_("The quotation must be accepted first."))
     _unused(quotation)
+    if work_only and quotation.is_contract:
+        raise ValidationError(_("This quotation is for a service contract: create the contract instead."))
     if standard_vat_only and quotation.lines.exclude(vat_rate=15).exists():
         raise ValidationError(_("Jobs and contracts are billed with 15% VAT, but this quotation has a 0% line. "
                                 "Create the invoice directly."))
@@ -94,7 +96,7 @@ def _take(quotation: Quotation, **kwargs) -> Quotation:
 
 @transaction.atomic
 def create_job(quotation: Quotation, user) -> Job:
-    quotation = _take(quotation, standard_vat_only=True)
+    quotation = _take(quotation, standard_vat_only=True, work_only=True)
     work = [f"- {line.description}: {line.quantity.normalize():f} {line.get_unit_display()}"
             for line in quotation.lines.all()]
     quotation.job = Job.objects.create(
@@ -108,7 +110,7 @@ def create_job(quotation: Quotation, user) -> Job:
 @transaction.atomic
 def create_invoice(quotation: Quotation, user) -> Invoice:
     """A draft with the same lines. It is never issued here: issuing sends it to ZATCA."""
-    quotation = _take(quotation)
+    quotation = _take(quotation, work_only=True)
     today = timezone.localdate()
     invoice = Invoice.objects.create(
         customer=quotation.customer, issue_date=today, due_date=today + dt.timedelta(days=payment_terms_days()),

@@ -9,7 +9,7 @@
     <h1>{{ contract.title }} {% include "service_contracts/_state.html" %}</h1>
     <div class="profile-meta">
       <span class="mono">{{ contract.number }}</span>
-      <span>{% icon "wrench" 16 %}{{ contract.get_service_type_display }}</span>
+      {% if service_plan %}<span>{% icon "wrench" 16 %}{% for row in service_plan %}{{ row.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
       <span>{% icon "calendar" 16 %}{{ contract.start_date|date:"Y-m-d" }} → {{ contract.end_date|date:"Y-m-d" }} ({% blocktranslate count n=contract.duration_months %}{{ n }} month{% plural %}{{ n }} months{% endblocktranslate %})</span>
     </div>
     {% if contract.is_cancelled %}<p class="text-loss">{% translate "Cancelled" %}: {{ contract.cancel_reason }}</p>{% endif %}
@@ -48,18 +48,35 @@
 </div>
 
 <section class="card card-flush">
+  <div class="card-head pad"><h2>{% icon "wrench" %} {% translate "Services" %}</h2></div>
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr><th>{% translate "Service" %}</th><th>{% translate "First visit" %}</th><th class="num">{% translate "Number of visits" %}</th><th class="num">{% translate "Completed" %}</th></tr></thead>
+    <tbody>
+      {% for row in service_plan %}
+      <tr><td>{{ row.label }}</td><td>{{ row.first|date:"Y-m-d" }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.done }}</td></tr>
+      {% empty %}
+      <tr><td colspan="4" class="muted">{% translate "No visits planned." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card card-flush">
   {% with counts=contract.visit_counts %}
   <div class="card-head pad"><h2>{% icon "calendar" %} {% translate "Visits" %}</h2>
     <span class="muted">{% translate "Completed" %} {{ counts.completed }} / {{ counts.total }} · {% translate "Scheduled" %} {{ counts.scheduled }} · {% translate "Pending" %} {{ counts.pending }}</span></div>
   {% endwith %}
   <div class="table-scroll">
   <table class="table">
-    <thead><tr><th>#</th><th>{% translate "Planned date" %}</th><th>{% translate "Note" %}</th><th>{% translate "Job" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+    <thead><tr><th>#</th><th>{% translate "Planned date" %}</th><th>{% translate "Service" %}</th><th>{% translate "Note" %}</th><th>{% translate "Job" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
     <tbody>
       {% for visit in contract.visits.all %}
       <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ visit.planned_date|date:"Y-m-d" }}</td>
+        <td>{{ visit.get_service_type_display }}</td>
         <td>{{ visit.note|default:"—" }}</td>
         <td>{% if visit.job %}{% if perms.jobs.view_job %}<a href="{{ visit.job.get_absolute_url }}">{{ visit.job.number }}</a>{% else %}{{ visit.job.number }}{% endif %}{% else %}—{% endif %}</td>
         <td>{% include "service_contracts/_visit_status.html" %}</td>
@@ -75,7 +92,7 @@
         </div></td>
       </tr>
       {% empty %}
-      <tr><td colspan="6" class="muted">{% translate "No visits planned." %}</td></tr>
+      <tr><td colspan="7" class="muted">{% translate "No visits planned." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

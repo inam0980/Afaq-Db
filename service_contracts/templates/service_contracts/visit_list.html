@@ -16,11 +16,12 @@
   {% if visits %}
   <div class="table-scroll">
   <table class="table">
-    <thead><tr><th>{% translate "Planned date" %}</th><th>{% translate "Contract" %}</th><th>{% translate "Customer" %}</th><th>{% translate "Job" %}</th><th>{% translate "Status" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Planned date" %}</th><th>{% translate "Service" %}</th><th>{% translate "Contract" %}</th><th>{% translate "Customer" %}</th><th>{% translate "Job" %}</th><th>{% translate "Status" %}</th></tr></thead>
     <tbody>
       {% for visit in visits %}
       <tr>
         <td>{{ visit.planned_date|date:"Y-m-d" }}{% if visit.note %}<div class="muted">{{ visit.note }}</div>{% endif %}</td>
+        <td>{{ visit.get_service_type_display }}</td>
         <td><a class="person-name" href="{{ visit.contract.get_absolute_url }}">{{ visit.contract.title }}</a><div class="muted">{{ visit.contract.number }}</div></td>
         <td>{{ visit.contract.customer }}</td>
         <td>{% if visit.job %}{% if perms.jobs.view_job %}<a href="{{ visit.job.get_absolute_url }}">{{ visit.job.number }}</a>{% else %}{{ visit.job.number }}{% endif %}{% else %}—{% endif %}</td>

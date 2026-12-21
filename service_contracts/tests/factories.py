@@ -16,18 +16,17 @@ class ServiceContractFactory(factory.django.DjangoModelFactory):
 
     customer = factory.SubFactory(CustomerFactory)
     title = factory.Sequence(lambda n: f"AC maintenance {n}")
-    service_type = "ac"
     start_date = factory.LazyFunction(timezone.localdate)
     total = Decimal("500.00")
     created_by = factory.SubFactory(UserFactory)
 
 
-def contract_with(visits=0, payments=(), **kwargs):
-    """A saved contract with evenly spread visits and the given payment amounts."""
+def contract_with(visits=0, payments=(), service_type="ac", **kwargs):
+    """A saved contract with evenly spread visits of one service and the given payment amounts."""
     if payments:
         kwargs["total"] = sum(Decimal(p) for p in payments)
     contract = ServiceContractFactory(**kwargs)
-    services.plan_visits(contract, visits)
+    services.plan_service(contract, service_type, contract.start_date, visits)
     for due, amount in zip(spread(contract.start_date, contract.duration_months, len(payments)), payments, strict=True):
         ContractPayment.objects.create(contract=contract, due_date=due, amount=Decimal(amount))
     return contract

@@ -1,0 +1,14 @@
+{% load i18n ui %}<section class="card card-flush form-section" data-formset="services"{% if kind %} data-kind="{{ kind }}"{% endif %}>
+    <div class="card-head pad"><h2>{% icon "wrench" %} {% if contract %}{% translate "Add services" %}{% else %}{% translate "Services" %}{% endif %}</h2></div>
+    {{ services.management_form }}
+    {% if services.non_form_errors %}<div class="alert alert-error" style="margin:0 16px 12px">{{ services.non_form_errors }}</div>{% endif %}
+    <p class="muted pad-x">{% translate "The visits of each service are spread evenly from its first visit to the end of the contract. You can change each date afterwards." %}</p>
+    <div class="table-scroll">
+    <table class="table line-table">
+      <thead><tr><th>{% translate "Service" %}</th><th>{% translate "First visit" %}</th><th class="num">{% translate "Number of visits" %}</th><th></th></tr></thead>
+      <tbody data-rows>{% for f in services %}{% include "service_contracts/_service_row.html" %}{% endfor %}</tbody>
+    </table>
+    </div>
+    <template>{% include "service_contracts/_service_row.html" with f=services.empty_form %}</template>
+    <div class="line-foot"><button type="button" class="btn btn-secondary" data-add>{% icon "plus" %}{% translate "Add service" %}</button></div>
+  </section>

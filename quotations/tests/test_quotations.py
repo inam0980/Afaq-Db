@@ -49,10 +49,12 @@ def line(i, **values):
 
 
 def payload(customer, *lines, initial=0, **header):
-    data = {"customer": customer.pk, "title": "Tower AC", "service_type": "ac", "issue_date": today().isoformat(),
+    data = {"customer": customer.pk, "title": "Tower AC", "kind": "work", "service_type": "ac", "duration_months": "",
+            "issue_date": today().isoformat(),
             "valid_until": (today() + dt.timedelta(days=15)).isoformat(), "site_address": "", "notes": "",
             "lines-TOTAL_FORMS": len(lines), "lines-INITIAL_FORMS": initial, "lines-MIN_NUM_FORMS": 1,
-            "lines-MAX_NUM_FORMS": 1000, **header}
+            "lines-MAX_NUM_FORMS": 1000, "services-TOTAL_FORMS": 0, "services-INITIAL_FORMS": 0,
+            "services-MIN_NUM_FORMS": 0, "services-MAX_NUM_FORMS": 1000, **header}
     for row in lines:
         data |= row
     return data
@@ -348,17 +350,22 @@ def test_to_an_invoice(staff):
 
 
 def contract_data(quotation, **overrides):
-    return {"customer": quotation.customer_id, "title": quotation.title, "service_type": "ac", "start_date": "2027-01-01",
-            "duration_months": "12", "visits_count": "4", "total": "900", "site_address": "", "notes": "",
+    return {"customer": quotation.customer_id, "title": quotation.title, "start_date": "2027-01-01",
+            "duration_months": "12", "total": "900", "site_address": "", "notes": "",
+            "services-TOTAL_FORMS": 1, "services-INITIAL_FORMS": 0, "services-MIN_NUM_FORMS": 0,
+            "services-MAX_NUM_FORMS": 1000, "services-0-service_type": "ac", "services-0-start_date": "2027-01-01",
+            "services-0-visits": "4",
             "payments-TOTAL_FORMS": 1, "payments-INITIAL_FORMS": 0, "payments-MIN_NUM_FORMS": 0,
             "payments-MAX_NUM_FORMS": 1000, "payments-0-due_date": "2027-01-01", "payments-0-amount": "900", **overrides}
 
 
 def test_to_a_service_contract(staff):
     quotation = accepted("900", title="Tower AC", notes="Filters included")
-    form = staff.get(url("contract", quotation)).context["form"]
-    assert (form["customer"].value(), form["title"].value(), form["service_type"].value(), form["total"].value(),
-            form["notes"].value()) == (quotation.customer_id, "Tower AC", "ac", D("900.00"), "Filters included")
+    response = staff.get(url("contract", quotation))
+    form = response.context["form"]
+    assert (form["customer"].value(), form["title"].value(), form["total"].value(), form["notes"].value(),
+            form["start_date"].value()) == (quotation.customer_id, "Tower AC", D("900.00"), "Filters included", today())
+    assert response.context["services"].initial == [{"service_type": "ac", "start_date": today(), "visits": 4}]
     quotation.refresh_from_db()
     assert quotation.result is None                                       # nothing is made until it is saved
     response = staff.post(url("contract", quotation), contract_data(quotation))

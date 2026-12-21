@@ -2,26 +2,20 @@ from decimal import Decimal
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.forms import BaseInlineFormSet, inlineformset_factory
+from django.forms import BaseFormSet, BaseInlineFormSet, formset_factory, inlineformset_factory
 from django.utils.translation import gettext_lazy as _
 
 from customers.models import Customer
 from hr.forms import DateInput
+from jobs.models import Job
 from service_contracts.models import MAX_MONTHS, MAX_VISITS, ContractPayment, ServiceContract, Visit
 from service_contracts.periods import period_end
 
 
 class ContractForm(forms.ModelForm):
-    visits_count = forms.IntegerField(
-        label=_("Number of visits"), min_value=0, max_value=MAX_VISITS, initial=4,
-        help_text=_("In the whole period. They are spread evenly; you can change each date afterwards."))
-
-    field_order = ["customer", "title", "service_type", "start_date", "duration_months", "visits_count", "total"]
-
     class Meta:
         model = ServiceContract
-        fields = ["customer", "title", "service_type", "start_date", "duration_months", "total", "site_address",
-                  "notes"]
+        fields = ["customer", "title", "start_date", "duration_months", "total", "site_address", "notes"]
         widgets = {
             "start_date": DateInput(),
             "notes": forms.Textarea(attrs={"rows": 2}),
@@ -33,7 +27,6 @@ class ContractForm(forms.ModelForm):
         customers = Customer.objects.active()
         contract = self.instance
         if contract.pk:
-            del self.fields["visits_count"]             # from now on the visits are edited one by one
             customers = customers | Customer.objects.filter(pk=contract.customer_id)
             self.fields["customer"].disabled = (contract.visits.filter(job__isnull=False).exists()
                                                 or contract.payments.filter(invoice__isnull=False).exists())
@@ -80,18 +73,61 @@ class BaseVisitFormSet(_RowFormSet):
                                % {"start": start, "end": end})
 
 
+class ServiceRowForm(forms.Form):
+    """One service of the contract: its visits are spread from `start_date` to the end of the contract."""
+
+    service_type = forms.ChoiceField(label=_("Service"), choices=Job.ServiceType.choices)
+    start_date = forms.DateField(label=_("First visit"), widget=DateInput())
+    visits = forms.IntegerField(label=_("Number of visits"), min_value=1, max_value=MAX_VISITS, initial=4)
+
+
+class BaseServiceRowFormSet(BaseFormSet):
+    """New services to plan. A new contract needs at least one; on an existing one they are added to it."""
+
+    period = None                                       # (start date, months), set by the view
+    required = False
+
+    def _construct_form(self, i, **kwargs):
+        """Every row counts, even one left exactly as it was offered (e.g. filled in from a quotation)."""
+        form = super()._construct_form(i, **kwargs)
+        form.empty_permitted = False
+        return form
+
+    def kept(self):
+        return [f for f in self.forms if f.cleaned_data and not self._should_delete_form(f)]
+
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        if self.required and not self.kept():
+            raise ValidationError(_("Add at least one service."))
+        if self.period is None:
+            return
+        start, end = self.period[0], period_end(*self.period)
+        for form in self.kept():
+            if not start <= form.cleaned_data["start_date"] <= end:
+                form.add_error("start_date", _("Outside the contract period (%(start)s to %(end)s).")
+                               % {"start": start, "end": end})
+
+
+ServiceRowFormSet = formset_factory(ServiceRowForm, formset=BaseServiceRowFormSet, extra=0, can_delete=True)
+
 _DATE = {"planned_date": DateInput(), "due_date": DateInput()}
 PaymentFormSet = inlineformset_factory(
     ServiceContract, ContractPayment, formset=BasePaymentFormSet, fields=["due_date", "amount"], extra=0, min_num=1,
     can_delete=True, widgets={**_DATE, "amount": forms.NumberInput(attrs={"step": "0.01", "min": "0.01"})})
 VisitFormSet = inlineformset_factory(
-    ServiceContract, Visit, formset=BaseVisitFormSet, fields=["planned_date", "note"], extra=0, can_delete=True,
+    ServiceContract, Visit, formset=BaseVisitFormSet, fields=["planned_date", "service_type", "note"], extra=0,
+    can_delete=True,
     widgets=_DATE)
 
 
 class ExtendForm(forms.Form):
     months = forms.IntegerField(label=_("Extra months"), min_value=1, max_value=MAX_MONTHS, initial=12)
     visits = forms.IntegerField(label=_("Extra visits"), min_value=0, max_value=MAX_VISITS, initial=0)
+    service_type = forms.ChoiceField(label=_("Service of the extra visits"), choices=Job.ServiceType.choices,
+                                     required=False)
     amount = forms.DecimalField(label=_("Extra amount (before VAT)"), min_value=0, max_digits=12, decimal_places=2,
                                 initial=0, widget=forms.NumberInput(attrs={"step": "0.01", "min": "0"}))
     due_date = forms.DateField(label=_("Due date of the extra amount"), required=False, widget=DateInput())

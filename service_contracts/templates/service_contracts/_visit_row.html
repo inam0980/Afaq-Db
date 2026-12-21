@@ -1,5 +1,6 @@
 {% load i18n ui %}<tr data-row>
   <td>{{ f.id }}{{ f.planned_date }}{% for e in f.planned_date.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
+  <td>{{ f.service_type }}{% for e in f.service_type.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
   <td>{{ f.note }}{% for e in f.note.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
   <td>{% include "service_contracts/_row_end.html" with taken=f.instance.is_locked taken_text=f.instance.status_label %}</td>
 </tr>

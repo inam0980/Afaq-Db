@@ -33,9 +33,9 @@
   <h2>{% icon "check-circle" %} {% translate "Accepted: what next?" %}</h2>
   <p class="muted">{% translate "Choose one. The quotation can be used only once." %}</p>
   <div class="row-actions" style="justify-content:flex-start">
-    {% if perms.jobs.add_job %}<form method="post" action="{% url 'quotations:job' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "wrench" %}{% translate "Create job" %}</button></form>{% endif %}
+    {% if perms.jobs.add_job and not quotation.is_contract %}<form method="post" action="{% url 'quotations:job' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "wrench" %}{% translate "Create job" %}</button></form>{% endif %}
     {% if perms.service_contracts.add_servicecontract %}<a class="btn btn-secondary" href="{% url 'quotations:contract' quotation.pk %}">{% icon "file-text" %}{% translate "Create service contract" %}</a>{% endif %}
-    {% if perms.invoicing.add_invoice %}<form method="post" action="{% url 'quotations:invoice' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "receipt" %}{% translate "Create draft invoice" %}</button></form>{% endif %}
+    {% if perms.invoicing.add_invoice and not quotation.is_contract %}<form method="post" action="{% url 'quotations:invoice' quotation.pk %}" class="inline">{% csrf_token %}<button class="btn btn-secondary">{% icon "receipt" %}{% translate "Create draft invoice" %}</button></form>{% endif %}
   </div>
 </section>
 {% endif %}
@@ -50,7 +50,7 @@
       <div class="muted">{{ company.address }}</div>
       <div class="muted">VAT No. / الرقم الضريبي: <span class="mono">{{ company.vat }}</span>{% if company.cr %} · CR / س.ت: <span class="mono">{{ company.cr }}</span>{% endif %}</div>
     </div>
-    <div class="inv-title"><div class="inv-title-ar" dir="rtl">عرض سعر</div><div>Quotation</div></div>
+    <div class="inv-title"><div class="inv-title-ar" dir="rtl">عرض سعر{% if quotation.is_contract %} - عقد خدمة{% endif %}</div><div>Quotation{% if quotation.is_contract %} · Service contract{% endif %}</div></div>
   </header>
 
   <div class="inv-meta">
@@ -73,6 +73,7 @@
     {% endwith %}
   </div>
 
+  {% if quotation.is_contract %}{% include "quotations/_print_services.html" %}{% endif %}
   {% include "invoicing/_print_lines.html" %}
   <div class="inv-foot">
     <div>{% if quotation.notes %}<strong>Terms / الشروط</strong><p class="muted" dir="auto">{{ quotation.notes|linebreaksbr }}</p>{% endif %}</div>

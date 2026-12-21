@@ -1,4 +1,5 @@
-// Service contract form: payment and visit rows, "split equally", and the payments' running total.
+// Service contract form: service, payment and visit rows, "split equally", and the payments' running total.
+// The quotation form uses it for its service rows too.
 // Dates follow service_contracts/periods.py and amounts are whole halalas, so the server agrees.
 (function () {
   "use strict";
@@ -61,6 +62,8 @@
     refresh();
     return { add: add, remove: remove, rows: rows, refresh: refresh };
   }
+
+  for (const services of document.querySelectorAll("[data-formset=services]")) rowSet(services, function () {});
 
   const box = document.querySelector("[data-formset=payments]");
   if (!box) return;

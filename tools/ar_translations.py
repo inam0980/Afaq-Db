@@ -1138,8 +1138,6 @@ AR = {
     'Extra months': 'الأشهر الإضافية',
     'Extra visits': 'الزيارات الإضافية',
     'Give the due date of the extra payment.': 'أدخل تاريخ استحقاق الدفعة الإضافية.',
-    'In the whole period. They are spread evenly; you can change each date afterwards.':
-        'خلال كامل مدة العقد. تُوزَّع بالتساوي، ويمكنك تغيير كل تاريخ لاحقًا.',
     'Invoiced': 'تمت الفوترة',
     'Invoiced (before VAT)': 'المفوتر (قبل الضريبة)',
     'Job created. Assign the technicians.': 'تم إنشاء أمر العمل. عيّن الفنيين.',
@@ -1242,4 +1240,23 @@ AR = {
     'terms and notes': 'الشروط والملاحظات',
     'valid until': 'صالح حتى',
     'Before VAT': 'قبل الضريبة',
+    # --- several services per contract, contract quotations ---------------------------------------
+    'Add at least one service.': 'أضف خدمة واحدة على الأقل.',
+    'Add service': 'إضافة خدمة',
+    'Add services': 'إضافة خدمات',
+    'First visit': 'أول زيارة',
+    'Job or invoice': 'أمر عمل أو فاتورة',
+    'Service contract': 'عقد خدمة',
+    'Service of the extra visits': 'خدمة الزيارات الإضافية',
+    'Services': 'الخدمات',
+    'The visits of each service are spread evenly from its first visit to the end of the contract. You can change each date afterwards.':
+        'تُوزَّع زيارات كل خدمة بالتساوي من أول زيارة حتى نهاية العقد. يمكنك تغيير أي تاريخ لاحقًا.',
+    'This date is outside the contract period (%(start)s to %(end)s).': 'هذا التاريخ خارج مدة العقد (%(start)s إلى %(end)s).',
+    'This quotation is for a service contract: create the contract instead.': 'عرض السعر هذا لعقد خدمة: أنشئ العقد بدلًا من ذلك.',
+    'contract duration (months)': 'مدة العقد (بالأشهر)',
+    'first visit': 'أول زيارة',
+    'number of visits': 'عدد الزيارات',
+    'quotation for': 'عرض السعر لـ',
+    'quotation service': 'خدمة عرض السعر',
+    'quotation services': 'خدمات عرض السعر',
 }

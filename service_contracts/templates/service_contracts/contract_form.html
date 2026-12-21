@@ -26,6 +26,8 @@
     {% include "customers/_details_box.html" %}
   </section>
 
+  {% include "service_contracts/_services_section.html" %}
+
   <section class="card card-flush form-section" data-formset="payments">
     <div class="card-head pad"><h2>{% icon "banknote" %} {% translate "Payment schedule" %}</h2></div>
     {{ payments.management_form }}
@@ -61,7 +63,7 @@
     {{ visits.management_form }}
     <div class="table-scroll">
     <table class="table line-table">
-      <thead><tr><th>{% translate "Planned date" %}</th><th>{% translate "Note" %}</th><th></th></tr></thead>
+      <thead><tr><th>{% translate "Planned date" %}</th><th>{% translate "Service" %}</th><th>{% translate "Note" %}</th><th></th></tr></thead>
       <tbody data-rows>{% for f in visits %}{% include "service_contracts/_visit_row.html" %}{% endfor %}</tbody>
     </table>
     </div>

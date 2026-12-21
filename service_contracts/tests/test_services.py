@@ -125,7 +125,7 @@ def test_search():
 
 def test_plan_visits():
     contract = ServiceContractFactory(start_date=Day(2026, 1, 1))
-    services.plan_visits(contract, 4)
+    services.plan_service(contract, "ac", Day(2026, 1, 1), 4)
     assert [v.planned_date.month for v in contract.visits.all()] == [1, 4, 7, 10]
     assert {v.status for v in contract.visits.all()} == {"pending"}
 
@@ -134,7 +134,7 @@ def test_visit_becomes_a_scheduled_job_without_a_price(admin_user):
     contract = contract_with(visits=2, title="Tower AC", site_address="Gate 3")
     second = contract.visits.all()[1]
     job = services.create_job(second, admin_user)
-    assert (job.customer, job.service_type, job.site_address) == (contract.customer, contract.service_type, "Gate 3")
+    assert (job.customer, job.service_type, job.site_address) == (contract.customer, second.service_type, "Gate 3")
     assert (job.status, job.scheduled_date) == (Job.Status.SCHEDULED, second.planned_date)
     assert job.quoted_amount is None                 # the contract's payments are invoiced, not the visit
     assert "Tower AC" in job.title and "2/2" in job.title and contract.number in job.description
@@ -341,9 +341,10 @@ def test_renew_copies_the_contract_to_the_next_period(admin_user):
     new = services.renew(old, admin_user)
     assert new.renewed_from == old and new.number != old.number and new.created_by == admin_user
     assert (new.start_date, new.end_date) == (Day(2027, 1, 1), Day(2027, 12, 31))
-    for field in ("customer", "title", "service_type", "site_address", "notes", "total", "duration_months"):
+    for field in ("customer", "title", "site_address", "notes", "total", "duration_months"):
         assert getattr(new, field) == getattr(old, field), field
     assert new.visits.count() == 2 and {v.status for v in new.visits.all()} == {"pending"}
+    assert {v.service_type for v in new.visits.all()} == {"ac"}
     assert [p.amount for p in new.payments.all()] == [D("200.00"), D("300.00")]
     shifted = [add_months(p.due_date, 12) for p in old.payments.all()]
     assert [p.due_date for p in new.payments.all()] == shifted
