@@ -2,11 +2,15 @@ from decimal import Decimal
 
 from django import forms
 from django.forms import inlineformset_factory
+from django.utils.translation import gettext_lazy as _
 
 from customers.models import Customer
 from hr.forms import DateInput
 from invoicing.models import Invoice, InvoiceLine, Payment
 from jobs.models import Job
+
+
+ISSUE_DATE_HELP = _("When it is issued, the invoice gets that day's date (sent to ZATCA).")
 
 
 class InvoiceForm(forms.ModelForm):
@@ -18,6 +22,7 @@ class InvoiceForm(forms.ModelForm):
             "due_date": DateInput(),
             "notes": forms.Textarea(attrs={"rows": 2}),
         }
+        help_texts = {"issue_date": ISSUE_DATE_HELP}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -67,6 +72,7 @@ class CreditNoteForm(forms.ModelForm):
         model = Invoice
         fields = ["issue_date", "reason", "notes"]
         widgets = {"issue_date": DateInput(), "notes": forms.Textarea(attrs={"rows": 2})}
+        help_texts = {"issue_date": ISSUE_DATE_HELP}
 
     def save(self, commit=True):
         self.instance.due_date = self.cleaned_data["issue_date"]

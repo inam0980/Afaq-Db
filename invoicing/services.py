@@ -72,8 +72,11 @@ def issue(invoice: Invoice, user) -> Invoice:
         raise ValidationError(_("Add at least one line before issuing."))
     if inv.total <= 0:
         raise ValidationError(_("An invoice total must be more than zero."))
-    if inv.issue_date > timezone.localdate():
-        raise ValidationError(_("An invoice cannot be issued with a future date."))
+    # An invoice is dated the day it is issued: that date goes to ZATCA (IssueDate, QR) with the time of issue.
+    # A draft's date is only a plan (a draft made on the 20th and issued on the 22nd is dated the 22nd).
+    inv.issue_date = timezone.localdate()
+    if inv.due_date and inv.due_date < inv.issue_date:
+        inv.due_date = inv.issue_date
     inv.full_clean(exclude=["created_by"])
     for line in inv.lines.all():
         line.full_clean(exclude=["invoice"])

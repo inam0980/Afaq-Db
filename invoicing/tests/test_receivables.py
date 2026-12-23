@@ -9,8 +9,8 @@ from django.utils import timezone
 from customers.tests.factories import CustomerFactory
 from expenses.tests.factories import UserFactory
 from invoicing.balances import aging, customer_balance, statement
-from invoicing.services import create_credit_note, issue, recalculate, record_payment
-from invoicing.tests.factories import invoice_with_lines, issued_invoice
+from invoicing.services import create_credit_note, recalculate, record_payment
+from invoicing.tests.factories import invoice_with_lines, issue_on, issued_invoice
 
 pytestmark = pytest.mark.django_db
 
@@ -49,8 +49,7 @@ def test_statement_running_balance(customer, user):
     cn = create_credit_note(feb, user, reason="Discount")
     line = cn.lines.first(); line.unit_price = D("20"); line.save(); recalculate(cn)
     from invoicing.models import Invoice
-    Invoice.objects.filter(pk=cn.pk).update(issue_date=d(2026, 2, 12), due_date=d(2026, 2, 12))
-    issue(cn, user)                                                # 23.00 credit
+    issue_on(cn, user, d(2026, 2, 12))                                                # 23.00 credit
 
     s = statement(customer, d(2026, 2, 1), d(2026, 2, 28))
 
@@ -117,8 +116,7 @@ def test_statement_opening_balance_subtracts_earlier_credit_notes(customer, user
     jan = inv_on(customer, d(2026, 1, 10))                         # 1150
     cn = create_credit_note(jan, user, reason="Discount")
     line = cn.lines.first(); line.unit_price = D("100"); line.save(); recalculate(cn)
-    Invoice.objects.filter(pk=cn.pk).update(issue_date=d(2026, 1, 15), due_date=d(2026, 1, 15))
-    issue(cn, user)                                                # 115 credit in January
+    issue_on(cn, user, d(2026, 1, 15))                                                # 115 credit in January
 
     s = statement(customer, d(2026, 2, 1), d(2026, 2, 28))
 

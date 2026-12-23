@@ -141,14 +141,47 @@ def test_cannot_issue_twice(issued, user):
         issue(issued, user)
 
 
-def test_cannot_issue_with_future_date(user):
+def dated_draft(issue_days, due_days):
+    """A draft whose dates were set some days ago (negative) or ahead (positive)."""
     inv = invoice_with_lines()
-    Invoice.objects.filter(pk=inv.pk).update(
-        issue_date=timezone.localdate() + dt.timedelta(days=1),
-        due_date=timezone.localdate() + dt.timedelta(days=31),
-    )
-    with pytest.raises(ValidationError):
-        issue(inv, user)
+    today = timezone.localdate()
+    Invoice.objects.filter(pk=inv.pk).update(issue_date=today + dt.timedelta(days=issue_days),
+                                             due_date=today + dt.timedelta(days=due_days))
+    return inv
+
+
+def test_an_invoice_gets_the_day_it_is_issued(user):
+    """A draft made on the 20th and issued on the 22nd is dated the 22nd: the date ZATCA and the QR receive."""
+    inv = dated_draft(-2, 28)
+    issue(inv, user)
+    inv.refresh_from_db()
+    assert inv.issue_date == timezone.localdate() == timezone.localdate(inv.issued_at)
+    assert inv.due_date == timezone.localdate() + dt.timedelta(days=28)       # the agreed due date stays
+
+
+def test_a_due_date_already_past_becomes_the_issue_date(user):
+    inv = dated_draft(-10, -3)
+    issue(inv, user)
+    inv.refresh_from_db()
+    assert inv.issue_date == inv.due_date == timezone.localdate()
+
+
+def test_a_draft_dated_ahead_is_issued_today(user):
+    inv = dated_draft(1, 31)
+    issue(inv, user)
+    inv.refresh_from_db()
+    assert inv.issue_date == timezone.localdate()
+
+
+def test_a_credit_note_gets_the_day_it_is_issued(user):
+    from invoicing.services import create_credit_note
+    from invoicing.tests.factories import issued_invoice
+    original = issued_invoice(issue_date=timezone.localdate() - dt.timedelta(days=5))
+    note = create_credit_note(original, user, reason="Discount agreed")
+    Invoice.objects.filter(pk=note.pk).update(issue_date=timezone.localdate() - dt.timedelta(days=3))
+    issue(note, user)
+    note.refresh_from_db()
+    assert note.issue_date == note.due_date == timezone.localdate()
 
 
 def test_b2b_customer_gets_standard_tax_invoice(user):
@@ -225,3 +258,9 @@ def test_no_buyer_cr_number_without_one(user):
     issue(inv, user)
     inv.refresh_from_db()
     assert inv.buyer_cr_number == ""
+
+
+def test_the_draft_form_says_the_issue_day_is_used(admin_client):
+    from django.urls import reverse
+    html = admin_client.get(reverse("invoicing:update", args=[invoice_with_lines().pk])).content.decode()
+    assert "the invoice gets that day&#x27;s date" in html

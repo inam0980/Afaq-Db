@@ -451,7 +451,7 @@ class Command(BaseCommand):
             if job.invoices.exists():
                 continue
             invoice = invoicing_services.create_from_job(job, accountant)
-            invoicing_services.issue(invoice, manager)
+            self._issue_as_dated(invoice, manager)
             for amount, days_ago in JOB_INVOICE_PAYMENTS[job.title]:
                 self._pay(invoice, accountant, amount, days_ago)
 
@@ -465,7 +465,7 @@ class Command(BaseCommand):
             )
             InvoiceLine.objects.create(invoice=invoice, description=description, unit_price=D(amount))
             invoicing_services.recalculate(invoice)
-            invoicing_services.issue(invoice, manager)
+            self._issue_as_dated(invoice, manager)
             for paid, days_ago in payments:
                 self._pay(invoice, accountant, paid, days_ago)
             if credit:
@@ -475,7 +475,15 @@ class Command(BaseCommand):
                 line.unit_price = D(credit_amount)
                 line.save()
                 invoicing_services.recalculate(note)
-                invoicing_services.issue(note, manager)
+                self._issue_as_dated(note, manager)
+
+    @staticmethod
+    def _issue_as_dated(doc, user):
+        """Demo history only: issue, then keep the draft's dates (issuing always dates a document today)."""
+        dates = {"issue_date": doc.issue_date, "due_date": doc.due_date}
+        invoicing_services.issue(doc, user)
+        Invoice.objects.filter(pk=doc.pk).update(**dates)
+        doc.refresh_from_db()
 
     def _pay(self, invoice, user, amount, days_ago):
         invoicing_services.record_payment(

@@ -28,6 +28,7 @@ This file is for the next developer, or the next chat, so work can continue with
 | `96a68b4` | Amount before VAT on each invoice and quotation line (form and print) |
 | `37ea156` | A service contract holds several services, each with its own first visit and number of visits. A quotation can be for a service contract; when accepted it fills the contract form |
 | `a87e1a5` | **Lists** page: users keep the services, expense categories and departments (add, rename, hide). Services are no longer fixed in the code. Units stay fixed, because each has a ZATCA unit code |
+| latest | An invoice or credit note gets the **day it is issued** as its date (sent to ZATCA and in the QR). Before, a draft kept the date it was made, with the time of issue |
 
 ---
 
@@ -59,7 +60,7 @@ This file is for the next developer, or the next chat, so work can continue with
 | `jobs` | Maintenance jobs, materials, labour, and job costing and profit. The services list (`ServiceType`, English + Arabic name) is kept by the users on the Lists page; jobs, visits and quotations store the service code |
 | `service_contracts` | Service contracts with customers: period (12 months by default), one or more services (each with its own first visit and number of visits, spread to the end of the contract), and a payment schedule that must add up to the total. A visit becomes a job, a payment becomes a **draft** invoice (a person issues it). Extend, renew, cancel. Not the same as `contracts` |
 | `quotations` | Prices offered before the work: same lines as an invoice, printed in Arabic and English. Draft → sent → accepted / rejected (or expired); Revise reopens it. A quotation is for a job/invoice or for a service contract (services table, duration). An accepted quotation becomes **one** job, service contract or draft invoice. Never sent to ZATCA |
-| `invoicing` | Tax invoices and simplified invoices (units, discount per line, amount before VAT per line, add/delete lines with live totals), credit notes, payments, customer statements, aging, VAT return, paginated list with a ZATCA status column |
+| `invoicing` | Tax invoices and simplified invoices (dated the day they are issued; units, discount per line, amount before VAT per line, add/delete lines with live totals), credit notes, payments, customer statements, aging, VAT return, paginated list with a ZATCA status column |
 | `zatca` | ZATCA Phase 2: UBL XML, hash chain (PIH/ICV), XAdES signing, Phase 2 QR, CSR, onboarding API client, compliance samples, reporting (B2C) and clearance (B2B), "pending to ZATCA" warning |
 | `contracts` | Bilingual (EN/AR) work contracts for employees or candidates. Flow: draft → pending → approved / rejected / cancelled. Clauses are frozen on approval. Includes Hijri dates, Excel export, attachments and a "PREVIEW COPY" watermark until approval |
 | `dataimport` | Excel/CSV import of employees, customers and salaries |
@@ -121,7 +122,7 @@ Mutation counts per app (December 2026):
 |---|---|
 | core | 139 |
 | zatca | 206 |
-| invoicing | 149 |
+| invoicing | 152 |
 | service_contracts | 115 |
 | quotations | 91 |
 | contracts | 65 |

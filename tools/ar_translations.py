@@ -7,6 +7,7 @@ Apply with:  python tools/i18n.py update && python tools/i18n.py translate && py
 """
 
 AR = {
+    "When it is issued, the invoice gets that day's date (sent to ZATCA).": "عند إصدار الفاتورة تأخذ تاريخ يوم الإصدار (ويُرسل إلى هيئة الزكاة).",
     "A hidden service stays on old records but is not offered any more.": "الخدمة المخفية تبقى في السجلات القديمة لكنها لا تظهر في الاختيارات بعد الآن.",
     "Choose the service of the extra visits.": "اختر خدمة الزيارات الإضافية.",
     "Departments": "الأقسام",
@@ -137,7 +138,6 @@ AR = {
     "Amount excl. VAT": "المبلغ غير شامل الضريبة",
     "Amount on the receipt, including VAT. VAT is calculated for you.":
         "المبلغ المذكور في الإيصال شاملًا الضريبة. يتم احتساب الضريبة تلقائيًا.",
-    "An invoice cannot be issued with a future date.": "لا يمكن إصدار فاتورة بتاريخ مستقبلي.",
     "An invoice total must be more than zero.": "يجب أن يكون إجمالي الفاتورة أكبر من صفر.",
     "Another customer already has this VAT number.": "هذا الرقم الضريبي مسجل لعميل آخر.",
     "Any payment status": "أي حالة سداد",

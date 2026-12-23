@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Afaq ERP VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 16:22+0530\n"
+"POT-Creation-Date: 2026-12-23 13:46+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -248,7 +248,7 @@ msgstr "رقم السجل التجاري يتكون من 10 أرقام."
 msgid "A contract with a non-Saudi must have an end date."
 msgstr "يجب أن يكون لعقد غير السعودي تاريخ انتهاء."
 
-#: invoicing/services.py:86
+#: invoicing/services.py:89
 msgid "A credit note needs a reason."
 msgstr "يجب ذكر سبب الإشعار الدائن."
 
@@ -483,10 +483,6 @@ msgstr "المبلغ غير شامل الضريبة"
 msgid "Amount on the receipt, including VAT. VAT is calculated for you."
 msgstr "المبلغ المذكور في الإيصال شاملًا الضريبة. يتم احتساب الضريبة تلقائيًا."
 
-#: invoicing/services.py:76
-msgid "An invoice cannot be issued with a future date."
-msgstr "لا يمكن إصدار فاتورة بتاريخ مستقبلي."
-
 #: invoicing/services.py:74
 msgid "An invoice total must be more than zero."
 msgstr "يجب أن يكون إجمالي الفاتورة أكبر من صفر."
@@ -705,7 +701,7 @@ msgstr "رقم السجل التجاري"
 #: dataimport/templates/dataimport/upload.html:62
 #: expenses/templates/expenses/expense_form.html:37
 #: hr/templates/hr/employee_form.html:30
-#: invoicing/templates/invoicing/invoice_form.html:32
+#: invoicing/templates/invoicing/invoice_form.html:33
 #: jobs/templates/jobs/job_form.html:30
 #: leave/templates/leave/leave_form.html:29
 #: loans/templates/loans/loan_form.html:29
@@ -967,7 +963,7 @@ msgstr "إشعار دائن"
 msgid "Credit notes"
 msgstr "الإشعارات الدائنة"
 
-#: invoicing/services.py:158
+#: invoicing/services.py:161
 msgid "Credit notes can only be raised against issued invoices."
 msgstr "لا يمكن إصدار إشعار دائن إلا على فواتير صادرة."
 
@@ -1603,7 +1599,7 @@ msgstr "اذكر السبب."
 msgid "Give the due date of the extra payment."
 msgstr "أدخل تاريخ استحقاق الدفعة الإضافية."
 
-#: invoicing/services.py:156
+#: invoicing/services.py:159
 msgid "Give the reason for the credit note."
 msgstr "اذكر سبب الإشعار الدائن."
 
@@ -2461,7 +2457,7 @@ msgstr "ملاحظة"
 msgid "Nothing expires in this period."
 msgstr "لا شيء ينتهي في هذه الفترة."
 
-#: invoicing/services.py:160
+#: invoicing/services.py:163
 msgid "Nothing is owed on this invoice any more; a refund is needed instead."
 msgstr "لم يعد هناك مبلغ مستحق على هذه الفاتورة؛ يلزم إجراء استرداد بدلًا من ذلك."
 
@@ -2523,7 +2519,7 @@ msgstr "في إجازة"
 msgid "On leave today"
 msgstr "في إجازة اليوم"
 
-#: invoicing/services.py:196
+#: invoicing/services.py:199
 #, python-format
 msgid "Only %(bal)s is still owed on this invoice."
 msgstr "المبلغ المتبقي على هذه الفاتورة هو %(bal)s فقط."
@@ -2560,7 +2556,7 @@ msgstr "الرقم الضريبي متاح للعملاء من المنشآت ف
 msgid "Only business customers have a unified national number."
 msgstr "الرقم الوطني الموحد للعملاء من المنشآت فقط."
 
-#: invoicing/services.py:111
+#: invoicing/services.py:114
 msgid "Only completed jobs can be invoiced."
 msgstr "لا يمكن إصدار فاتورة إلا لأوامر العمل المكتملة."
 
@@ -2737,11 +2733,11 @@ msgstr "تم تغيير كلمة المرور"
 msgid "Payment"
 msgstr "الدفع"
 
-#: invoicing/services.py:191
+#: invoicing/services.py:194
 msgid "Payment date cannot be before the invoice date."
 msgstr "لا يمكن أن يكون تاريخ الدفع قبل تاريخ الفاتورة."
 
-#: invoicing/services.py:193
+#: invoicing/services.py:196
 msgid "Payment date cannot be in the future."
 msgstr "لا يمكن أن يكون تاريخ الدفع في المستقبل."
 
@@ -2767,7 +2763,7 @@ msgstr "جدول الدفعات"
 msgid "Payments"
 msgstr "المدفوعات"
 
-#: invoicing/services.py:189
+#: invoicing/services.py:192
 msgid "Payments can only be recorded against issued invoices."
 msgstr "لا يمكن تسجيل المدفوعات إلا على فواتير صادرة."
 
@@ -3205,7 +3201,7 @@ msgstr "حفظ العميل"
 
 #: contracts/templates/contracts/contract_form.html:32
 #: expenses/templates/expenses/expense_form.html:38
-#: invoicing/templates/invoicing/invoice_form.html:33
+#: invoicing/templates/invoicing/invoice_form.html:34
 #: quotations/templates/quotations/quotation_form.html:35
 msgid "Save draft"
 msgstr "حفظ المسودة"
@@ -3346,7 +3342,7 @@ msgstr "حدد تاريخ الموعد أولًا."
 msgid "Set status to Terminated when a termination date is given."
 msgstr "اجعل الحالة «منتهية خدمته» عند إدخال تاريخ انتهاء الخدمة."
 
-#: invoicing/services.py:113
+#: invoicing/services.py:116
 msgid "Set the job's quoted amount before invoicing it."
 msgstr "حدد مبلغ عرض السعر لأمر العمل قبل إصدار فاتورته."
 
@@ -3528,7 +3524,7 @@ msgstr "تم إنشاء ملف XML لهذه الفاتورة مسبقًا."
 msgid "The choices offered on the forms. Add a row, rename it, or hide it when it is no longer used: old records keep it."
 msgstr "الاختيارات التي تظهر في النماذج. أضف صفًا أو غيّر اسمه أو أخفِه عندما لا يعود مستخدمًا: تبقى السجلات القديمة كما هي."
 
-#: invoicing/services.py:90
+#: invoicing/services.py:93
 #, python-format
 msgid "The credit note (%(cn)s) exceeds what is still owed on %(no)s (%(bal)s)."
 msgstr "الإشعار الدائن (%(cn)s) يتجاوز المبلغ المتبقي على %(no)s (%(bal)s)."
@@ -3655,7 +3651,7 @@ msgstr "هذا غير ممكن لعقد حالته «%(status)s»."
 msgid "This is not possible for a quotation that is %(status)s."
 msgstr "هذا غير ممكن لعرض سعر حالته: %(status)s."
 
-#: invoicing/services.py:115
+#: invoicing/services.py:118
 msgid "This job already has an invoice."
 msgstr "يوجد لأمر العمل هذا فاتورة بالفعل."
 
@@ -3994,6 +3990,10 @@ msgstr "مرحبًا، %(name)s"
 #, python-format
 msgid "What customers owe, by how late it is (as of %(d)s)."
 msgstr "مستحقات العملاء حسب مدة التأخير (حتى تاريخ %(d)s)."
+
+#: invoicing/forms.py:13
+msgid "When it is issued, the invoice gets that day's date (sent to ZATCA)."
+msgstr "عند إصدار الفاتورة تأخذ تاريخ يوم الإصدار (ويُرسل إلى هيئة الزكاة)."
 
 #: jobs/forms.py:42
 msgid "Where & when"

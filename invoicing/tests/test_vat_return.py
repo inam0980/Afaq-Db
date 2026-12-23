@@ -8,8 +8,8 @@ import pytest
 from expenses.models import Expense
 from expenses.tests.factories import ExpenseFactory, UserFactory
 from invoicing.models import Invoice, InvoiceLine
-from invoicing.services import create_credit_note, issue, recalculate
-from invoicing.tests.factories import InvoiceFactory, invoice_with_lines, issued_invoice
+from invoicing.services import create_credit_note, recalculate
+from invoicing.tests.factories import InvoiceFactory, invoice_with_lines, issue_on, issued_invoice
 from invoicing.vat_return import parse_period, vat_return
 
 pytestmark = pytest.mark.django_db
@@ -53,9 +53,7 @@ def sale(user, day, *lines):
     for price, rate in lines:
         InvoiceLine.objects.create(invoice=inv, description="Work", unit_price=D(price), vat_rate=D(rate))
     recalculate(inv)
-    issue(inv, user)
-    inv.refresh_from_db()
-    return inv
+    return issue_on(inv, user, day)
 
 
 def test_standard_and_zero_rated_sales(user):
@@ -83,8 +81,7 @@ def test_credit_notes_are_adjustments_in_the_period_they_are_issued(user):
     old = sale(user, BEFORE_Q4, ("1000", "15"))                         # Q3 invoice
     cn = create_credit_note(old, user, reason="Discount")
     line = cn.lines.get(); line.unit_price = D("100"); line.save(); recalculate(cn)
-    Invoice.objects.filter(pk=cn.pk).update(issue_date=IN_Q4, due_date=IN_Q4)
-    issue(cn, user)                                                     # issued in Q4
+    issue_on(cn, user, IN_Q4)                                                     # issued in Q4
 
     r = vat_return(*Q4)
 
@@ -166,8 +163,7 @@ def test_credit_notes_are_negative_in_the_document_list(user):
     old = sale(user, BEFORE_Q4, ("1000", "15"))
     cn = create_credit_note(old, user, reason="Discount")
     line = cn.lines.get(); line.unit_price = D("100"); line.save(); recalculate(cn)
-    Invoice.objects.filter(pk=cn.pk).update(issue_date=IN_Q4, due_date=IN_Q4)
-    issue(cn, user)
+    issue_on(cn, user, IN_Q4)
 
     doc = vat_return(*Q4).documents[0]
 
